@@ -189,7 +189,7 @@
       <h1>I build and run the systems I actually use.</h1>
       <p class="lede">A hardened home server, a self-hosted AI memory that every assistant on my desk can query, and an investing-discipline app shipped by directing multi-agent Claude Code teams. No degree — receipts instead.</p>
       <div class="facts">
-        <span>Remote, open to relocation</span>
+        <span>Remote preferred</span>
         <span>Ten-plus years customer-facing</span>
         <span>Founded, ran, and sold a licensed retail business</span>
       </div>
@@ -201,31 +201,31 @@
     </div>
     <figure>
       <svg class="diagram" viewBox="0 0 540 330" role="img" aria-labelledby="sysmap-title">
-        <title id="sysmap-title">System map: an Obsidian vault syncs to the Vault server, is indexed into Postgres with pgvector using embeddings from a desktop GPU, and is served to AI clients over an MCP server on a private tailnet.</title>
+        <title id="sysmap-title">System map: an Obsidian vault syncs to the Vault server, is indexed into Postgres with pgvector using embeddings from a desktop GPU, and is served to AI clients over an MCP server on a private VPN.</title>
         <defs>
           <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="var(--ink-3)"/>
           </marker>
         </defs>
         <rect x="12" y="12" width="516" height="306" rx="6" fill="none" stroke="var(--rule)" stroke-dasharray="5 5"/>
-        <text x="26" y="32" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-3)" letter-spacing="1.5">PRIVATE TAILNET (WIREGUARD)</text>
+        <text x="26" y="32" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-3)" letter-spacing="1.5">PRIVATE VPN</text>
 
         <rect x="30" y="58" width="190" height="100" rx="4" fill="var(--paper-2)" stroke="var(--ink-2)"/>
         <text x="42" y="80" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">Desktop PC</text>
         <text x="42" y="99" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Obsidian vault (Markdown)</text>
-        <text x="42" y="115" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Ollama on AMD 7900 XTX</text>
+        <text x="42" y="115" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Ollama on the desktop GPU</text>
         <text x="42" y="131" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">qwen3-embedding · qwen3</text>
         <text x="42" y="147" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Claude Desktop · Code · Codex</text>
 
         <rect x="318" y="58" width="192" height="152" rx="4" fill="var(--paper-2)" stroke="var(--brass)" stroke-width="1.5"/>
         <text x="330" y="80" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">The Vault</text>
-        <text x="330" y="98" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Ubuntu Server 24.04</text>
-        <text x="330" y="116" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Postgres 16 + pgvector</text>
-        <text x="330" y="132" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">memory_indexer.py · 21:00</text>
+        <text x="330" y="98" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Ubuntu Server</text>
+        <text x="330" y="116" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Postgres + pgvector</text>
+        <text x="330" y="132" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">nightly indexer</text>
         <text x="330" y="148" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">memory-mcp (systemd)</text>
         <text x="330" y="164" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">canon fact-cards</text>
-        <text x="330" y="180" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">Pi-hole · Kuma · ntfy</text>
-        <text x="330" y="196" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">backups 03:00 · 14 days</text>
+        <text x="330" y="180" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">monitoring · phone alerts</text>
+        <text x="330" y="196" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">nightly backups</text>
 
         <line x1="221" y1="84" x2="316" y2="84" stroke="var(--ink-3)" marker-end="url(#arr)"/>
         <text x="226" y="77" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-3)">Syncthing mirror</text>
@@ -240,7 +240,7 @@
         <text x="42" y="208" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="var(--ink)">AI clients ask memory</text>
         <text x="42" y="226" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-2)">search · read_doc · stats</text>
 
-        <text x="26" y="302" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-3)">Nothing is bound to 0.0.0.0. Personal data stays on loopback behind the tailnet.</text>
+        <text x="26" y="302" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-3)">Nothing is bound to 0.0.0.0. Personal data stays behind the private VPN.</text>
       </svg>
       <figcaption>Fig. 1 — the estate at a glance. Every box exists and is running.</figcaption>
     </figure>
@@ -249,25 +249,7 @@
   <section class="block" id="running">
     <div class="block-head">
       <div class="eyebrow">What I run</div>
-      <p>The Vault is a repurposed X99 desktop (i7-5930K, 32 GB) turned headless Ubuntu Server. Everything else in the house leans on it, so it is monitored from outside itself. Everything below is in production for a household of two, documented in runbooks and a command cheat sheet.</p>
-    </div>
-    <div class="runbook">
-      <table>
-        <thead><tr><th>Service</th><th>Job</th><th>Schedule / note</th></tr></thead>
-        <tbody>
-          <tr><td class="svc">Pi-hole</td><td>Network-wide DNS filtering, built to be the house DNS; the house is on public DNS for now while a storm-damaged router is replaced</td><td class="when">running · excluded from the backup stop loop</td></tr>
-          <tr><td class="svc">Uptime Kuma → ntfy</td><td>A monitor per service; failures push to both phones through self-hosted ntfy</td><td class="when">always</td></tr>
-          <tr><td class="svc">healthchecks.io cron</td><td>Dead-man's switch: an outage alerts even when Kuma dies with the box</td><td class="when">every 5 min</td></tr>
-          <tr><td class="svc">Backups</td><td>Containers stopped, snapshot taken, mirrored to the PC by Syncthing</td><td class="when">03:00 · 14-day retention</td></tr>
-          <tr><td class="svc">Postgres 16 + pgvector</td><td>The memory store (4,096-dim vectors, exact scan for perfect recall at this corpus size)</td><td class="when">always</td></tr>
-          <tr><td class="svc">memory_indexer.py</td><td>Re-chunks and re-embeds changed docs; purges deleted sources with a guard on how much it may delete per run</td><td class="when">21:00 nightly</td></tr>
-          <tr><td class="svc">memory-mcp</td><td>MCP server exposing search / read_doc / stats to Claude Desktop, Claude Code, and Codex</td><td class="when">systemd · HTTPS on the tailnet</td></tr>
-          <tr><td class="svc">Research runner</td><td>Scheduled local-model research missions over a private SearXNG instance, with source scoring</td><td class="when">04:00 · must finish by 08:15</td></tr>
-          <tr><td class="svc">Chronicler</td><td>A morning steward's brief on the estate's own state</td><td class="when">06:00</td></tr>
-          <tr><td class="svc">Jellyfin · wger</td><td>Media library and fitness tracking (tailnet-only)</td><td class="when">always</td></tr>
-          <tr><td class="svc">Syncthing · Tailscale · Portainer · mosquitto</td><td>Sync with versioning, the VPN, a Docker UI, and an MQTT broker for the sensor builds</td><td class="when">always</td></tr>
-        </tbody>
-      </table>
+      <p>A self-hosted home lab running my AI tools, secured behind a private VPN. It handles monitoring with alerts to my phone, nightly backups, network ad blocking and one shared memory for every AI on my desk. Every service has a written runbook.</p>
     </div>
   </section>
 
@@ -282,11 +264,11 @@
         <h3>Estate Memory</h3>
         <div class="tag">A self-hosted RAG system and MCP server, so every AI on my desk shares one memory of my projects</div>
         <p><strong>The problem.</strong> Every new chat started cold. Decisions already made got re-derived, and long documents got pasted around by hand.</p>
-        <p><strong>What I built.</strong> My Obsidian vault mirrors to the server with Syncthing. A pure-standard-library Python indexer chunks the docs, embeds them with <code>qwen3-embedding</code> running on my desktop GPU through Ollama, and stores them in Postgres 16 with pgvector. Search is hybrid — vector similarity plus keyword matching, weighted toward recent documents — with a heading breadcrumb carried into each chunk so a dated log entry keeps its date. An MCP server exposes <code>memory_search</code>, <code>memory_read_doc</code>, and <code>memory_stats</code>; it runs as a systemd service, bound to loopback behind <code>tailscale serve</code>, with a read-only database role and a file exclusion list so private material never gets indexed.</p>
+        <p><strong>What I built.</strong> I designed it and AI coding agents built it to my spec. My Obsidian vault mirrors to the server with Syncthing. A pure-standard-library Python indexer chunks the docs, embeds them with <code>qwen3-embedding</code> running on my desktop GPU through Ollama, and stores them in Postgres with pgvector. Search is hybrid — vector similarity plus keyword matching, weighted toward recent documents — with a heading breadcrumb carried into each chunk so a dated log entry keeps its date. An MCP server exposes <code>memory_search</code>, <code>memory_read_doc</code>, and <code>memory_stats</code>; it runs as a systemd service, reachable only over my private VPN, with a read-only database role and a file exclusion list so private material never gets indexed.</p>
         <p><strong>Who uses it.</strong> Claude Desktop (via an extension), Claude Code, and Codex CLI all have the tools. A "canon" step generates fact-cards from the sources with the local model, and the rule is written on the card: <em>cards are interpretation; sources are truth.</em></p>
         <p><strong>Source.</strong> A sanitized, portable release is public at <a href="https://github.com/SwagLordPrime/estate-memory">github.com/SwagLordPrime/estate-memory</a>: docker-compose for pgvector, any Ollama host, a fictional sample corpus, example systemd units, and 37 offline tests that run without a database. The README says what was measured and what wasn't.</p>
-        <span class="status">running · nightly index at 21:00 · source public</span>
-        <div class="chips"><span class="chip">Python (stdlib only)</span><span class="chip">Postgres 16</span><span class="chip">pgvector</span><span class="chip">Ollama</span><span class="chip">MCP</span><span class="chip">systemd</span><span class="chip">Tailscale</span><span class="chip">Syncthing</span></div>
+        <span class="status">running · indexed nightly · source public</span>
+        <div class="chips"><span class="chip">Python (stdlib only)</span><span class="chip">Postgres</span><span class="chip">pgvector</span><span class="chip">Ollama</span><span class="chip">MCP</span><span class="chip">systemd</span><span class="chip">Tailscale</span><span class="chip">Syncthing</span></div>
       </div>
       <figure>
         <svg class="diagram" viewBox="0 0 470 300" role="img" aria-labelledby="mem-title">
@@ -409,14 +391,13 @@
         <h3>The Vault</h3>
         <div class="tag">A hardened home server that the rest of the estate stands on</div>
         <p><strong>The problem.</strong> Ad blocking, backups, monitoring, sync, and a place for services to live — without renting it from anyone, and without a box that quietly dies unnoticed.</p>
-        <p><strong>What I built.</strong> Ubuntu Server 24.04 on retired X99 hardware, headless, key-only SSH, Tailscale for remote access (the ISP is behind CGNAT, so port-forwarding was never an option). Services run in Docker with Portainer. Pi-hole is deliberately excluded from the nightly backup stop loop so DNS filtering never drops during a backup — proven by container uptimes after a backup run. Alerts go through self-hosted ntfy; an external healthchecks.io ping is the dead-man's switch. Every service has a runbook, and long instructions travel by synced files, never by pasting.</p>
-        <p><strong>Rules I keep.</strong> New <code>/srv</code> directories are born with the right owner. Anything with personal data binds to loopback and is served only over the tailnet; house services stay on the LAN. Self-hosted apps install only from the home the official site links to. Hardware prices and config names get verified against current docs every time.</p>
+        <p><strong>What I built.</strong> A retired desktop turned into a headless home server, reachable only over a private VPN with key-only sign-in. Services run in Docker. DNS filtering is kept out of the nightly backup stop so it never drops during a backup. Alerts go to my phone, and an outside dead-man's switch fires even if the server itself goes down. Every service has a runbook, and long instructions travel by synced files, never by pasting.</p>
+        <p><strong>Rules I keep.</strong> New <code>/srv</code> directories are born with the right owner. Anything with personal data stays behind the private VPN; house services stay on the home network. Self-hosted apps install only from the home the official site links to. Hardware prices and config names get verified against current docs every time.</p>
         <span class="status">running since August 2026 · 8+ services</span>
-        <div class="chips"><span class="chip">Ubuntu Server 24.04</span><span class="chip">Docker · Portainer</span><span class="chip">Pi-hole</span><span class="chip">Uptime Kuma</span><span class="chip">ntfy</span><span class="chip">Syncthing</span><span class="chip">Tailscale</span><span class="chip">Postgres</span><span class="chip">systemd</span><span class="chip">Bash · PowerShell</span></div>
+        <div class="chips"><span class="chip">Ubuntu Server</span><span class="chip">Docker · Portainer</span><span class="chip">Pi-hole</span><span class="chip">Uptime Kuma</span><span class="chip">ntfy</span><span class="chip">Syncthing</span><span class="chip">Tailscale</span><span class="chip">Postgres</span><span class="chip">systemd</span><span class="chip">Bash · PowerShell</span></div>
       </div>
       <div>
         <div class="aside"><strong>Why it matters for support work.</strong> I have been on both sides of the ticket: the DirecTV phone queue at 2 a.m., and the person whose internet is down because the box in the closet rebooted. I write the runbook I wish I'd had, and I test the restore, not just the backup.</div>
-        <div class="aside" style="margin-top:12px"><strong>Hardware.</strong> i7-5930K · 32 GB DDR4 · GTX 980 Ti · 512 GB SSD boot · 2 TB data. The desktop GPU (AMD 7900 XTX) does embeddings and local inference for the whole estate over the tailnet, and the server can wake it when it needs it.</div>
       </div>
     </article>
 
@@ -508,6 +489,7 @@
       <p>Ten-plus years of talking to customers, running operations, and fixing what's broken. The technical work above grew out of the same habit: write the procedure down, test it, keep the record honest.</p>
     </div>
     <div class="career">
+      <div class="row"><div class="when">2026 – now</div><div class="what"><strong>Sales Consultant, Purdy Hyundai of Broken Arrow</strong><span>Full sales cycle with customers, from first contact to delivery.</span></div></div>
       <div class="row"><div class="when">2025 – 2026</div><div class="what"><strong>Property Manager, PMI Green Country — Tulsa, OK</strong><span>Directed ~$2M in vendor and capital projects (a $500K roof replacement, two ~$400K fence projects, ponds, pools, gates) across eleven associations and ~1,500 homes; boards, budgets, contracts, inspections.</span></div></div>
       <div class="row"><div class="when">2024 – 2025</div><div class="what"><strong>Sales Consultant, then Logistics — James Hodge Toyota</strong><span>Full sales cycle in the dealership CRM; later time-sensitive title, bank, and parts logistics between stores and vendors, ~500 miles a day.</span></div></div>
       <div class="row"><div class="when">2018 – 2024</div><div class="what"><strong>Founder / General Manager — T-Town Medical Marijuana Dispensary, Tulsa</strong><span>Six years of state-licensed, cash-intensive retail: zero violations across five state audits, 99.5% cash-handling accuracy, ~$1–2M annual revenue, 350+ SKUs. Sold the business.</span></div></div>
@@ -521,7 +503,7 @@
     <div class="block-head">
       <div class="eyebrow">Contact</div>
       <div>
-        <p>Open to work: technical support, IT and operations roles, and other customer-facing work where I can put these skills to use. Remote, or on-site around Tulsa.</p>
+        <p>Working full time in car sales. Open to remote AI implementation and operations work, and small AI setup projects for local businesses.</p>
         <p><a href="mailto:shanepockrus@gmail.com">shanepockrus@gmail.com</a> · <a href="https://github.com/SwagLordPrime">GitHub</a> · <a href="https://www.linkedin.com/in/shane-pockrus-6241662ba/">LinkedIn</a> · Broken Arrow, Oklahoma (Central time)</p>
       </div>
     </div>
@@ -531,7 +513,7 @@
 <footer>
   <div class="wrap">
     <span>Shane Pockrus · built with Claude Code, served from GitHub Pages</span>
-    <span class="mono">last updated 2026-11-13 · v4</span>
+    <span class="mono">last updated 2026-11-30 · v5</span>
   </div>
 </footer>
 </body>
