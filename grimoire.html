@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="GRIMOIRE case study: how Shane Pockrus designed a private investing-discipline app and directed AI agents to build it. No AI ever places a trade.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="GRIMOIRE case study">
+<meta property="og:description" content="An investing app where no AI ever places a trade, built by directing a small team of AI agents.">
+<meta property="og:type" content="article">
+<title>GRIMOIRE case study · Shane Pockrus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+  :root {
+    --paper: #EEF2F5;
+    --paper-2: #E3E9EE;
+    --ink: #1B2530;
+    --ink-2: #4A5866;
+    --ink-3: #7A8794;
+    --rule: #C9D2DA;
+    --brass: #9A7A3F;
+    --brass-2: #C9A46A;
+    --brass-wash: rgba(154,122,63,0.10);
+    --ok: #2F7D5B;
+    --code-bg: #E4EAEF;
+    --shadow: 0 1px 0 rgba(27,37,48,0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #101820;
+      --paper-2: #16202A;
+      --ink: #E6EBEF;
+      --ink-2: #AEB9C4;
+      --ink-3: #7F8B97;
+      --rule: #2A3642;
+      --brass: #C9A46A;
+      --brass-2: #E0C289;
+      --brass-wash: rgba(201,164,106,0.12);
+      --ok: #6CC29B;
+      --code-bg: #1B2632;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #101820;
+    --paper-2: #16202A;
+    --ink: #E6EBEF;
+    --ink-2: #AEB9C4;
+    --ink-3: #7F8B97;
+    --rule: #2A3642;
+    --brass: #C9A46A;
+    --brass-2: #E0C289;
+    --brass-wash: rgba(201,164,106,0.12);
+    --ok: #6CC29B;
+    --code-bg: #1B2632;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brass); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--brass-2); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 2px; }
+  code, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: 0.88em; }
+  code { background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 3px; }
+  h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.05; font-variation-settings: "opsz" 144; }
+  h2 { font-size: 1.75rem; line-height: 1.2; margin-bottom: 0.35rem; }
+  h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 700; }
+  p { margin: 0 0 1rem; max-width: 66ch; }
+  .eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass); }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header.site { border-bottom: 1px solid var(--rule); }
+  .site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+  .wordmark { font-family: "Fraunces", serif; font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; }
+  nav a { color: var(--ink-2); text-decoration: none; font-size: 0.92rem; margin-left: 18px; }
+  nav a:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero { padding: 64px 0 40px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .hero p.lede { font-size: 1.15rem; color: var(--ink-2); max-width: 52ch; margin-top: 1.1rem; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 1.2rem; font-size: 0.92rem; color: var(--ink-2); }
+  .facts span::before { content: "·"; margin-right: 10px; color: var(--ink-3); }
+  .facts span:first-child::before { content: none; margin: 0; }
+  .cta { margin-top: 1.6rem; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 10px 16px; border: 1px solid var(--brass); color: var(--brass); text-decoration: none; font-weight: 500; font-size: 0.95rem; border-radius: 3px; }
+  .btn.primary { background: var(--brass); color: var(--paper); }
+  .btn.primary:hover { background: var(--brass-2); border-color: var(--brass-2); color: var(--paper); }
+  .btn:hover { color: var(--brass-2); border-color: var(--brass-2); }
+
+  figure { margin: 0; }
+  figcaption { font-size: 0.8rem; color: var(--ink-3); margin-top: 8px; font-family: "IBM Plex Mono", monospace; }
+  .diagram { width: 100%; height: auto; display: block; }
+
+  /* Sections */
+  section.block { padding: 40px 0; border-top: 1px solid var(--rule); }
+  .block-head { display: grid; grid-template-columns: 220px 1fr; gap: 24px; margin-bottom: 20px; }
+  .block-head .eyebrow { padding-top: 6px; }
+  .block-head p { color: var(--ink-2); margin-bottom: 0; }
+
+  /* Runbook table */
+  .runbook { overflow-x: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper-2); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  tr:last-child td { border-bottom: none; }
+  td.svc { white-space: nowrap; font-weight: 600; }
+  td.when { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+
+  /* Projects */
+  .project { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; padding: 32px 0; border-top: 1px dashed var(--rule); }
+  .project:first-of-type { border-top: none; padding-top: 8px; }
+  .project h3 { font-size: 1.45rem; margin-bottom: 4px; }
+  .project .tag { font-size: 0.85rem; color: var(--ink-3); margin-bottom: 14px; }
+  .project p { margin-bottom: 0.7rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .chip { font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; padding: 3px 8px; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink-2); background: var(--paper-2); }
+  .status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--ink-2); font-family: "IBM Plex Mono", monospace; }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .status.wip::before { background: var(--brass); }
+  .aside { background: var(--brass-wash); border-left: 3px solid var(--brass); padding: 10px 14px; font-size: 0.92rem; color: var(--ink-2); margin-top: 10px; }
+  .aside strong { color: var(--ink); }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; }
+  .phones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  .repo-link { font-size: 0.92rem; }
+
+  /* Method */
+  .method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; }
+  .method div { border-top: 2px solid var(--brass); padding-top: 10px; }
+  .method h3 { font-family: "IBM Plex Sans", sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+  .method p { font-size: 0.95rem; color: var(--ink-2); margin: 0; }
+  .laws { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; }
+  .laws li { font-family: "IBM Plex Mono", monospace; font-size: 0.82rem; color: var(--ink-2); padding-left: 16px; position: relative; }
+  .laws li::before { content: "§"; position: absolute; left: 0; color: var(--brass); }
+
+  /* Career */
+  .career { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .career .row { display: grid; grid-template-columns: 170px 1fr; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .career .row:last-child { border-bottom: none; }
+  .career .when { font-family: "IBM Plex Mono", monospace; font-size: 0.82rem; color: var(--ink-3); padding-top: 3px; font-variant-numeric: tabular-nums; }
+  .career .what strong { display: block; }
+  .career .what span { color: var(--ink-2); font-size: 0.95rem; }
+
+  footer { border-top: 1px solid var(--rule); padding: 28px 0 48px; color: var(--ink-3); font-size: 0.88rem; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; }
+    .project { grid-template-columns: 1fr; gap: 18px; }
+    .block-head { grid-template-columns: 1fr; gap: 6px; }
+    .method, .laws { grid-template-columns: 1fr; }
+    .career .row { grid-template-columns: 1fr; gap: 2px; }
+  }
+  /* Case study page */
+  .cs { max-width: 720px; padding: 48px 0 24px; }
+  .cs h1 { font-size: clamp(2rem, 4.5vw, 2.9rem); margin-top: 8px; }
+  .cs .lede { font-size: 1.12rem; color: var(--ink-2); margin-top: 1rem; }
+  .cs h2 { margin-top: 2.4rem; }
+  .cs ul, .cs ol { margin: 0 0 1rem; padding-left: 1.3rem; max-width: 66ch; }
+  .cs li { margin-bottom: 0.5rem; }
+  .cs li strong { color: var(--ink); }
+  .back { font-size: 0.92rem; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="wordmark" href="index.html">Shane Pockrus</a>
+    <nav>
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#method">How I work</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <article class="cs">
+    <div class="eyebrow">Case study</div>
+    <h1>GRIMOIRE: an investing app where no AI ever places a trade</h1>
+    <p class="lede">How I designed a private investing-discipline system and had a small team of AI agents build it, with me writing the plan, a separate agent checking the work, and my yes required before anything counts.</p>
+
+    <h2>What GRIMOIRE is and why I built it</h2>
+    <p>GRIMOIRE is a private investing-discipline system I'm building for my own trading. It is not a trading bot. Its job is to slow my decisions down, keep an honest record, and make it harder to do something I'll regret.</p>
+    <p>The hardest part of investing for me isn't finding ideas. It's following my own rules on a bad day. GRIMOIRE puts those rules in front of me before I act:</p>
+    <ul>
+      <li><strong>A written process for every trade,</strong> with limits on how often I can open new positions.</li>
+      <li><strong>Emotional circuit breakers</strong> that warn me when I'm about to break my own rules.</li>
+      <li><strong>A record that can't be rewritten.</strong> Entries can be added, and mistakes corrected in the open, but nothing is quietly edited or deleted.</li>
+      <li><strong>Honest numbers.</strong> Every dollar shows when it was last checked, stale data is marked stale, and a loss is never dressed up as a win.</li>
+    </ul>
+    <p>It's built for me first. Sharing it with others, as open source or a paid tier, comes only after it has proven itself in real use. Today it is private and still in development.</p>
+
+    <h2>The rules that never bend</h2>
+    <p>Every build plan restates these, and a plan that leaves one out counts as a broken plan.</p>
+    <ul>
+      <li><strong>No AI ever places a trade or moves money.</strong> Agents can read, analyze, set price alerts and manage watchlists. Orders are mine alone.</li>
+      <li><strong>I'm the only decision-maker.</strong> Agents advise and argue. I decide, and I'm the only hand that acts.</li>
+      <li><strong>Nothing runs on its own.</strong> No background process acts for me or trades while I'm away.</li>
+      <li><strong>The record is append-only.</strong> History can be corrected in the open, never rewritten.</li>
+      <li><strong>Verification is never the thing that gets cut.</strong> When time or budget runs short, polish goes first, then features. Checking the work stays.</li>
+    </ul>
+
+    <h2>How it gets built</h2>
+    <p>I don't write code. I write the plan and the test for done, direct AI coding agents (Claude Code and Codex) to build it, and check the result against the running app. The work is split into fixed roles, like a small team:</p>
+    <ul>
+      <li><strong>Builders</strong> write the code to a written plan.</li>
+      <li><strong>A verifier</strong> has one job: disagree with any claim that hasn't been earned. It never builds.</li>
+      <li><strong>Small local models</strong> handle bulk, machine-checkable work. They never make judgment calls or review anything.</li>
+    </ul>
+    <p>Every phase runs the same loop:</p>
+    <ol>
+      <li><strong>Plan.</strong> A written plan that a fresh agent with no chat history could follow: what ships and why, the gates that fail the phase, every test named up front with what it checks, a fence around what's out of scope, and a checkable definition of done.</li>
+      <li><strong>My approval.</strong> I'm the only one who approves a plan.</li>
+      <li><strong>Build.</strong> One agent by default. More run in parallel only when the work splits cleanly, three at most. Core logic ships first, visuals last. Hard decisions like money math are settled in the plan, so no builder invents them mid-build.</li>
+      <li><strong>Separate verification.</strong> A different agent re-runs the tests itself and reads the code. A report or a green checkmark is a claim, not evidence. It also attacks the tests: it breaks the exact thing a test guards, in a copy, and confirms the test fails. Money math has to match fixed examples with known answers, exactly.</li>
+      <li><strong>My yes.</strong> Nothing goes live and nothing touches money without me. Then the project record is rewritten so the next session starts from what's true now.</li>
+    </ol>
+    <p>Models are matched to the job. Faster, cheaper models do visual and read-only work. The strongest models do verification and anything that touches the money math. Usage is a real budget, so the plan says up front which model does what.</p>
+
+    <h2>What went wrong, and the rule it left behind</h2>
+    <p>The process exists because each part of it was learned the hard way. A few examples:</p>
+    <ul>
+      <li><strong>Tests that couldn't fail.</strong> In one round, seven of nine new tests stayed green when the bug they guarded was put back. Now no test is trusted until someone has watched it fail.</li>
+      <li><strong>A math bug every test missed.</strong> The verifier found that the returns calculation had never counted deposits or withdrawals. Two parts of the app wrote dates in different formats, and the test data used the convenient one. Money-math tests now use data shaped exactly like what the real app writes.</li>
+      <li><strong>Honest reports nobody read.</strong> Early versions reported real failures accurately, but buried in a daily digest that looked like the all-clear, or sent to a phone alert nobody had subscribed to. The rule now: a report only counts if it reaches someone.</li>
+      <li><strong>The checker checks itself.</strong> In one week the verifier filed eight findings that turned out false or out of date. Every one was caught by looking again. A finding is now a guess until it shows how it was measured.</li>
+    </ul>
+
+    <h2>What this shows about how I work</h2>
+    <ul>
+      <li>I manage AI like a team: written specs, separate roles, and a review step the builder doesn't control.</li>
+      <li>I care whether something is true, not whether it looks done.</li>
+      <li>When a mistake happens, the lesson becomes a written rule so it doesn't happen twice.</li>
+      <li>Human judgment stays on what matters: money, approvals, and anything that goes public.</li>
+    </ul>
+    <p class="back"><a href="index.html#projects">Back to all projects</a></p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Shane Pockrus · built with Claude Code, served from GitHub Pages</span>
+    <span class="mono">case study published 2026-11-30</span>
+  </div>
+</footer>
+</body>
+</html>
