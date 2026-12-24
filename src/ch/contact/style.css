@@ -1,0 +1,59 @@
+/* Mail: a mailbox in the evening, and a cat lives in it. It holds up a sign. What you write comes back to it as an envelope, and the flag goes up. Every picture is drawn by art.py */
+#contact { --low: 72; --bw: 140; --bh: 89; --box: url(images/mail-box.png); --face: url(images/mail-face.png); --eye: url(images/mail-eye.png); --pupil: url(images/mail-pupil.png); --pole: url(images/mail-flag.png);
+  --en: 17; --ex: 9; --ex2: 34; --ey: 23; --pn: 11; --cx: 30; --fw: 62; --fh: 56; --fn: 87; --fx: 66; --fy: 36; --px: 84; --left: var(--m); --sheet: #fff8e6; }
+#contact .pic { container-type: size; background: #88ddcc; overflow: hidden; overflow: clip; }
+#contact .pic > * { --spare: calc(100cqh - 152 * var(--dot)); --top: calc(48 * var(--dot) + round(down, max(-3 * var(--dot), min(var(--spare), var(--spare) * 0.5)), var(--dot))); } /* spare: what the title, the mailbox and the sign leave over. Too little, and all of it moves up a bit */
+#contact h2 { position: absolute; z-index: 1; left: var(--m); top: calc(7 * var(--dot) + round(down, clamp(-3 * var(--dot), var(--spare), 0 * var(--dot)), var(--dot))); }
+#contact .title { --w: 111; --h: 35; }
+#contact .world { position: absolute; inset: 0; background: url(images/mail-sky.png) calc(var(--m) - 264 * var(--dot)) 100% / calc(640 * var(--dot)) calc(118 * var(--dot)) repeat-x; image-rendering: pixelated; }
+
+/* the mailbox. Left and top of everything on it are counted from its corner */
+#contact .box { cursor: pointer; position: absolute; left: var(--left); top: var(--top); bottom: 0; width: calc(var(--bw) * var(--dot)); }
+#contact :is(.box i, .arm, .air) { position: absolute; display: block; image-rendering: pixelated; pointer-events: none; }
+#contact .body { left: 0; top: 0; width: calc(var(--bw) * var(--dot)); height: calc(var(--bh) * var(--dot)); background: var(--box) 0 0 / 100% 100% no-repeat; }
+#contact .post { left: calc(var(--px) * var(--dot)); top: calc(var(--low) * var(--dot)); bottom: calc(9 * var(--dot)); width: calc(14 * var(--dot)); background: linear-gradient(90deg, #5d8a96 calc(4 * var(--dot)), #365c6e 0); border: solid var(--rim); border-width: 0 var(--dot); }
+#contact .foot { left: calc((var(--px) - 16) * var(--dot)); bottom: calc(4 * var(--dot)); width: calc(46 * var(--dot)); height: calc(11 * var(--dot)); background: url(images/mail-foot.png) 0 0 / 100% 100% no-repeat; }
+#contact .flag { left: calc((var(--fx) - (var(--fn) - 1) / 2) * var(--dot)); top: calc((var(--fy) - (var(--fn) - 1) / 2) * var(--dot)); width: calc(var(--fn) * var(--dot)); height: calc(var(--fn) * var(--dot)); background: var(--pole) 0 0 / 300% 100% no-repeat; }
+#contact .up .flag { background-position-x: 100%; } #contact .half .flag { background-position-x: 50%; }
+/* the cat. Its eyes: open, shut, and shut because it is pleased */
+#contact .face { left: 0; top: 0; width: calc(var(--fw) * var(--dot)); height: calc(var(--fh) * var(--dot)); background: var(--face) 0 0 / 100% 100% no-repeat; }
+#contact .eye { left: calc(var(--ex) * var(--dot)); top: calc(var(--ey) * var(--dot)); width: calc(var(--en) * var(--dot)); height: calc(var(--en) * var(--dot)); background: var(--eye) 0 0 / 300% 100% no-repeat; } #contact .eye.two { left: calc(var(--ex2) * var(--dot)); }
+#contact .eye i { left: calc((var(--en) - var(--pn)) / 2 * var(--dot)); top: calc((var(--en) - var(--pn)) / 2 * var(--dot)); width: calc(var(--pn) * var(--dot)); height: calc(var(--pn) * var(--dot)); background: var(--pupil) 0 0 / 100% 100% no-repeat; }
+#contact :is(.shut, .glad) .eye { background-position-x: 50%; } #contact .glad .eye { background-position-x: 100%; } #contact :is(.shut, .glad) .eye i, #contact .dark :is(.eye, .face) { visibility: hidden; }
+/* two paws over the edge, and what they hold: the sign, or your letter. While it goes in or comes out, what is below the edge is behind it */
+#contact .grip { position: absolute; inset: 0; } #contact .in .grip { clip-path: inset(-99px -99px calc(100% - var(--low) * var(--dot)) -99px); } #contact .jolt { translate: 0 var(--dot); }
+#contact .paw { left: calc((var(--cx) - 25) * var(--dot)); top: calc((var(--low) - 16) * var(--dot)); width: calc(19 * var(--dot)); height: calc(14 * var(--dot)); background: url(images/mail-paw.png) 0 0 / 200% 100% no-repeat; } #contact .paw.two { left: calc((var(--cx) + 6) * var(--dot)); } #contact .catch .paw { background-position-x: 100%; }
+#contact .take { position: absolute; left: calc((var(--cx) - 22) * var(--dot)); top: calc((var(--low) - 9) * var(--dot)); width: calc(44 * var(--dot)); height: calc(37 * var(--dot)); padding: calc(8 * var(--dot)) calc(4 * var(--dot)) 0; border: var(--dot) solid var(--rim); background: linear-gradient(#eebf8d 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat, var(--sheet); color: var(--rim); font: 400 var(--big)/calc(12 * var(--dot)) var(--pixel); text-align: center; cursor: pointer; touch-action: manipulation; }
+#contact .mail .take, #contact .air { width: calc(50 * var(--dot)); height: calc(36 * var(--dot)); background: url(images/mail-letter.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+#contact .mail .take { left: calc((var(--cx) - 25) * var(--dot)); padding: calc(18 * var(--dot)) 0 0; border: 0; line-height: calc(14 * var(--dot)); white-space: nowrap; }
+#contact .take:focus-visible { outline: var(--dot) solid var(--rim); outline-offset: var(--dot); }
+html:not(.js) #contact .take { display: none; } html:not(.js) #contact .paw { translate: 0 calc(7 * var(--dot)); }
+/* the letter on its way, and on a wide screen the paw that comes round the edge to the sheet */
+#contact .air { left: 0; top: 0; z-index: 5; visibility: hidden; } #contact .arm { left: calc(var(--left) - 18 * var(--dot)); top: calc(var(--top) + 55 * var(--dot)); z-index: 5; width: calc(40 * var(--dot)); height: calc(24 * var(--dot)); background: url(images/mail-tap.png) 0 0 / 100% 100% no-repeat; visibility: hidden; }
+
+/* the sheet to write on. On a phone it comes down over the title, so that it stays above the keyboard, and the cat looks out from under it */
+#contact .paper { --lh: round(up, max(24px, 10 * var(--dot)), var(--dot)); position: absolute; z-index: 4; left: var(--m); top: calc(4 * var(--dot)); width: var(--col); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(3 * var(--dot)) calc(2 * var(--dot)); padding: calc(3 * var(--dot)) calc(4 * var(--dot)) calc(4 * var(--dot)); background: var(--sheet); color: var(--rim); --ring: var(--rim); visibility: hidden; }
+#contact .open .paper { visibility: visible; } #contact :is(.open, .fresh) .paper { animation: contact-in 0.16s steps(4); } @keyframes contact-in { from { clip-path: inset(0 0 100% 0); } } #contact .open .world { translate: 0 var(--tilt, 0px); } #contact .world { transition: translate 0.16s steps(4); }
+#contact :is(.to, textarea) { font: 400 var(--label)/var(--lh) var(--pixel); }
+#contact .to { height: var(--high); line-height: calc(var(--high) - var(--dot)); border-bottom: var(--dot) solid #e6c79a; color: #a3271c; white-space: nowrap; }
+#contact textarea { grid-column: 1 / -1; display: block; width: 100%; min-width: 0; height: calc(var(--rows, 5) * var(--lh)); margin: 0; padding: 0; border: 0; border-radius: 0; background: repeating-linear-gradient(transparent 0 calc(var(--lh) - var(--dot)), #e6c79a 0 var(--lh)) local; color: inherit; appearance: none; resize: none; outline: none; caret-color: #ff4433; letter-spacing: 0.01em; scrollbar-width: none; }
+#contact textarea::placeholder { color: #6f6178; opacity: 1; } #contact textarea:focus { background-color: #ffefc6; }
+#contact .note { grid-column: 1 / -1; min-height: calc(2 * var(--lead)); font-weight: 560; text-wrap: balance; } #contact .paper .key { grid-column: 1 / -1; }
+
+@media (max-aspect-ratio: 52/100) { #contact .box:not(.mail) .take { height: calc(45 * var(--dot)); padding-top: calc(11 * var(--dot)); } } /* a long phone */
+#contact .slim .box:not(.mail) .take { height: calc(25 * var(--dot)); padding-top: calc(8 * var(--dot)); } #contact .slim .mail .take { top: calc((var(--low) - 19) * var(--dot)); } #contact .slim .paper { --rows: 4; } /* a short picture: one word on the sign, it holds the letter higher, and the sheet has a line less */
+@media (min-aspect-ratio: 9/10) {
+  #contact { --low: 88; --bw: 144; --bh: 108; --box: url(images/mail-box-wide.png); --face: url(images/mail-face-wide.png); --eye: url(images/mail-eye-wide.png); --pupil: url(images/mail-pupil-wide.png); --pole: url(images/mail-flag-wide.png); --en: 21; --ex: 10; --ex2: 39; --ey: 27; --pn: 13; --cx: 35; --fw: 72; --fh: 64; --fn: 115; --fx: 80; --fy: 46; --px: 92; --left: calc(var(--m) + 140 * var(--dot)); }
+  #contact .pic > * { --free: max(0 * var(--dot), 100svh - var(--foot) - 168 * var(--dot)); --top: calc(16 * var(--dot) + round(down, var(--free) * 0.4, var(--dot))); }
+  #contact h2 { top: calc(8 * var(--dot) + round(down, var(--free) * 0.15, var(--dot))); } #contact .title { --w: 134; --h: 42; }
+  #contact .world { background-position-x: calc(var(--m) - 98 * var(--dot)); }
+  html:not(.low) #contact .paper { visibility: visible; top: calc(55 * var(--dot) + round(down, var(--free) * 0.3, var(--dot))); width: calc(134 * var(--dot)); } html:not(.low) #contact .paper .x { display: none; } html:not(.low) #contact .to { grid-column: 1 / -1; }
+  #contact .note { grid-column: 1; align-self: center; } #contact .paper .key { grid-column: 2; align-self: end; }
+  html.low #contact { --rows: 4; } html.low #contact .paper { left: max(calc(8 * var(--dot)), env(safe-area-inset-left, 0px)); width: auto; right: calc(var(--e) + 149 * var(--dot)); }
+}
+#contact .paper .x { justify-self: end; } html:not(.js) #contact .paper .x { display: none; } @media (min-aspect-ratio: 9/10) and (max-height: 459px) { html:not(.js) #contact .paper { display: none; } } #contact .pic.gone .paper { visibility: hidden !important; }
+
+/* what I can do for you, each with its picture */
+#contact .do { gap: calc(5 * var(--dot)); } #contact .do li { min-height: calc(18 * var(--dot)); padding-left: calc(24 * var(--dot)); } #contact .do li::before { top: 0; width: calc(18 * var(--dot)); height: calc(18 * var(--dot)); background: url(images/mail-do.png) 0 0 / 300% 100% no-repeat; image-rendering: pixelated; }
+#contact .do li:nth-child(2)::before { background-position-x: 50%; } #contact .do li:nth-child(3)::before { background-position-x: 100%; }
+#contact .sheet li a { font-weight: 560; white-space: nowrap; }

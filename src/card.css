@@ -1,0 +1,63 @@
+/* ── the first channel: SWAG, LORD, PRIME ── */
+#card { --bg: #080808; --ink: #f3f1ea; --key: #080808; --strip: #080808; --on: #f3f1ea; }
+#card .scene { background: #080808; } html.reel.gl #card .scene { background: none; }
+#card .row { position: relative; display: grid; flex: 31 1 0; min-height: calc(40 * var(--dot)); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#card .r2 { flex-grow: 38; } #card .r3 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+#card .bar { position: relative; min-width: 0; background: var(--c); color: var(--i); text-decoration: none; } #card .row.set .bar { position: absolute; top: 0; bottom: 0; } /* set: src/card.js gives every tile its place, in whole dots */
+html.reel.gl #card .bar { background: transparent; }
+#card .bar:is(.press, :active) { box-shadow: inset 0 calc(2 * var(--dot)) 0 #080808; } #card .bar:is(.press, :active) path { translate: 0 2px; } /* a door gives way before it opens. (Inside a letter a pixel is a dot) */
+html.boot-in #card .row.jolt .bar { box-shadow: inset 0 calc(3 * var(--dot)) 0 #080808; } html.boot-in #card .row.jolt path { translate: 0 3px; } /* and PRIME gives way when she comes down on it */
+#card .bar svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#card .bar path { fill: currentColor; shape-rendering: crispEdges; }
+#card .bar:focus-visible { outline: calc(2 * var(--dot)) solid #fff6df; outline-offset: calc(-2 * var(--dot)); }
+#card .third { justify-content: center; gap: calc(2 * var(--dot)); min-height: calc(43 * var(--dot)); padding-block: calc(5 * var(--dot)); border-top: 0; } #card .row.set { flex: none; } #card .row.set ~ .third { flex: 1 0 auto; }
+#card .line { font: 400 var(--label)/calc(10 * var(--dot)) var(--pixel); } #card .line b { display: block; font-weight: 400; white-space: nowrap; }
+#card .hire { position: relative; align-self: flex-start; display: flex; align-items: center; gap: calc(3 * var(--dot)); color: #88ddcc; font: 400 var(--label)/calc(10 * var(--dot)) var(--pixel); text-decoration: none; white-space: nowrap; touch-action: manipulation; }
+#card .hire::before { content: ""; position: absolute; inset: calc((10 * var(--dot) - max(16 * var(--dot), 44px)) / 2) calc(-4 * var(--dot)); } /* as high as a finger */
+#card .hire::after { content: ""; flex: none; width: calc(5 * var(--dot)); height: calc(5 * var(--dot)); background: currentColor; clip-path: polygon(0 40%, 60% 40%, 60% 20%, 40% 20%, 40% 0, 60% 0, 60% 20%, 80% 20%, 80% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 80%, 60% 80%, 60% 60%, 0 60%); }
+#card .hire:active::after { translate: calc(2 * var(--dot)) 0; } @media (hover: hover) { #card .hire:hover::after { translate: calc(2 * var(--dot)) 0; } }
+.next { position: absolute; right: calc(var(--e) - var(--out)); top: calc(8 * var(--dot) - var(--mid)); width: var(--high); height: var(--high); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.next:active i { translate: 0 calc(3 * var(--dot)); animation: none; }
+.next i { position: absolute; left: var(--mid); top: var(--mid); width: calc(9 * var(--dot)); height: calc(8 * var(--dot)); background: currentColor; clip-path: polygon(0 0, 22.2% 0, 22.2% 12.5%, 33.3% 12.5%, 33.3% 25%, 44.4% 25%, 44.4% 37.5%, 55.6% 37.5%, 55.6% 25%, 66.7% 25%, 66.7% 12.5%, 77.8% 12.5%, 77.8% 0, 100% 0, 100% 25%, 88.9% 25%, 88.9% 37.5%, 77.8% 37.5%, 77.8% 50%, 66.7% 50%, 66.7% 62.5%, 55.6% 62.5%, 55.6% 75%, 44.4% 75%, 44.4% 62.5%, 33.3% 62.5%, 33.3% 50%, 22.2% 50%, 22.2% 37.5%, 11.1% 37.5%, 11.1% 25%, 0 25%); animation: nod 1.6s steps(1) infinite; }
+@keyframes nod { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc(2 * var(--dot)); } }
+@media (min-aspect-ratio: 9/10) { .next { top: calc(50% - var(--high) / 2); } #card .hire { align-self: center; margin-right: calc(26 * var(--dot)); } #card .third { min-height: 0; padding-block: calc(5 * var(--dot)); } #card :is(.line, .hire) { font-size: max(var(--small), 37.3333px); } #card .line { line-height: max(calc(9 * var(--dot)), 36px); } }
+@supports (width: round(up, 5px, 2px)) { @media (min-aspect-ratio: 9/10) { #card :is(.line, .hire) { font-size: max(calc(round(up, var(--dot) / 2, 1px) * 56 / 3), 37.3333px); } #card .line { line-height: round(up, 0.96em, var(--dot)); } } } /* where a dot is five pixels wide, a pixel of the letters is three of them, not two */
+@media (min-aspect-ratio: 9/10) and (max-height: 480px) { html:not(.js) #card :is(.line, .hire) { font-size: var(--label); line-height: 20px; } }
+html.low #card .third { padding-block: calc(4 * var(--dot)); } html.low #card :is(.line, .hire) { font-size: var(--label); line-height: max(calc(9 * var(--dot)), 20px); }
+html.plain #card .hire { display: inline-block; margin: calc(1.5 * var(--dot)) 0 0; color: inherit; font: 560 var(--text)/var(--lead) Archivo, Arial, sans-serif; text-decoration: underline; } html.plain #card .hire::after { content: none; } /* in the plain text: a link like the others there */
+
+/* whose door is it? The sign over it comes out for a mouse, the keyboard and a pressing finger, and three of them by themselves when the name stands (src/card.js) */
+#card .bar .sr { white-space: nowrap; }
+#card .bar:is(.sign, .press, :focus-visible) .sr { inset: 0 auto auto 0; z-index: 3; width: auto; height: auto; padding: calc(3 * var(--dot)) calc(4 * var(--dot)) calc(3 * var(--dot)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); background: linear-gradient(#fff6df 0 0) var(--dot) 0 / calc(100% - 2 * var(--dot)) calc(100% - var(--dot)) no-repeat, #16101c; color: #16101c; font: 400 var(--label)/calc(6 * var(--dot)) var(--pixel); }
+#card .bar:nth-of-type(n + 3) .sr { left: auto; right: 0; }
+#card .bar.sign .sr { animation: sign 0.2s steps(5); } @keyframes sign { from { translate: 0 -100%; } } #card .bar.sign { overflow: visible; }
+@media (hover: hover) { #card .bar:hover .sr { inset: 0 auto auto 0; z-index: 3; width: auto; height: auto; padding: calc(3 * var(--dot)) calc(4 * var(--dot)) calc(3 * var(--dot)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); background: linear-gradient(#fff6df 0 0) var(--dot) 0 / calc(100% - 2 * var(--dot)) calc(100% - var(--dot)) no-repeat, #16101c; color: #16101c; font: 400 var(--label)/calc(6 * var(--dot)) var(--pixel); animation: flag 1ms 0.16s step-end backwards; } #card .bar:nth-of-type(n + 3):hover .sr { left: auto; right: 0; } } @keyframes flag { from { visibility: hidden; } }
+
+/* the star of the show lies on the name: across the L and the O, on the edge of the row below, with her tail hanging over it. Drawn by art/star/cat.py, in two sizes; in
+   parts, because her tail, her pupils and her lids move. src/card.js says where she lies (--x, in pixels) and where her tail hangs down (--tail) */
+.star { --d: var(--dot); display: block; width: calc(66 * var(--d)); height: calc(38 * var(--d)); padding: 0; border: 0; background: none; pointer-events: none; }
+.star i, .star .look { position: absolute; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.star .look { inset: 0; background-image: url(art/star/body.png); }
+.star::before { content: ""; position: absolute; left: calc(6 * var(--d)); right: 0; top: 100%; height: var(--d); background: rgb(22 16 28 / 0.36); } /* the shadow under her: she weighs something */
+.star::after { content: ""; position: absolute; inset: 0; pointer-events: auto; clip-path: polygon(1% 37%, 57% 37%, 61% 26%, 74% 28%, 85% 38%, 93% 52%, 98% 74%, 100% 100%, 8% 100%, 6% 82%, 0 70%); } /* what can be pressed is less than she is: her face and her side, not her ears. The middle of the L belongs to the L, and that of the O to the O */
+.star .look i { left: calc(6 * var(--d)); top: calc(16 * var(--d)); width: calc(7 * var(--d)); height: calc(8 * var(--d)); background-image: url(art/star/eye.png); } .star .look i + i { left: calc(24 * var(--d)); }
+.star .lids { left: calc(2 * var(--d)); top: calc(13 * var(--d)); width: calc(33 * var(--d)); height: calc(14 * var(--d)); background-image: url(art/star/lids.png); background-size: 300% 100%; } .star.shut .lids { background-position: 100% 0; }
+.star.slow .lids { animation: star-slow 1.5s step-end; } @keyframes star-slow { 0%, 88% { background-position: 50% 0; } 10% { background-position: 100% 0; } 78% { background-position: 50% 0; } }
+.star .paws { z-index: 1; left: calc(5 * var(--d)); top: calc(29 * var(--d)); width: calc(27 * var(--d)); height: calc(9 * var(--d)); background-image: url(art/star/paws.png); }
+.star .tail { left: var(--tail, calc(56 * var(--d))); top: calc(35 * var(--d)); width: calc(10 * var(--d)); height: calc(28 * var(--d)); background-image: url(art/star/tail.png); background-size: 400% 100%; animation: star-tail 5.2s step-end infinite; }
+@keyframes star-tail { 0%, 100% { background-position: 0 0; } 62%, 80% { background-position: 33.333% 0; } 65%, 83% { background-position: 66.667% 0; } 71%, 90% { background-position: 100% 0; } 75%, 94% { background-position: 0 0; } }
+#star { position: absolute; left: var(--x, calc(13 * var(--dot))); bottom: 0; z-index: 2; cursor: pointer; touch-action: manipulation; } #card .r2 { z-index: 1; }
+#star:active { translate: 0 var(--dot); }
+#star:focus-visible { outline: none; } #star:focus-visible .look { filter: drop-shadow(0 calc(-1 * var(--dot)) 0 #fff6df) drop-shadow(var(--dot) 0 0 #fff6df) drop-shadow(calc(-1 * var(--dot)) 0 0 #fff6df); }
+@media (min-aspect-ratio: 9/10) {
+  #star { left: var(--x, calc(34 * var(--dot))); }
+  .star { width: calc(114 * var(--d)); height: calc(50 * var(--d)); } .star .look { background-image: url(art/star/body-wide.png); } .star::before { left: calc(8 * var(--d)); }
+  .star::after { clip-path: polygon(13% 28%, 42% 28%, 46% 24%, 58% 24%, 66% 58%, 96% 70%, 100% 100%, 13% 100%); }
+  .star .look i { left: calc(7 * var(--d)); top: calc(21 * var(--d)); width: calc(11 * var(--d)); height: calc(10 * var(--d)); background-image: url(art/star/eye-wide.png); } .star .look i + i { left: calc(31 * var(--d)); }
+  .star .lids { left: calc(4 * var(--d)); top: calc(17 * var(--d)); width: calc(41 * var(--d)); height: calc(18 * var(--d)); background-image: url(art/star/lids-wide.png); }
+  .star .paws { left: calc(7 * var(--d)); top: calc(37 * var(--d)); width: calc(35 * var(--d)); height: calc(13 * var(--d)); background-image: url(art/star/paws-wide.png); }
+  .star .tail { left: var(--tail, calc(94 * var(--d))); top: calc(46 * var(--d)); width: calc(20 * var(--d)); height: calc(31 * var(--d)); background-image: url(art/star/tail-wide.png); }
+}
+
+/* where a creature from an earlier visit sleeps (src/guest.js puts it there): on the strip, in the free corner of the P. A spot, not a thing: its foot and its middle, and src/card.js knows where */
+#card .bed { position: absolute; left: 0; bottom: calc(43 * var(--dot)); width: calc(34 * var(--dot)); height: calc(24 * var(--dot)); pointer-events: none; }

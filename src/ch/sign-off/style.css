@@ -1,0 +1,40 @@
+/* The last picture: the room behind the television, at night. Its parts are in src/room.css, because the site also starts here.
+   The pictures come from night.py and extra.py in this folder. */
+#sign-off .n-show { background: #8866ff; }
+#sign-off .line span { display: inline-block; }
+#sign-off h2 { position: absolute; left: calc(8 * var(--d)); top: calc(6 * var(--d)); margin: 0; }
+#sign-off .n-room > .n-cat { animation: sign-off-breath 4.4s step-end infinite; } @keyframes sign-off-breath { 0%, 100% { background-position: 0 0; } 45% { background-position: 100% 0; } }
+#sign-off .n-room > .n-win { background-image: url(images/night-window.png), url(images/night-window-dark.png); } /* the second is there from the start, so nothing has to be fetched in the dark */
+#sign-off .n-room.two > .n-tools { clip-path: inset(0 0 0 50%); } /* somebody sleeps where the wrench was */
+#sign-off .guest { z-index: 9; }
+
+/* a line somebody drew, in light, on dark glass */
+#sign-off .n-line { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; image-rendering: pixelated; visibility: hidden; }
+#sign-off .n-room[data-show="line"] .n-show { background: #150c40; } #sign-off .n-room[data-show="line"] h2 { visibility: hidden; } #sign-off .n-room[data-show="line"]:is([data-tv="on"], [data-tv="slit"]) .n-line { visibility: inherit; }
+
+/* switched off: only the moon is left, and then her eyes, which follow whatever is there */
+#sign-off .n-room[data-dusk] > :not(.n-win, .n-glass, .n-eyes, .guest) { filter: brightness(0.55); }
+#sign-off .n-room[data-dark] > :not(.n-win, .n-glass, .n-eyes, .guest) { filter: brightness(0.09); }
+#sign-off .n-room[data-dark] { background: #02010a; cursor: pointer; } #sign-off .n-room[data-dark] > .n-win { background-size: 0 0, 100% 100%; } #sign-off .n-room[data-dark] > .n-glass { background: #05020f; }
+#sign-off .n-room > .n-eyes { --l: -28; --t: -67; --w: 68; --h: 53; z-index: 8; background-image: url(images/night-eyes.png); visibility: hidden; pointer-events: none; }
+#sign-off .n-room > .n-eyes:is([data-open="1"], [data-open="2"]) { visibility: inherit; } #sign-off .n-eyes[data-open="1"] { clip-path: inset(calc(17 * var(--d)) 0 calc(33 * var(--d))); }
+#sign-off .n-eyes i { left: calc((7 + var(--gx, 0)) * var(--d)); top: calc((16 + var(--gy, 0)) * var(--d)); width: calc(5 * var(--d)); height: calc(5 * var(--d)); background-image: url(images/night-pupil.png); }
+#sign-off .n-eyes i + i { left: calc((24 + var(--gx, 0)) * var(--d)); }
+
+/* the switch */
+#sign-off .n-room > .n-knob { z-index: 7; cursor: pointer; touch-action: manipulation; }
+#sign-off .n-room[data-off] > .n-knob { background-position: 100% 0; }
+#sign-off .n-knob:active { translate: 0 var(--d); }
+#sign-off .n-room > .n-knob:focus-visible { outline: var(--d) solid #fff6df; outline-offset: var(--d); } #sign-off .n-room[data-dark] > .n-knob:focus-visible { filter: brightness(0.5); } /* from the keyboard it can still be found */
+html:not(.js) #sign-off .n-knob { pointer-events: none; } html:not(.js) #sign-off .line span + span { display: none; } /* without the script the knob does nothing, so nobody says it does */
+
+/* the room taken apart, at the size of the small type */
+#sign-off .board { padding: calc(5 * var(--dot)) 0; background: var(--key); } #sign-off .board img { width: calc(204 * var(--half)); height: calc(150 * var(--half)); max-width: none; margin-inline: auto; image-rendering: pixelated; }
+@media (min-aspect-ratio: 9/10) { #sign-off .board { padding: calc(2 * var(--dot)) 0; } }
+
+/* the picture to keep opens at the right on a wide screen. The room steps aside for it, by half its width: so the television stands whole in the middle of what is left, with Good night or a line on it */
+@media (min-aspect-ratio: 9/10) { #sign-off .pic { background: #130830; } #sign-off .n-room { transition: translate 0.24s steps(6); } #sign-off:has(#sign-off-keep[open]) .n-room { translate: calc(-1 * max(75 * var(--dot), 190px)) 0; } }
+/* the picture to keep: as big as leaves room for its key */
+#sign-off-keep figure > * { display: block; width: auto; height: min(calc(148 * var(--dot)), calc(100dvh - max(96 * var(--dot), 246px))); aspect-ratio: 3 / 4; margin-inline: auto; } html:not(.js) #sign-off-keep { display: none; }
+@media (min-aspect-ratio: 9/10) { #sign-off-keep figure > * { height: min(calc(176 * var(--dot)), calc(100dvh - 81 * var(--dot))); } html.low #sign-off-keep figure > * { height: calc(100dvh - 196px); } }
+@media (prefers-reduced-motion: reduce) { #sign-off .n-room > .n-cat { animation: none; } #sign-off .n-room { transition: none; } }

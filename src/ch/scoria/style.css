@@ -1,0 +1,57 @@
+/* SCORIA: a fight in front of the burning ruins. The name hangs from the top, everybody else stands on the strip, all of it in whole dots.
+   What a high screen has to spare goes between the two who fight: --more is that, in whole dots. A phone and a wide screen are two different pictures.
+   art.py draws the name, the ruins, the ground and the group photo. Without a script they stand and look at each other. */
+#scoria .pic { overflow: hidden; background: #140a08; --near: calc(14 * var(--dot)); --edge: calc(41 * var(--dot)); --far: calc(31 * var(--dot)); --nx: calc(var(--m) - 18 * var(--dot)); --fx: calc(var(--m) + 57 * var(--dot)); }
+@supports (height: round(down, 1px, 1px)) { #scoria .pic { --more: round(down, max(0px, (100% - 152 * var(--dot)) * 0.68), var(--dot)); --edge: calc(41 * var(--dot) + var(--more)); --far: calc(31 * var(--dot) + var(--more)); } }
+#scoria :is(.field, .go) { position: absolute; inset: 0; } #scoria .pic[data-flash] .ruins { visibility: hidden; } #scoria .pic[data-flash="fire"] { background: #7a1c0c; } #scoria .pic[data-flash="volt"] { background: #3a2f66; } #scoria .pic[data-flash="leaf"] { background: #2f4a1c; } #scoria .pic[data-lit="2"] .ruins { filter: brightness(1.9); } #scoria .pic[data-lit="1"] .ruins { filter: brightness(1.4); }
+#scoria .field > :is(i, canvas) { position: absolute; display: block; image-rendering: pixelated; }
+#scoria canvas { left: 0; bottom: 0; max-width: none; pointer-events: none; }
+#scoria .ruins { left: calc(var(--mid-x) - 280 * var(--dot)); bottom: var(--edge); width: calc(560 * var(--dot)); height: calc(112 * var(--dot)); background: url(images/scoria-ruins.png) 0 0 / 100% 100% no-repeat; }
+#scoria .field { --mid-x: calc(var(--m) + 56 * var(--dot)); }
+#scoria .land { left: calc(-6 * var(--dot)); right: calc(-6 * var(--dot)); bottom: calc(-6 * var(--dot)); height: calc(var(--edge) + 6 * var(--dot)); background: #33201a url(images/scoria-land.png) calc(var(--mid-x) - 274 * var(--dot)) 0 / calc(560 * var(--dot)) calc(128 * var(--dot)) repeat-x; }
+
+#scoria h2 { position: absolute; left: calc(var(--m) - var(--dot)); top: calc(7 * var(--dot)); }
+#scoria .name { --heat: 3; display: block; width: calc(113 * var(--dot)); height: calc(56 * var(--dot)); background: url(images/scoria-logo.png) calc(var(--heat) * -113 * var(--dot)) 0 / calc(565 * var(--dot)) 100% no-repeat; image-rendering: pixelated; }
+
+/* --n who, --f which moment. near: stands, breathes, winds up, strikes. far: stands, breathes, takes it */
+#scoria .hero { --n: 0; --f: 0; --l: 4; left: max(var(--nx), var(--l) * -1 * var(--dot)); bottom: var(--near); width: calc(94 * var(--dot)); height: calc(82 * var(--dot)); background: url(images/scoria-near.png) calc(var(--f) * -94 * var(--dot)) calc(var(--n) * -82 * var(--dot)) / calc(376 * var(--dot)) calc(246 * var(--dot)) no-repeat; }
+#scoria .foe { --n: 1; --f: 0; --sunk: 0; left: var(--fx); bottom: var(--far); width: calc(64 * var(--dot)); height: calc(58 * var(--dot)); background: url(images/scoria-far.png) calc(var(--f) * -64 * var(--dot)) calc(var(--n) * -58 * var(--dot)) / calc(192 * var(--dot)) calc(174 * var(--dot)) no-repeat; transform: translateY(calc(var(--sunk) * var(--dot))); clip-path: inset(0 0 calc(var(--sunk) * var(--dot)) 0); }
+#scoria .off, #scoria .foe.off + .life { visibility: hidden; } #scoria .white { filter: brightness(0) invert(1); }
+/* what the far one has left: three hits */
+#scoria .life { left: calc(var(--fx) + 19 * var(--dot)); bottom: calc(var(--far) - 11 * var(--dot)); width: calc(26 * var(--dot)); height: calc(5 * var(--dot)); padding: var(--dot); background: linear-gradient(90deg, var(--rim) 0 calc(100% * 7 / 24), #0000 0) 0 0, var(--rim); --a: #a8d64f; --b: var(--a); --c: var(--a); }
+#scoria .life::before { content: ""; display: block; width: 100%; height: 100%; background: linear-gradient(90deg, var(--a) calc(7 * var(--dot)), var(--rim) 0 calc(8 * var(--dot)), var(--b) 0 calc(16 * var(--dot)), var(--rim) 0 calc(17 * var(--dot)), var(--c) 0); }
+#scoria .life[data-left="2"] { --c: #5a2a1c; } #scoria .life[data-left="1"] { --a: #ff7a22; --b: #5a2a1c; --c: #5a2a1c; } #scoria .life[data-left="0"] { --a: #5a2a1c; --b: #5a2a1c; --c: #5a2a1c; }
+
+#scoria .go { z-index: 3; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; } html:not(.js) #scoria .go { display: none; }
+#scoria .said { position: absolute; z-index: 4; left: var(--m); bottom: calc(3 * var(--dot)); width: var(--col); height: calc(10 * var(--dot)); padding: 0 calc(3 * var(--dot)); background-color: var(--cream); color: var(--rim); font: 400 var(--label)/calc(8.5 * var(--dot)) var(--pixel); white-space: nowrap; pointer-events: none; }
+#scoria .go:active ~ .said { translate: 0 var(--dot); } #scoria .go:focus-visible { outline: none; } #scoria .go:focus-visible ~ .said { clip-path: none; outline: var(--dot) solid var(--cream); outline-offset: var(--dot); }
+
+#scoria .tip:not([hidden]) { display: flex; justify-content: space-between; align-items: center; } #scoria .tip::after { content: ""; width: calc(5 * var(--dot)); height: calc(3 * var(--dot)); background: var(--key); clip-path: polygon(0 0, 100% 0, 100% 33.4%, 80% 33.4%, 80% 66.7%, 60% 66.7%, 60% 100%, 40% 100%, 40% 66.7%, 20% 66.7%, 20% 33.4%, 0 33.4%); }
+
+/* the sheet. Everybody in the game, five to a row on one ground, as the game itself draws them: 48 pixels each, at the size of the small type. The king has the sun behind him.
+   --n who, in the order of images/scoria-roster.png; --k which of his three moments. set.js makes keys of them: tap one and it says what the game says about it */
+#scoria .crew { --h: var(--half); --ground: linear-gradient(#a5401c var(--h), #170b09 0); display: grid; grid-template: calc(96 * var(--h)) repeat(4, calc(48 * var(--h))) / repeat(5, minmax(0, 1fr)); background-color: #26100c; background-repeat: no-repeat; image-rendering: pixelated;
+  background-image: var(--ground), var(--ground), var(--ground), var(--ground), var(--ground), url(images/scoria-throne.png), linear-gradient(#140a08 0 0);
+  background-size: 100% calc(6 * var(--h)), 100% calc(6 * var(--h)), 100% calc(6 * var(--h)), 100% calc(6 * var(--h)), 100% calc(6 * var(--h)), calc(400 * var(--h)) calc(90 * var(--h)), 100% calc(96 * var(--h));
+  background-position: 0 calc(90 * var(--h)), 0 calc(138 * var(--h)), 0 calc(186 * var(--h)), 0 calc(234 * var(--h)), 0 calc(282 * var(--h)), 50% 0, 0 0; }
+#scoria .crew > * { position: relative; align-self: end; height: calc(48 * var(--h)); min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#scoria .crew > *::before { content: ""; position: absolute; left: 50%; bottom: 0; width: calc(48 * var(--h)); height: calc(48 * var(--h)); margin-left: calc(-24 * var(--h)); background: url(images/scoria-roster.png) calc(var(--n) * -48 * var(--h)) 0 / calc(1056 * var(--h)) 100% no-repeat; image-rendering: pixelated; }
+#scoria .crew > .king { grid-column: 2 / span 3; height: calc(96 * var(--h)); }
+#scoria .crew > .king::before { width: calc(130 * var(--h)); height: calc(98 * var(--h)); margin-left: calc(-52 * var(--h)); background: url(images/scoria-king.png) calc(var(--k, 0) * -130 * var(--h)) 0 / calc(390 * var(--h)) 100% no-repeat; }
+#scoria .crew > .on { background: linear-gradient(#ffb040 0 0) 0 calc(100% - 5 * var(--h)) / 100% var(--h) no-repeat; } #scoria .crew > .on:not(.king) { background: linear-gradient(#ffb040 0 0) 0 calc(100% - 5 * var(--h)) / 100% var(--h) no-repeat, linear-gradient(#5f1f10 0 0) 0 0 / 100% calc(100% - 6 * var(--h)) no-repeat; }
+#scoria .crew > :focus-visible { outline-offset: calc(-1 * var(--dot)); z-index: 1; }
+@media (prefers-reduced-motion: no-preference) { #scoria .crew > .hop::before, #scoria .crew.slam > :not(.king)::before { animation: scoria-hop 0.36s calc(var(--late, 0) * 1ms) step-end; } #scoria .crew.slam { animation: scoria-quake 0.24s step-end; } }
+@keyframes scoria-hop { 0% { translate: 0 calc(-3 * var(--h)); } 14% { translate: 0 calc(-6 * var(--h)); } 30% { translate: 0 calc(-7 * var(--h)); } 50% { translate: 0 calc(-5 * var(--h)); } 64% { translate: 0; } 78% { translate: 0 calc(-1 * var(--h)); } 92% { translate: 0; } }
+@keyframes scoria-quake { 0% { translate: 0 calc(2 * var(--h)); } 25% { translate: 0 calc(-2 * var(--h)); } 50% { translate: 0 var(--h); } 75% { translate: 0; } }
+#scoria figcaption { min-height: calc(8 * var(--dot) + 3 * var(--lead)); } #scoria figcaption b { display: block; color: var(--tone); font: 400 var(--small)/calc(8 * var(--dot)) var(--pixel); }
+#scoria .sheet .key { flex: none; min-width: 0; width: calc(64 * var(--dot)); } #scoria .sheet .key.main { width: calc(111 * var(--dot)); } #scoria .sheet .key:nth-child(2) { width: calc(44 * var(--dot)); } /* Play it on a row of its own, or all three in one */
+
+@media (min-aspect-ratio: 9/10) {
+  #scoria .pic { --near: calc(3 * var(--dot)); --edge: calc(34 * var(--dot)); --far: calc(24 * var(--dot)); --nx: calc(var(--m) + 4 * var(--dot)); --fx: calc(var(--m) + 206 * var(--dot)); }
+  @supports (height: round(down, 1px, 1px)) { #scoria .pic { --more: round(down, max(0px, (100% - 150 * var(--dot)) * 0.36), var(--dot)); --near: calc(3 * var(--dot) + round(down, max(0px, (100% - 150 * var(--dot)) * 0.16), var(--dot))); --edge: calc(34 * var(--dot) + var(--more)); --far: calc(24 * var(--dot) + var(--more)); } }
+  #scoria .field { --mid-x: calc(var(--m) + 142 * var(--dot)); }
+  #scoria .name { width: calc(286 * var(--dot)); height: calc(72 * var(--dot)); background-image: url(images/scoria-logo-wide.png); background-position-x: calc(var(--heat) * -286 * var(--dot)); background-size: calc(1430 * var(--dot)) 100%; }
+  #scoria .said { left: calc(var(--m) + 94 * var(--dot)); /* clear of every fist, the one that strikes too */ width: calc(114 * var(--dot)); padding: 0 calc(4 * var(--dot)); bottom: calc(5 * var(--dot)); }
+  #scoria figcaption { min-height: calc(8 * var(--dot) + 2 * var(--lead)); }
+  #scoria .sheet .key { width: calc(56 * var(--dot)); } #scoria .sheet .key.main { width: calc(34 * var(--dot)); } #scoria .sheet .key:nth-child(2) { width: calc(40 * var(--dot)); }
+}

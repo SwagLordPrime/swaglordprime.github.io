@@ -1,0 +1,50 @@
+<section class="ch" id="proof" aria-labelledby="proof-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="proof-t"><span class="sr">Proof</span></h2>
+      <ol class="board">
+        <li><a href="#proof-scoria" aria-label="SCORIA, first version: 10 of 10 tests passed. The command"><b>SCORIA</b><span class="flaps" aria-hidden="true"><i style="--n:10"></i><i style="--n:10"></i><i style="--n:0"></i><i style="--n:9"></i></span><em><span>of 10</span> <span>passed</span></em><s>0 failed</s></a><p class="back"><span>for f in scripts/sim-*.mjs; do node $f | tail -1; done</span> <span>None failed.</span></p></li>
+        <li class="short"><a href="#proof-room" aria-label="Common Room: 1,654 of 1,784 tests passed. The command, and why 130 did not pass"><b>Common Room</b><span class="flaps" aria-hidden="true"><i style="--n:0"></i><i style="--n:5"></i><i style="--n:4"></i><i style="--n:3"></i></span><em><span>of 1,784</span> <span>passed</span></em><s>130 didn’t pass</s></a><p class="back"><span>python3 -B -m unittest discover -s tests -t .</span> <span class="why"><span class="n">130 didn’t pass:</span> <span>62 need files I left out,</span> <span>68 need my own setup.</span></span></p></li>
+        <li><a href="#proof-memory" aria-label="Estate Memory: 42 of 42 tests passed. The command"><b>Estate Memory</b><span class="flaps" aria-hidden="true"><i style="--n:10"></i><i style="--n:10"></i><i style="--n:3"></i><i style="--n:1"></i></span><em><span>of 42</span> <span>passed</span></em><s>0 failed</s></a><p class="back"><span>python3 tests/run_offline.py</span> <span>None failed.</span></p></li>
+        <li><a href="#proof-hub" aria-label="MyLife Hub: 35 of 35 tests passed. The command"><b>MyLife Hub</b><span class="flaps" aria-hidden="true"><i style="--n:10"></i><i style="--n:10"></i><i style="--n:2"></i><i style="--n:4"></i></span><em><span>of 35</span> <span>passed</span></em><s>0 failed</s></a><p class="back"><span>node --test</span> <span>None failed.</span></p></li>
+      </ol>
+    </div>
+    <div class="third"><p class="line"><span>How many tests pass.</span> <span>Any programmer can run them.</span></p>
+      <div class="keys"><button class="key" type="button" data-more>The commands</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="proof-m"><header><h3 class="mark" id="proof-m">Proof</h3></header>
+    <div>
+      <p>A test is a small program that checks one thing. If it fails, that thing is broken, or something it needs is&nbsp;missing.</p>
+      <p>All four were last run on December&nbsp;23, 2026, on Linux. To run them yourself you need three free programs: Git, Node and Python. Nothing else gets installed. On Windows, use Git&nbsp;Bash. A run takes about a minute, Common Room’s about&nbsp;15.</p>
+      <section id="proof-scoria" aria-labelledby="proof-scoria-h">
+        <h4 id="proof-scoria-h">SCORIA <span>10 of 10</span></h4>
+        <pre tabindex="0" aria-label="Commands for SCORIA"><span>git clone https://github.com/<wbr>SwagLordPrime/<wbr>scoria-game</span>
+<span>cd scoria-game</span>
+<span>for f in scripts/sim-*.mjs; do node $f | tail -1; done</span></pre>
+        <div class="keys"><button class="key" type="button" data-copy>Copy</button><p>Needs Node&nbsp;18 or&nbsp;newer. This is the first version. The new one’s code is&nbsp;private.</p></div>
+      </section>
+      <section id="proof-room" class="short" aria-labelledby="proof-room-h">
+        <h4 id="proof-room-h">Common Room <span>1,654 of 1,784</span></h4>
+        <pre tabindex="0" aria-label="Commands for the Common Room"><span>git clone https://github.com/<wbr>SwagLordPrime/<wbr>common-room-showcase</span>
+<span>cd common-room-showcase</span>
+<span>python3 -B -m unittest discover -s tests -t .</span></pre>
+        <div class="keys"><button class="key" type="button" data-copy>Copy</button><p>Needs Python&nbsp;3.12 or&nbsp;newer.</p></div>
+        <p class="why">It ends in the word FAILED. On the public copy 130 tests don’t pass: 62 need files I left out, and 68 skip because they need Windows, the private history or an extra&nbsp;tool.</p>
+      </section>
+      <section id="proof-memory" aria-labelledby="proof-memory-h">
+        <h4 id="proof-memory-h">Estate Memory <span>42 of 42</span></h4>
+        <pre tabindex="0" aria-label="Commands for Estate Memory"><span>git clone https://github.com/<wbr>SwagLordPrime/<wbr>estate-memory</span>
+<span>cd estate-memory</span>
+<span>python3 tests/run_offline.py</span></pre>
+        <div class="keys"><button class="key" type="button" data-copy>Copy</button><p>Needs Python&nbsp;3.10 or&nbsp;newer. The public copy has never run with a real AI&nbsp;model.</p></div>
+      </section>
+      <section id="proof-hub" aria-labelledby="proof-hub-h">
+        <h4 id="proof-hub-h">MyLife Hub <span>35 of 35</span></h4>
+        <pre tabindex="0" aria-label="Commands for MyLife Hub"><span>git clone https://github.com/<wbr>SwagLordPrime/<wbr>mylife-hub</span>
+<span>cd mylife-hub</span>
+<span>node --test</span></pre>
+        <div class="keys"><button class="key" type="button" data-copy>Copy</button><p>Needs Node&nbsp;18 or&nbsp;newer.</p></div>
+      </section>
+    </div>
+  </dialog>
+</section>

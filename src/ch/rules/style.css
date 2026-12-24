@@ -1,0 +1,79 @@
+/* HOUSE RULES: a belt with four stations. Red is me, blue is an AI, yellow is the job. Drawings: art.py; set.js moves them, always by whole dots.
+   --ty: how high the title is; --g: the room under it; --sh: the names of the steps; --kh: the two keys, --gp and --bo: the room above and below them, --lh and --y: their letters, --lt: where those start.
+   --pitch: from one station to the next, --mid: half of that; --at: where the crate is, --cam: how far the camera has gone along (on a phone it follows the crate). */
+#rules .pic { --red: #cc1111; --dark: #860b0b; --blue: #1144bb; --deep: #0b2b78; --band: #ffcc33; --ty: 17; --g: 5; --sh: 10; --kh: 33; --gp: 4; --bo: 5; --lh: 17; --y: 0; --lt: 6; --pitch: 161; --mid: 80; --at: 483; --cam: 483; background: #ddddcc; overflow: hidden; }
+@media (max-aspect-ratio: 1/2) { #rules .pic { --ty: 53; --kh: 42; --lh: 26; --y: 19; } }
+#rules .pic[data-lit] { background: #ffcc33; }
+#rules h2 { position: absolute; left: var(--m); top: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: calc(var(--ty) * var(--dot)); background: url(images/rules-title.png) 0 0 / 100% auto no-repeat; image-rendering: pixelated; }
+#rules .pic[data-title="high"] h2 { background-image: url(images/rules-title-high.png); } @media (max-aspect-ratio: 1/2) { #rules .pic:not([data-title]) h2 { background-image: url(images/rules-title-high.png); } }
+
+/* the four steps, the rail the tools hang from, and behind the machine a wall for each: bright where the job is. The machine reaches 3 dots under the steps and under the belt: a blow may shake it */
+#rules .steps { position: absolute; z-index: 2; left: 0; right: 0; top: calc((7 + var(--ty) + var(--g)) * var(--dot)); height: calc(var(--sh) * var(--dot)); display: grid; grid-template-columns: calc(var(--m) + 19 * var(--dot)) calc(30 * var(--dot)) calc(35 * var(--dot)) 1fr; color: var(--cream); font: 400 var(--small)/calc(8 * var(--dot)) var(--pixel); }
+#rules .steps li { padding: var(--dot) 0 0 calc(2 * var(--dot)); background: var(--deep); white-space: nowrap; } #rules .steps li:first-child { padding-left: var(--m); } #rules .steps li + li { box-shadow: calc(-1 * var(--dot)) 0 var(--rim); }
+#rules .steps .me { background: var(--dark); } #rules .steps .on { background: var(--blue); } #rules .steps .me.on { background: var(--red); }
+#rules .rail { position: absolute; z-index: 2; left: 0; right: 0; top: calc((7 + var(--ty) + var(--g) + var(--sh)) * var(--dot)); height: calc(6 * var(--dot)); background: url(images/rules-rail.png) calc(var(--m) - var(--slip, 0) * var(--dot)) 0 / calc(12 * var(--dot)) 100% repeat-x; image-rendering: pixelated; }
+#rules .works { position: absolute; left: 0; right: 0; top: calc((4 + var(--ty) + var(--g) + var(--sh)) * var(--dot)); bottom: calc((var(--bo) + var(--kh) + var(--gp) + 9) * var(--dot)); overflow: hidden; background: var(--rim); }
+#rules .walls, #rules .tools { position: absolute; inset: 0; translate: calc(var(--cam) * -1 * var(--dot)) 0; }
+#rules .walls i { --tone: var(--deep); --k: var(--gear, 0); position: absolute; top: 0; bottom: 0; left: calc(var(--m) + (55 - var(--mid) + var(--n) * var(--pitch) - var(--o, 0)) * var(--dot)); width: calc((var(--pitch) + var(--o, 0)) * var(--dot)); background: url(images/rules-gears.png) calc((var(--mid) - 80) * var(--dot)) calc(100% + (107 - 110 * var(--k)) * var(--dot)) / calc(161 * var(--dot)) auto no-repeat, var(--tone); image-rendering: pixelated; }
+#rules .walls .me { --tone: var(--dark); background: url(images/rules-rays.png) calc((var(--mid) + var(--o, 0) - 380) * var(--dot)) calc(100% - 3 * var(--dot)) / calc(761 * var(--dot)) auto no-repeat, var(--tone); } #rules .walls .on { --tone: var(--blue); } #rules .walls .me.on { --tone: var(--red); }
+#rules .walls i:first-child { --o: 120; } #rules .walls i:last-child { width: calc((var(--pitch) + 120) * var(--dot)); } /* a tablet held upright sees past the first and the last */
+#rules :is(.walls, .tools) i:nth-child(1) { --n: 0; } #rules :is(.walls, .tools) i:nth-child(2) { --n: 1; } #rules :is(.walls, .tools) i:nth-child(3) { --n: 2; } #rules :is(.walls, .tools) i:nth-child(4) { --n: 3; }
+
+/* the job: --s which of its states, --cut how much of it the pencil has still to draw */
+#rules .crate { --s: 4; --cy: 0; --cut: 0; position: absolute; left: calc(var(--m) + 35 * var(--dot)); bottom: calc(3 * var(--dot)); width: calc(41 * var(--dot)); height: calc(34 * var(--dot)); translate: calc((var(--at) - var(--cam)) * var(--dot)) calc(var(--cy) * var(--dot)); }
+#rules .crate::before { content: ""; position: absolute; inset: 0; background: url(images/rules-crate.png) calc(var(--s) * -43 * var(--dot)) 0 / calc(471 * var(--dot)) auto no-repeat; clip-path: inset(0 calc(var(--cut) * var(--dot)) 0 0); image-rendering: pixelated; }
+#rules .crate::after { content: ""; position: absolute; visibility: hidden; }
+#rules .crate[data-fx="dust"]::after { visibility: visible; left: calc(-11 * var(--dot)); right: calc(-11 * var(--dot)); bottom: 0; height: calc(7 * var(--dot)); --p: linear-gradient(var(--cream) 0 0); background: var(--p) calc(4 * var(--dot)) 100% / calc(6 * var(--dot)) calc(4 * var(--dot)) no-repeat, var(--p) 0 calc(1 * var(--dot)) / calc(3 * var(--dot)) calc(3 * var(--dot)) no-repeat, var(--p) calc(100% - 4 * var(--dot)) 100% / calc(6 * var(--dot)) calc(4 * var(--dot)) no-repeat, var(--p) 100% calc(1 * var(--dot)) / calc(3 * var(--dot)) calc(3 * var(--dot)) no-repeat; }
+#rules .crate[data-fx="fast"]::after { visibility: visible; right: calc(43 * var(--dot)); top: calc(5 * var(--dot)); width: calc(60 * var(--dot)); height: calc(24 * var(--dot)); --p: linear-gradient(var(--cream) 0 0); background: var(--p) 100% 0 / calc(38 * var(--dot)) calc(2 * var(--dot)) no-repeat, var(--p) 100% 50% / calc(60 * var(--dot)) calc(2 * var(--dot)) no-repeat, var(--p) 100% 100% / calc(28 * var(--dot)) calc(2 * var(--dot)) no-repeat; }
+
+/* the hands and the arms: --s which drawing, --v and --u where it is, from the middle and the top edge of a crate that stands there. Without a crate they hang lower: that is how they are drawn before the script comes */
+#rules .tools i { --s: 0; --u: 0; --v: 0; --low: 34; position: absolute; left: calc(var(--m) + (55 - 32 + var(--n) * var(--pitch)) * var(--dot)); bottom: calc((3 + var(--low)) * var(--dot)); width: calc(65 * var(--dot)); height: calc(100 * var(--dot)); translate: calc(var(--v) * var(--dot)) calc(var(--u) * var(--dot)); background: url(images/rules-tools.png) calc(var(--s) * -67 * var(--dot)) 0 / calc(400 * var(--dot)) auto no-repeat; image-rendering: pixelated; }
+#rules .tools i:nth-child(1) { --u: 14; --v: 9; } #rules .tools i:nth-child(2) { --s: 1; --u: 9; } #rules .tools i:nth-child(3) { --s: 3; --u: -2; --low: 21; height: calc(113 * var(--dot)); } #rules .tools i:nth-child(4) { --s: 5; --u: -2; }
+
+/* the belt: its rubber moves by --b, its rollers stand where the camera (--c) has them and turn (--r) */
+#rules .belt { --b: 0; --c: 0; --r: 0; position: absolute; z-index: 1; left: 0; right: 0; bottom: calc((var(--bo) + var(--kh) + var(--gp)) * var(--dot)); height: calc(12 * var(--dot)); background: var(--rim); image-rendering: pixelated; }
+#rules .belt::before, #rules .belt::after { content: ""; position: absolute; left: 0; right: 0; background: url(images/rules-belt.png) 0 0 / calc(12 * var(--dot)) calc(40 * var(--dot)) repeat-x; } #rules .belt::before { top: 0; height: calc(4 * var(--dot)); background-position-x: calc(var(--m) + var(--b) * var(--dot)); }
+#rules .belt::after { top: calc(4 * var(--dot)); height: calc(7 * var(--dot)); background-position: calc(var(--m) + var(--c) * var(--dot)) calc((-6 - 9 * var(--r)) * var(--dot)); }
+
+/* the two keys. They only stand up when there is something to decide. What can be pressed is the whole room between the belt and the strip, and it stays where it is: only the drawing goes down, so a finger on its upper edge is still on it when it lifts */
+#rules .ask { position: absolute; z-index: 3; left: var(--m); bottom: 0; width: calc(111 * var(--dot)); height: calc((var(--gp) + var(--kh) + var(--bo)) * var(--dot)); display: flex; gap: calc(3 * var(--dot)); }
+#rules .ask button { --f: var(--red); --hi: #ff6a55; --lo: #740807; --side: 6; --down: 0; position: relative; flex: none; width: calc(45 * var(--dot)); height: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; color: var(--cream); }
+#rules .ask button::before { content: ""; position: absolute; inset: calc((var(--gp) + var(--down)) * var(--dot)) 0 calc(var(--bo) * var(--dot));
+  background: linear-gradient(var(--rim) 0 0) 0 0 / 100% var(--dot) no-repeat, linear-gradient(var(--rim) 0 0) 0 100% / 100% var(--dot) no-repeat, linear-gradient(var(--rim) 0 0) 0 0 / var(--dot) 100% no-repeat, linear-gradient(var(--rim) 0 0) 100% 0 / var(--dot) 100% no-repeat, linear-gradient(var(--hi) 0 0) 0 var(--dot) / 100% var(--dot) no-repeat, linear-gradient(var(--lo) 0 0) 0 100% / 100% calc(var(--side) * var(--dot)) no-repeat, linear-gradient(var(--rim) 0 0) 0 calc(100% - var(--side) * var(--dot)) / 100% var(--dot) no-repeat, var(--f);
+  clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+#rules .ask .yes { --f: #ffcc33; --hi: #fff0b0; --lo: #a8650f; width: calc(63 * var(--dot)); color: var(--rim); }
+#rules .ask i { position: absolute; left: calc(var(--lx, 4) * var(--dot)); top: calc((var(--gp) + var(--down) + var(--lt)) * var(--dot)); width: calc(var(--lw, 37) * var(--dot)); height: calc(var(--lh) * var(--dot)); background: url(images/rules-keys.png) calc(-102 * var(--dot)) calc(var(--y) * -1 * var(--dot)) / calc(167 * var(--dot)) auto no-repeat; image-rendering: pixelated; }
+#rules .ask .yes i { --lx: 3; --lw: 57; background-position-x: 0; }
+#rules .pic:not([data-now="wait"]) .ask button { --down: 3; --side: 3; } #rules .pic .ask button:is(:active, .down) { --down: 5; --side: 1; }
+#rules .pic[data-hop] .no::before, #rules .pic[data-hop] .no i { animation: rules-hop 0.16s steps(1) both; } #rules .pic[data-hop] .yes::before, #rules .pic[data-hop] .yes i { animation: rules-hop 0.16s steps(1) 0.14s both; } @keyframes rules-hop { 0% { translate: 0 0; } 25% { translate: 0 calc(-3 * var(--dot)); } 75% { translate: 0 calc(-1 * var(--dot)); } 100% { translate: 0 0; } } /* your turn */
+#rules .ask button:focus-visible { outline: none; } #rules .ask button:focus-visible i { outline: var(--dot) solid currentColor; outline-offset: calc(1 * var(--dot)); }
+@media (hover: hover) { #rules .ask .no:hover { --f: #d61a14; } #rules .ask .yes:hover { --f: #ffdb66; } }
+
+/* LIVE: a yellow plate comes down over each step, with its letter on it. --x and --w: which part of the width is this plate's; --q: how high the letters are, --lv: the room over them, --ly: where they are in the drawing */
+#rules .plates { --q: 44; --lv: 10; --ly: 82; position: absolute; inset: calc(8 * var(--dot)) 0 calc(3 * var(--dot)); }
+#rules .plates i { position: absolute; top: 0; bottom: 0; left: calc(var(--m) + var(--x) * var(--dot)); width: calc(var(--w) * var(--dot)); background: var(--band); }
+#rules .plates i::before { content: ""; position: absolute; inset: calc(var(--lv) * var(--dot)) 0 auto; height: calc(var(--q) * var(--dot)); background: url(images/rules-live.png) calc(var(--x) * -1 * var(--dot)) calc(var(--ly) * -1 * var(--dot)) / calc(284 * var(--dot)) auto no-repeat; image-rendering: pixelated; }
+#rules .plates i:nth-child(1) { --x: 0; --w: 30; left: 0; width: calc(var(--m) + var(--w) * var(--dot)); } #rules .plates i:nth-child(1)::before { left: var(--m); } #rules .plates i:nth-child(2) { --x: 30; --w: 18; } #rules .plates i:nth-child(3) { --x: 48; --w: 35; } #rules .plates i:nth-child(4) { --x: 83; right: 0; width: auto; }
+#rules .plates[data-n="0"], #rules .plates[data-n="1"] i:nth-child(n + 2), #rules .plates[data-n="2"] i:nth-child(n + 3), #rules .plates[data-n="3"] i:nth-child(n + 4) { visibility: hidden; }
+
+@media (min-aspect-ratio: 9/10) {
+  #rules .pic { --ty: 27; --g: 4; --sh: 16; --kh: 32; --gp: 3; --bo: 4; --lh: 20; --y: 63; --lt: 4; --pitch: 71; --mid: 35; --at: 213; --cam: 0; }
+  #rules .pic h2, #rules .pic[data-title] h2 { width: calc(284 * var(--dot)); background-image: url(images/rules-title-wide.png); } #rules .pic[data-title="short"] h2 { background-image: url(images/rules-title-short.png); }
+  #rules .steps { grid-template-columns: calc(var(--m) + 71 * var(--dot)) calc(71 * var(--dot)) calc(71 * var(--dot)) 1fr; font-size: var(--big); line-height: calc(14 * var(--dot)); }
+  #rules .steps li { padding-top: 0; } #rules .steps li + li { padding-left: calc(3 * var(--dot)); }
+  #rules .walls i { left: calc(var(--m) + var(--n) * 71 * var(--dot)); } #rules .walls i + i { box-shadow: calc(-1 * var(--dot)) 0 var(--rim); }
+  #rules .walls i:first-child { left: 0; width: calc(var(--m) + 71 * var(--dot)); background-position-x: calc(var(--m) - 345 * var(--dot)), 0; } #rules .walls i:last-child { width: auto; right: 0; }
+  #rules .crate { left: calc(var(--m) + 15 * var(--dot)); } #rules .tools i { left: calc(var(--m) + (3 + var(--n) * 71) * var(--dot)); }
+  #rules .ask { width: calc(284 * var(--dot)); } #rules .ask button { width: calc(99 * var(--dot)); } #rules .ask .yes { width: calc(182 * var(--dot)); } #rules .ask i { --lx: 17; --lw: 65; } #rules .ask .yes i { --lx: 41; --lw: 100; }
+  #rules .plates { --ly: 0; } #rules .plates i:nth-child(1) { --w: 71; } #rules .plates i:nth-child(2) { --x: 71; --w: 71; } #rules .plates i:nth-child(3) { --x: 142; --w: 71; } #rules .plates i:nth-child(4) { --x: 213; }
+}
+
+#rules .mark { --w: 173; --h: 19; --art: url(images/rules-title-mark.png); }
+/* the sheet: each step with its picture over it, two and two on a phone (the middle of the picture), all four in a row on a wide screen */
+#rules .how { display: grid; grid-template-columns: repeat(2, calc(54 * var(--dot))); gap: calc(8 * var(--dot)) calc(3 * var(--dot)); } #rules .how li { padding: 0; text-wrap: balance; } #rules .sheet li span { white-space: nowrap; } #rules .how li::before { content: ""; position: static; display: block; width: 100%; height: calc(58 * var(--dot)); margin-bottom: calc(3 * var(--dot)); background: url(images/rules-steps.png) calc(-5 * var(--dot)) calc(var(--n) * -60 * var(--dot)) / calc(65 * var(--dot)) auto no-repeat; image-rendering: pixelated; }
+#rules .how li:nth-child(1) { --n: 0; } #rules .how li:nth-child(2) { --n: 1; } #rules .how li:nth-child(3) { --n: 2; } #rules .how li:nth-child(4) { --n: 3; }
+#rules .how b { display: block; width: fit-content; margin-bottom: calc(1.5 * var(--dot)); padding: 0 calc(2 * var(--dot)); background: #1144bb; color: #fff6df; font: 400 var(--small)/calc(9 * var(--dot)) var(--pixel); } #rules .how .me b { background: #cc1111; }
+@media (min-aspect-ratio: 9/10) {
+  #rules .how { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(8 * var(--dot)); } #rules .how li::before { width: calc(65 * var(--dot)); background-position-x: 0; }
+  #rules .sheet ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(3 * var(--dot)) calc(12 * var(--dot)); }
+}

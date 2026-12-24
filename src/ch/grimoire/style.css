@@ -1,0 +1,45 @@
+/* GRIMOIRE: one judge, one bench, one plan. Art: art.py */
+#grimoire .pic > h2, #grimoire .judge, #grimoire .judge > *, #grimoire .arm, #grimoire .stamp { background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+/* The room is as many whole dots high as fit, and stands on the strip. So what hangs from the top and what stands on the floor share one grid */
+#grimoire .court { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; } @supports (height: round(down, 5px, 2px)) { #grimoire .court { height: round(down, 100% + 0.1px, var(--dot)); } }
+#grimoire .pic > h2 { position: absolute; left: var(--m); top: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: calc(26 * var(--dot)); background-image: url(images/grimoire-name.png); font-size: 0; }
+
+/* he sits right under his name; a taller screen lets him sink a little. The wig only lies on him */
+#grimoire .judge { position: absolute; left: calc(var(--m) - 7 * var(--dot)); top: calc(36 * var(--dot)); top: calc(36 * var(--dot) + max(0px, round(down, (100% - 152 * var(--dot)) * 0.25, var(--dot)), round(up, 100% - 200 * var(--dot), var(--dot)))); width: calc(124 * var(--dot)); height: calc(128 * var(--dot)); background-image: url(images/grimoire-judge.png); translate: 0 calc(var(--nod, 0) * var(--dot)); }
+#grimoire .judge i { position: absolute; left: calc(31 * var(--dot)); top: calc(23 * var(--dot)); width: calc(58 * var(--dot)); height: calc(53 * var(--dot)); background-image: url(images/grimoire-face.png); background-size: 1400% 100%; background-position-x: calc(var(--look, 4) * -58 * var(--dot)); }
+#grimoire .judge b { position: absolute; left: calc(17 * var(--dot)); top: var(--dot); width: calc(88 * var(--dot)); height: calc(51 * var(--dot)); background-image: url(images/grimoire-wig.png); translate: 0 calc(var(--wig, 0) * var(--dot)); }
+#grimoire .bench { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(37 * var(--dot)); background: #0a2a1b; border-top: calc(2 * var(--dot)) solid #1c6248; box-shadow: 0 calc(-1 * var(--dot)) var(--rim); }
+
+/* the plan: a board as thick as a key, so that it can be hit. The key beside it stays where it is while the plans come and go under it */
+#grimoire .paper { --wide: 111; --high-up: 40; position: absolute; z-index: 3; left: var(--m); bottom: calc(2 * var(--dot)); width: calc(var(--wide) * var(--dot)); height: calc(var(--high-up) * var(--dot)); translate: calc(var(--x, 0) * var(--dot)) calc(var(--y, 0) * var(--dot)); }
+#grimoire .demo { position: absolute; left: 0; bottom: calc(100% - var(--dot)); }
+#grimoire .plan { position: absolute; inset: 0; background: linear-gradient(#cbbd92 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat var(--cream); }
+#grimoire .ask { position: absolute; left: calc(5 * var(--dot)); top: calc(4 * var(--dot)); color: var(--rim); font: 400 var(--label)/calc(8 * var(--dot)) var(--pixel); white-space: nowrap; }
+#grimoire .ask :nth-child(2) { visibility: hidden; } #grimoire [data-ruling="no"] .ask :nth-child(2) { visibility: visible; color: #b3221a; } #grimoire [data-ruling="yes"] .ask :nth-child(2) { visibility: visible; color: #0a6a40; }
+#grimoire .stamp { position: absolute; left: calc(4 * var(--dot)); top: calc(13 * var(--dot)); width: calc(56 * var(--dot)); height: calc(22 * var(--dot)); background-image: url(images/grimoire-stamp.png); background-size: 300% 100%; background-position-x: calc(-112 * var(--dot)); }
+#grimoire [data-ruling="no"] .stamp { background-position-x: 0; } #grimoire [data-ruling="yes"] .stamp { background-position-x: calc(-56 * var(--dot)); }
+#grimoire .court > .key { --cap: var(--key); position: absolute; z-index: 3; right: calc(var(--e) + 4 * var(--dot)); bottom: calc(10 * var(--dot)); bottom: calc(7 * var(--dot) + round(down, (22 * var(--dot) - var(--high)) / 2, var(--dot))); width: calc(44 * var(--dot)); translate: calc(var(--k, 0) * var(--dot)) calc(var(--hop, 0) * -1 * var(--dot)); } #grimoire .court > .key:active { --hop: -1; } #grimoire .court > .key { --ring: var(--rim); } html:not(.js) #grimoire .court > .key { display: none; } html:not(.js) #grimoire .stamp { left: calc(27 * var(--dot)); }
+
+/* his arm. Up: it stands behind the bench, higher on a taller screen, on the same grid as he does. Down: on the plan. On a phone the sleeve leaves the picture with it */
+#grimoire .arm { position: absolute; z-index: 1; left: calc(var(--m) + 11 * var(--dot)); bottom: calc(3 * var(--dot)); bottom: calc(3 * var(--dot) + clamp(0px, round(down, (100% - 152 * var(--dot)) * 0.35, var(--dot)), 22 * var(--dot))); width: calc(160 * var(--dot)); height: calc(108 * var(--dot)); background-image: url(images/grimoire-gavel.png); background-size: 600% 100%; translate: 0 calc(var(--lift, 0) * -1 * var(--dot)); pointer-events: none; }
+#grimoire [data-arm="1"] .arm { background-position-x: calc(-160 * var(--dot)); } #grimoire [data-arm="2"] .arm { background-position-x: calc(-320 * var(--dot)); } #grimoire [data-arm="3"] .arm { background-position-x: calc(-480 * var(--dot)); } #grimoire [data-arm="4"] .arm { background-position-x: calc(-640 * var(--dot)); } #grimoire [data-arm="5"] .arm { background-position-x: calc(-800 * var(--dot)); }
+#grimoire :is([data-arm="2"], [data-arm="3"], [data-arm="4"], [data-arm="5"]) .arm { z-index: 4; bottom: calc(5 * var(--dot)); }
+
+/* the moment it lands: the room lights up for as long as the gavel holds still, and the board goes down as far as it is thick */
+#grimoire .pic[data-hit="no"] { background: #6b1711; box-shadow: 0 calc(-2 * var(--dot)) #6b1711; } #grimoire .pic[data-hit="yes"] { background: #0a5c3c; box-shadow: 0 calc(-2 * var(--dot)) #0a5c3c; }
+#grimoire .pic:is([data-hit="no"], [data-hit="yes"]) .paper { --y: 2; } #grimoire .pic:is([data-hit="no"], [data-hit="yes"]) .plan { bottom: calc(2 * var(--dot)); background: var(--cream); }
+
+/* the screen of the real app: two pieces, pasted on his paper */
+#grimoire .sheet figure img { border: 0; padding: calc(3 * var(--dot)); background-color: #fff6df; }
+@media (min-aspect-ratio: 9/10) {
+  #grimoire .pic > h2 { top: max(calc(8 * var(--dot)), calc(100% - 151 * var(--dot))); width: calc(171 * var(--dot)); height: calc(39 * var(--dot)); background-image: url(images/grimoire-name-wide.png); }
+  #grimoire .judge { left: auto; right: calc(var(--e) - 8 * var(--dot)); top: max(calc(4 * var(--dot)), calc(100% - 153 * var(--dot))); }
+  #grimoire .bench { height: calc(28 * var(--dot)); }
+  #grimoire .paper { --wide: 148; --high-up: 48; }
+  #grimoire .ask { left: calc(8 * var(--dot)); top: calc(6 * var(--dot)); line-height: calc(8 * var(--dot)); } #grimoire .ask span { display: block; }
+  #grimoire .stamp, html:not(.js) #grimoire .stamp { left: auto; right: calc(8 * var(--dot)); top: calc((var(--high-up) - 24) / 2 * var(--dot)); }
+  #grimoire .court > .key { right: auto; left: calc(var(--m) + 7 * var(--dot)); bottom: calc(10 * var(--dot)); width: calc(50 * var(--dot)); }
+  #grimoire .arm { left: calc(var(--m) + 89 * var(--dot)); bottom: min(calc(-3 * var(--dot)), calc(100% - 156 * var(--dot))); background-image: url(images/grimoire-gavel-wide.png); } #grimoire :is([data-arm="2"], [data-arm="3"], [data-arm="4"], [data-arm="5"]) .arm { left: calc(var(--m) + 90 * var(--dot)); bottom: calc(15 * var(--dot)); }
+  #grimoire .third .line { font-size: max(16px, calc(5.6 * var(--dot))); } /* the longest sentence of all, and it stays on one line */
+}
+html.low #grimoire .paper { --high-up: 60; } html.low #grimoire .ask { line-height: calc(10 * var(--dot)); } html.low #grimoire .line span { display: block; }

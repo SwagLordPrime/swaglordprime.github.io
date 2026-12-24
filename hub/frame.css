@@ -1,0 +1,79 @@
+/* The page around the hub, in the site's pixels (../prime.css has the typefaces, the dot, the keys and the demo tab).
+   A wide window: words on the left, the phone on the right. A phone on its side: the same, with only the phone's sides.
+   A phone upright: a slim bar, and the hub fills the rest. Sizes come from frame.js; without a script, from the sums here. */
+:root { --red: #f2382c; --lit: #ff8a78; --deep: #a01a11; --word: #ff5a4c; --ink: #140303; --say: #ffe9e2;
+  --s: 1; --press: 48px; --sw: 390px; --sh: max(400px, 100vh - 60 * var(--dot)); --iw: 390px; --ih: 700px;
+  --nip: polygon(0 calc(2 * var(--dot)), var(--dot) calc(2 * var(--dot)), var(--dot) var(--dot), calc(2 * var(--dot)) var(--dot), calc(2 * var(--dot)) 0, calc(100% - 2 * var(--dot)) 0, calc(100% - 2 * var(--dot)) var(--dot), calc(100% - var(--dot)) var(--dot), calc(100% - var(--dot)) calc(2 * var(--dot)), 100% calc(2 * var(--dot)), 100% calc(100% - 2 * var(--dot)), calc(100% - var(--dot)) calc(100% - 2 * var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - 2 * var(--dot)) calc(100% - var(--dot)), calc(100% - 2 * var(--dot)) 100%, calc(2 * var(--dot)) 100%, calc(2 * var(--dot)) calc(100% - var(--dot)), var(--dot) calc(100% - var(--dot)), var(--dot) calc(100% - 2 * var(--dot)), 0 calc(100% - 2 * var(--dot)));
+  --round: polygon(0 calc(4 * var(--dot)), var(--dot) calc(4 * var(--dot)), var(--dot) calc(2 * var(--dot)), calc(2 * var(--dot)) calc(2 * var(--dot)), calc(2 * var(--dot)) var(--dot), calc(4 * var(--dot)) var(--dot), calc(4 * var(--dot)) 0, calc(100% - 4 * var(--dot)) 0, calc(100% - 4 * var(--dot)) var(--dot), calc(100% - 2 * var(--dot)) var(--dot), calc(100% - 2 * var(--dot)) calc(2 * var(--dot)), calc(100% - var(--dot)) calc(2 * var(--dot)), calc(100% - var(--dot)) calc(4 * var(--dot)), 100% calc(4 * var(--dot)), 100% calc(100% - 4 * var(--dot)), calc(100% - var(--dot)) calc(100% - 4 * var(--dot)), calc(100% - var(--dot)) calc(100% - 2 * var(--dot)), calc(100% - 2 * var(--dot)) calc(100% - 2 * var(--dot)), calc(100% - 2 * var(--dot)) calc(100% - var(--dot)), calc(100% - 4 * var(--dot)) calc(100% - var(--dot)), calc(100% - 4 * var(--dot)) 100%, calc(4 * var(--dot)) 100%, calc(4 * var(--dot)) calc(100% - var(--dot)), calc(2 * var(--dot)) calc(100% - var(--dot)), calc(2 * var(--dot)) calc(100% - 2 * var(--dot)), var(--dot) calc(100% - 2 * var(--dot)), var(--dot) calc(100% - 4 * var(--dot)), 0 calc(100% - 4 * var(--dot))); }
+[data-accent="orange"] { --red: #ff8a1f; --lit: #ffc88a; --deep: #a34a00; --word: #ff9a3d; } [data-accent="gold"] { --red: #d4af6a; --lit: #f3dfb0; --deep: #7a5d2c; --word: #dcb872; }
+html { background: var(--ink); color: var(--say); }
+:root .stage { /* :root, or the site's own rule for a <main> would win */ display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; gap: calc(20 * var(--dot)); min-height: 100vh; min-height: 100svh; padding: calc(6 * var(--dot)) calc(8 * var(--dot)); overflow: clip; }
+
+/* the words */
+.say { display: flex; flex-direction: column; width: calc(152 * var(--dot)); padding-block: calc(4 * var(--dot)); }
+h1 { flex: none; width: calc(152 * var(--dot)); height: calc(28 * var(--dot)); background: url(../images/mylife-title-wide.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.notes { order: 1; display: grid; gap: calc(7 * var(--dot)); margin-block: calc(8 * var(--dot)) auto; } .notes p, .notes dl > div { text-wrap: pretty; } .notes .lead { font-weight: 640; color: #fff6df; } .notes .late { text-wrap: balance; }
+.notes dl { display: grid; gap: calc(6 * var(--dot)); } .notes dl > div { position: relative; } .notes dt { margin-bottom: calc(1.5 * var(--dot)); color: var(--word); font: 400 var(--label)/1 var(--pixel); text-transform: uppercase; }
+dt button { display: inline-flex; align-items: center; gap: calc(4em * 3 / 56); padding: 0; border: 0; background: none; font: inherit; text-transform: inherit; cursor: pointer; } dt button::before { content: ""; position: absolute; inset: calc(-2 * var(--dot)) 0; } dt button:focus-visible { outline: none; } dt button:focus-visible::before { outline: var(--dot) solid #fff6df; outline-offset: var(--dot); }
+dt button::after { content: ""; width: calc(6em * 3 / 56); height: calc(10em * 3 / 56); background: currentColor; clip-path: polygon(0 0, 33.3% 0, 33.3% 20%, 66.6% 20%, 66.6% 40%, 100% 40%, 100% 60%, 66.6% 60%, 66.6% 80%, 33.3% 80%, 33.3% 100%, 0 100%); } @media (hover: hover) { .notes dl > div:hover dt { color: #fff6df; } }
+.aged { display: none; } .old #old dt { animation: old 1.8s steps(1); } @keyframes old { 0%, 16%, 32%, 99% { color: #fff6df; } 8%, 24% { color: var(--deep); } } html.still .old #old dt { animation: none; } /* the moment a check turns a day old, the words for it light up */
+.bar { order: 2; display: flex; gap: calc(3 * var(--dot)); margin-top: calc(8 * var(--dot)); } .bar .key { --line: var(--cap); }
+#what { display: none; width: var(--high); --line: var(--cap); } .open #what { font-size: 0; }
+
+/* the phone: light on its left and top, shade on its right and foot, both a dot or two wide and running round its corners */
+.hold { position: relative; align-self: center; } .hold::before { content: ""; position: absolute; left: calc(-2 * var(--dot)); right: calc(-2 * var(--dot)); top: calc(34 * var(--dot)); height: calc(24 * var(--dot)); background: linear-gradient(var(--deep) 0 0) 0 0 / calc(3 * var(--dot)) calc(10 * var(--dot)) no-repeat, linear-gradient(var(--deep) 0 0) 0 100% / calc(3 * var(--dot)) calc(10 * var(--dot)) no-repeat, linear-gradient(var(--deep) 0 0) 100% 0 / calc(3 * var(--dot)) calc(16 * var(--dot)) no-repeat; }
+.phone { position: relative; isolation: isolate; padding: calc(10 * var(--dot)) calc(7 * var(--dot)) calc(var(--press) + 6 * var(--dot)); background: var(--deep); clip-path: var(--round); }
+.phone::before, .phone::after { content: ""; position: absolute; z-index: -1; clip-path: var(--round); } .phone::before { inset: 0 calc(2 * var(--dot)) calc(3 * var(--dot)) 0; background: var(--lit); } .phone::after { inset: var(--dot) calc(2 * var(--dot)) calc(3 * var(--dot)) var(--dot); background: var(--red); }
+.ear { position: absolute; left: calc(50% - 8.5 * var(--dot)); top: calc(4 * var(--dot)); width: calc(17 * var(--dot)); height: calc(3 * var(--dot)); background: repeating-linear-gradient(90deg, var(--ink) 0 calc(2 * var(--dot)), transparent 0 calc(3 * var(--dot))); }
+.phone .demo { position: absolute; right: calc(10 * var(--dot)); top: var(--dot); }
+.glass { padding: calc(2 * var(--dot)); background: var(--ink); clip-path: var(--nip); } .view { position: relative; width: var(--sw); height: var(--sh); overflow: hidden; background: #050404; }
+.view iframe { position: absolute; left: 0; top: 0; width: var(--iw); height: var(--ih); border: 0; transform: scale(var(--s)); transform-origin: 0 0; } .view img { width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+.home { position: absolute; left: calc(50% - var(--press) / 2); bottom: calc(4 * var(--dot)); width: var(--press); height: var(--press); padding: 0; border: 0; background: var(--ink); clip-path: var(--round); cursor: pointer; touch-action: manipulation; }
+.home::before { content: ""; position: absolute; inset: var(--dot); background: linear-gradient(var(--lit) 0 0) 50% 0 / calc(100% - 6 * var(--dot)) var(--dot) no-repeat, linear-gradient(var(--deep) 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat, var(--red); clip-path: var(--round); }
+.home::after { content: ""; position: absolute; left: calc(50% - 2.5 * var(--dot)); top: calc(50% - 3 * var(--dot)); width: calc(5 * var(--dot)); height: calc(5 * var(--dot)); border: var(--dot) solid var(--ink); }
+.home:active { translate: 0 var(--dot); } .home:focus-visible { outline: none; } .home:focus-visible::before { background: #fff6df; } html:not(.js) :is(.home, .late, .live) { display: none; }
+
+/* where there is room, the three words are as big as the name of a channel */
+@media (min-aspect-ratio: 9/10) and (min-width: 640px) and (min-height: 600px) { html.js:not(.snug) .notes dt { margin-bottom: calc(2 * var(--dot)); font-size: var(--big); } .notes dl { gap: calc(7 * var(--dot)); } }
+
+/* a tall window with room for the phone and a narrow column */
+@media (max-aspect-ratio: 9/10) and (min-width: 700px) {
+  :root { --fit: min(100vw / 190, 100svh / 250); --half: max(1px, round(down, var(--dot) * 3 / 8, var(--step, 1px))); --text: max(16px, calc(5 * var(--dot))); --lead: max(23px, calc(7 * var(--dot))); }
+  :root .stage { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; justify-content: stretch; gap: calc(8 * var(--dot)); padding: calc(6 * var(--dot)) calc(9 * var(--dot)); } .say { display: contents; }
+  html:not(.js) { --sh: calc(100vh - 88 * var(--dot)); } h1 { grid-column: 1 / -1; width: calc(152 * var(--dot)); } .notes { margin: 0; align-content: start; } .bar { margin: 0; } .hold { grid-area: 2 / 2 / 4; }
+}
+
+/* a phone on its side */
+@media (min-aspect-ratio: 9/10) and (min-width: 640px) and (max-width: 699px) and (max-height: 459px) { :root { --side: calc(5 * var(--dot)); } }
+@media (min-aspect-ratio: 9/10) and (min-width: 640px) and (max-height: 459px) {
+  :root .stage { grid-template-columns: minmax(0, 1fr) auto; gap: var(--side, calc(9 * var(--dot))); padding: 0 max(calc(4 * var(--dot)), env(safe-area-inset-right, 0px)) 0 max(var(--side, calc(9 * var(--dot))), env(safe-area-inset-left, 0px)); } .say { width: auto; padding-block: calc(7 * var(--dot)); }
+  h1 { width: calc(111 * var(--dot)); height: calc(17 * var(--dot)); background-image: url(../images/mylife-title.png); }
+  html:not(.js) { --sh: 100vh; } .notes { gap: calc(5 * var(--dot)); margin-top: calc(6 * var(--dot)); } .notes dl { gap: calc(4 * var(--dot)); } .notes :is(dt, dd) { display: inline; } dt button::before { min-height: 44px; } .notes dt { margin-right: 0.3em; } .notes dd { line-height: 22px; } .bar { margin-top: calc(4 * var(--dot)); }
+  .phone { padding: 0 calc(5 * var(--dot)); clip-path: none; } .phone::before, .phone::after { clip-path: none; } .phone::before { inset: 0 calc(2 * var(--dot)) 0 0; } .phone::after { inset: 0 calc(2 * var(--dot)) 0 var(--dot); } .glass { padding-block: 0; clip-path: none; } .hold::before, .ear, .home { display: none; }
+  .phone .demo { right: auto; left: calc(-9 * var(--dot)); top: auto; bottom: 0; translate: -100% 0; }
+}
+/* and shorter still: the words take turns with the name */
+@media (min-aspect-ratio: 9/10) and (min-width: 640px) and (max-height: 379px) { .phone .demo { display: none; } html.js #what { display: inline-flex; } html.js:not(.open) .notes dl { display: none; } html.js.open :is(h1, .lead) { display: none; } html.js.open .notes { margin-top: 0; } }
+
+/* a phone upright: the hub is the page, under a bar that stays */
+@media (max-width: 639px), (max-aspect-ratio: 9/10) and (max-width: 699px) {
+  :root .stage { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; padding: 0; } .say { position: relative; z-index: 2; flex: none; width: auto; padding: 0; }
+  html.js body { overflow: hidden; } html.js .stage { height: 100vh; height: 100dvh; min-height: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .bar { margin: 0; padding: max(calc(3 * var(--dot)), env(safe-area-inset-top, 0px)) 20px calc(3 * var(--dot)); } /* 20px: the hub's own margin, so the two line up */
+  html.js h1 { position: absolute; width: 1px; height: 1px; background: none; } html.js #what { display: inline-flex; }
+  html.js .notes { position: absolute; left: 0; right: 0; top: 100%; margin: 0; padding: calc(3 * var(--dot)) 20px calc(9 * var(--dot)); background: var(--ink); border-bottom: calc(2 * var(--dot)) solid var(--red); } html.js:not(.open, .hello) .notes { display: none; }
+  /* on arrival one line of it comes down by itself, and a second one when the check gets too old. The first tap sends it away */
+  html.js.hello:not(.open) .notes { padding-bottom: calc(5 * var(--dot)); } html.js.hello:not(.open) .notes > :not(.lead) { display: none; } html.js.hello.old:not(.open) .notes > .lead { display: none; } html.js.hello.old:not(.open) .notes > .aged { display: block; font-weight: 640; color: #fff6df; }
+  @media (min-height: 546px) and (max-height: 775px) { html.js.hello:not(.open) .notes { min-height: 94px; align-content: center; padding-block: 0; } } /* in the low header it ends between the big word and the title */
+  @media (min-height: 776px) { html.js.hello:not(.open) .notes { height: 56px; align-content: center; padding-block: 0; line-height: 1.32; } } /* in the tall one it ends above the big word */
+  .hold { flex: 1; align-self: stretch; } .hold::before, .ear, .home { display: none; } .phone, .glass, .view { position: static; padding: 0; background: none; clip-path: none; } .phone::before, .phone::after { content: none; }
+  .view { width: auto; height: auto; } .view iframe { width: 100%; height: 100%; transform: none; } .phone .demo { right: 20px; top: auto; bottom: 100%; } .open .phone .demo { visibility: hidden; }
+  html:not(.js) :is(.say, .stage) { display: block; } html:not(.js) h1 { width: calc(111 * var(--dot)); height: calc(26 * var(--dot)); margin: calc(6 * var(--dot)) 20px 0; background-image: url(../images/mylife-title-tall.png); } html:not(.js) .notes { margin: calc(6 * var(--dot)) 20px calc(14 * var(--dot)); }
+}
+
+/* on arrival the phone comes up and its screen opens, once */
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.still) .hold { animation: rise 0.5s steps(10) both; } @keyframes rise { from { transform: translateY(100vh); } }
+  html.js:not(.still) .view iframe { clip-path: inset(50% 0); } html.js.on:not(.still) .view iframe { clip-path: none; animation: tube 0.35s 0.35s steps(7) backwards; } @keyframes tube { from { clip-path: inset(calc(50% - 2px) 0); } to { clip-path: inset(0); } }
+}
+@media (max-width: 639px), (max-aspect-ratio: 9/10) and (max-width: 699px) { html.js:not(.still) .hold { animation: none; } html.js.hello:not(.open, .still) .notes { animation: drop 0.24s 0.2s steps(5) both; } @keyframes drop { from { clip-path: inset(0 0 100%); } } }

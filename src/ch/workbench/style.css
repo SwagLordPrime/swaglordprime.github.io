@@ -1,0 +1,35 @@
+/* Up next: a field, a king, and a match. Everything in the picture is on one canvas, the title too; only the words that come and go are elements */
+#workbench .pic { background: #221100 url(images/bench-still.png) repeat-x 50% 100% / calc(150 * var(--dot)) calc(216 * var(--dot)); image-rendering: pixelated; cursor: var(--match, crosshair); }
+#workbench .field { position: absolute; inset: 0; display: block; padding: 0; border: 0; background: none; cursor: inherit; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } #workbench .live .field { touch-action: none; } /* on the grass every drag is fire, but only once he is here: a finger that is still flicking through belongs to the page */
+#workbench .field canvas { position: absolute; left: 0; bottom: 0; display: block; max-width: none; image-rendering: pixelated; pointer-events: none; } /* or it takes the finger, and a drag ends after a few pixels */
+#workbench .sky { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--sky, 60) * var(--dot)); touch-action: pan-y; } /* over it a finger flips the channel, as everywhere */
+#workbench .field:focus-visible { outline: calc(2 * var(--dot)) solid #fff6df; outline-offset: calc(-3 * var(--dot)); }
+#workbench h2 { position: absolute; z-index: 1; left: calc(var(--m) - var(--dot)); /* its first stone, not its ink, stands on the margin */ top: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: calc(26 * var(--dot)); background: url(images/workbench-title.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; font-size: 0; color: transparent; pointer-events: none; }
+#workbench .own h2 { background: none; } /* the canvas has it: he walks in front of it */
+#workbench .hint { position: absolute; z-index: 2; left: var(--m); bottom: calc(12 * var(--dot)); padding: calc(2 * var(--dot)) calc(3 * var(--dot)) calc(3 * var(--dot)); background: var(--rim); color: var(--cream); font: 400 var(--big)/calc(10 * var(--dot)) var(--pixel); white-space: nowrap; pointer-events: none; }
+#workbench .demo { position: absolute; right: var(--e); bottom: 0; pointer-events: none; }
+#workbench .band { --band: #ff5a1f; gap: 0; } #workbench .eaten { --band: #8f240a; }
+#workbench .band i { width: calc(30 * var(--dot)); height: calc(44 * var(--dot)); margin: calc(-12 * var(--dot)) 0; background: url(images/workbench-down.png) 0 0 / calc(120 * var(--dot)) 100% no-repeat; image-rendering: pixelated; font-size: 0; } /* cut from the same rock as the title, and too big for the band */
+#workbench .eaten i { width: calc(24 * var(--dot)); background-image: url(images/workbench-eaten.png); }
+#workbench .band i:nth-child(2) { background-position-x: calc(-30 * var(--dot)); } #workbench .band i:nth-child(3) { background-position-x: calc(-60 * var(--dot)); } #workbench .band i:nth-child(4) { background-position-x: calc(-90 * var(--dot)); }
+#workbench .eaten i:nth-child(2) { background-position-x: calc(-24 * var(--dot)); } #workbench .eaten i:nth-child(3) { background-position-x: calc(-48 * var(--dot)); } #workbench .eaten i:nth-child(4) { background-position-x: calc(-72 * var(--dot)); } #workbench .eaten i:nth-child(5) { background-position-x: calc(-96 * var(--dot)); }
+
+#workbench .line span { display: inline-block; } /* the line breaks between its two sentences, not inside one */
+
+/* what else there is: SCORIA first and biggest. The three others lie under it on a phone, and beside it on a wide screen, each with its words at its side */
+#workbench .job, #workbench .job > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(3 * var(--dot)); align-content: start; }
+#workbench .shot { display: block; height: calc(56 * var(--dot)); overflow: hidden; } #workbench .shot img { display: block; width: 100%; min-width: calc(111 * var(--dot)); max-width: none; height: calc(56 * var(--dot)); object-fit: cover; } /* two pixels to the dot */
+#workbench .big .shot, #workbench .big .shot img { height: calc(65 * var(--dot)); }
+#workbench .job h4 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 calc(4 * var(--dot)); margin: 0; font: 400 var(--big)/calc(10 * var(--dot)) var(--pixel); } #workbench .job:not(.big) h4 { font-size: calc(var(--big) * 2 / 3); line-height: calc(8 * var(--dot)); } #workbench .job small { color: #cdbfa6; font: 400 var(--label)/1.2 var(--pixel); }
+#workbench .job p + p { margin-top: 0; } #workbench .job .keys { margin-top: var(--dot); }
+@media (min-aspect-ratio: 9/10) {
+  #workbench .pic { background-image: url(images/bench-still-wide.png); background-size: calc(480 * var(--dot)) calc(172 * var(--dot)); }
+  #workbench h2 { width: calc(129 * var(--dot)); height: calc(34 * var(--dot)); background-image: url(images/workbench-title-wide.png); }
+  /* where the window is low the pictures give way, not the words: then all of it is in sight at once. --y is how much of what a picture loses goes at its top */
+  #workbench .sheet { --one: clamp(62 * var(--dot), 100dvh - 6 * var(--lead) - 83 * var(--dot), 80 * var(--dot)); --few: clamp(45 * var(--dot), (100dvh - 53 * var(--dot)) / 3, 52 * var(--dot)); }
+  #workbench .big .shot { height: var(--one); } #workbench .big .shot img { height: calc(80 * var(--dot)); object-position: 50% 12%; } #workbench .two > div { gap: calc(6 * var(--dot)); }
+  #workbench .job:not(.big) { grid-template-columns: calc(80 * var(--dot)) minmax(0, 1fr); gap: calc(5 * var(--dot)); } #workbench .job:not(.big) > div { gap: calc(2 * var(--dot)); }
+  #workbench .job:not(.big) h4 { margin-top: calc(-1 * var(--dot)); font-size: var(--small); line-height: calc(7 * var(--dot)); } #workbench .job:not(.big) small { flex: 1 0 100%; }
+  #workbench .job:not(.big) .shot { height: var(--few); } #workbench .job:not(.big) .shot img { --all: 56; width: calc(111 * var(--dot)); height: calc(var(--all) * var(--dot)); margin-left: calc(-1 * var(--x) * var(--dot)); margin-top: calc((var(--few) - var(--all) * var(--dot)) * var(--y)); margin-top: round(calc((var(--few) - var(--all) * var(--dot)) * var(--y)), 1px); }
+  #workbench .job:not(.big) .shot picture > img { --all: 52; min-width: 0; width: calc(80 * var(--dot)); }
+}

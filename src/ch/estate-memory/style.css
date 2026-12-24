@@ -1,0 +1,71 @@
+/* O, ESTATE MEMORY. An archive wall. A question sends it past, it stops at one drawer, and the drawer comes out with the answer standing in it.
+   The pictures are images/memory-*.png, one pixel of theirs is one dot. All of it hangs on the hole in the wall: the drawer's box starts at the hole's upper edge.
+   --w is how wide the drawer is when it is out, --deep how far down its front hangs then, --low how much of the front there is to see, --back how much of the first files stands before the card.
+   --h is how high the letters on the card are, --from where their rows start in memory-words.png, --p what is above them, --ch the card down to the files. set.js picks them by the room there is */
+#estate-memory { --room: calc(25 * var(--dot)); --desk: calc(var(--high) + 8 * var(--dot)); --at: var(--m); --w: 111; --deep: 34; --low: 36; --back: 5; --h: 30; --from: 66; --p: 6; --ch: 50; --k: 0; }
+@media (max-aspect-ratio: 1/2) { #estate-memory { --low: 57; --h: 40; --from: 156; --p: 7; --ch: 66; } }
+#estate-memory .pic { overflow: hidden; background: #221155; }
+#estate-memory :is(h2, .wall, canvas, .dusk, .out, .say, .fore) { image-rendering: pixelated; }
+#estate-memory h2 { position: absolute; left: var(--m); top: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: calc(14 * var(--dot)); background: url(images/memory-title.png) 0 0 / 100% 100% no-repeat; }
+
+/* the wall. Without script it stands still; with it a canvas of the same drawers lies over it */
+#estate-memory .room { position: absolute; inset: var(--room) 0 var(--desk); overflow: hidden; cursor: pointer; border-top: var(--dot) solid var(--rim); background: #170a3a; }
+#estate-memory .heavy { position: absolute; inset: 0; translate: 0 calc(var(--shake, 0) * var(--dot)); }
+#estate-memory .wall { position: absolute; inset: 0 0 0 calc(var(--at) - 440 * var(--dot)); background: url(images/memory-wall.png) calc((396 + (var(--w) - 41) / 2) * var(--dot)) calc(100% - (var(--deep) + var(--low) - 135) * var(--dot)) / calc(220 * var(--dot)) calc(162 * var(--dot)); }
+#estate-memory canvas { position: absolute; left: calc(-1 * var(--dot)); top: calc(-1 * var(--dot)); max-width: none; }
+#estate-memory .dusk { position: absolute; inset: 0 calc(-1 * var(--dot)) 0 calc(8 * var(--dot)); background: url(images/memory-dusk.png) 0 0 / calc(120 * var(--dot)) calc(240 * var(--dot)) no-repeat, linear-gradient(rgb(14 6 38 / 0.549) 0 0) calc(120 * var(--dot)) 0 / 100% 100% no-repeat; }
+
+/* the drawer: --n is which of its seven pictures, --give how far it still swings, --up how much of the card is still down in it */
+#estate-memory .drawer { position: absolute; left: var(--at); bottom: calc(-2 * var(--dot)); width: calc(var(--w) * var(--dot)); height: calc((var(--deep) + var(--low) + 2) * var(--dot)); }
+#estate-memory .drawer > * { position: absolute; }
+#estate-memory .out { inset: 0; background: url(images/memory-out.png) calc(var(--n, 6) * var(--w) * -1 * var(--dot)) 0 / calc(7 * var(--w) * var(--dot)) calc(99 * var(--dot)) no-repeat; }
+#estate-memory .card { left: calc(6 * var(--dot)); top: calc((var(--deep) - var(--back) - var(--ch)) * var(--dot)); width: calc((var(--w) - 12) * var(--dot)); height: calc((var(--ch) + 5) * var(--dot)); border: solid var(--rim); border-width: var(--dot) var(--dot) 0; background: var(--cream); translate: 0 calc((var(--up, 0) + var(--give, 0)) * var(--dot)); }
+#estate-memory .say { position: absolute; left: calc(5 * var(--dot)); top: calc((var(--p) - 1) * var(--dot)); width: calc(107 * var(--dot)); height: calc(var(--h) * var(--dot)); background: url(images/memory-words.png) 0 calc((var(--from) + var(--k) * var(--h)) * -1 * var(--dot)) / calc(107 * var(--dot)) calc(414 * var(--dot)) no-repeat; }
+#estate-memory .then { position: absolute; left: calc(5 * var(--dot)); top: calc((var(--p) + var(--h) + 4) * var(--dot)); color: #a03c10; font: 400 var(--big)/calc(10 * var(--dot)) var(--pixel); white-space: nowrap; }
+#estate-memory .fore { left: 0; top: calc((var(--deep) - var(--back)) * var(--dot)); width: 100%; height: calc((var(--back) + var(--low) + 2) * var(--dot)); background: url(images/memory-fore.png) 0 0 / calc(var(--w) * var(--dot)) calc(70 * var(--dot)) no-repeat; translate: 0 calc(var(--give, 0) * var(--dot)); }
+#estate-memory .file { left: calc(var(--name, 15) * var(--dot)); top: calc((var(--deep) + 13) * var(--dot)); color: var(--rim); font: 400 var(--big)/calc(14 * var(--dot)) var(--pixel); white-space: nowrap; translate: 0 calc(var(--give, 0) * var(--dot)); }
+#estate-memory .demo { right: calc(6 * var(--dot)); top: calc((var(--deep) - 9) * var(--dot)); translate: 0 calc(var(--give, 0) * var(--dot)); } /* one of its tabs */
+#estate-memory .drawer:not(.full) > :not(.out), #estate-memory .drawer.shut, #estate-memory .drawer.empty .card { visibility: hidden; }
+
+/* the question: a plate for each line, or one for all of it where the room is low */
+#estate-memory .ask { position: absolute; left: var(--m); top: calc(28 * var(--dot)); color: var(--cream); font: 400 var(--small)/calc(9 * var(--dot)) var(--pixel); white-space: nowrap; background: var(--rim); padding: 0 calc(3 * var(--dot)); }
+#estate-memory .ask.none { visibility: hidden; } #estate-memory .pic .ask span[hidden] { display: none; }
+@media (max-aspect-ratio: 1/2) { #estate-memory .ask { padding: 0; background: none; font: 400 var(--big)/calc(14 * var(--dot)) var(--pixel); } #estate-memory .ask span { display: block; width: fit-content; padding: var(--dot) calc(4 * var(--dot)); background: var(--rim); } }
+
+/* the desk with the three keys */
+#estate-memory .asks { position: absolute; left: 0; right: 0; bottom: 0; height: var(--desk); display: flex; gap: calc(3 * var(--dot)); padding: calc(4 * var(--dot)) var(--m); background: #170a3a; box-shadow: inset 0 var(--dot) 0 var(--rim), inset 0 calc(2 * var(--dot)) 0 #46319f; }
+#estate-memory .asks .key { flex: none; width: calc(31 * var(--dot)); touch-action: pan-y; } #estate-memory .asks .key:nth-child(2) { width: calc(40 * var(--dot)); } #estate-memory .asks .key:nth-child(3) { width: calc(34 * var(--dot)); }
+#estate-memory .asks .key[aria-pressed="true"] { --cap: var(--key); }
+html:not(.js) #estate-memory { --desk: 0px; } html:not(.js) #estate-memory .asks { display: none; }
+
+@media (min-aspect-ratio: 9/10) {
+  #estate-memory { --side: calc(var(--m) + 121 * var(--dot)); --room: 0px; --desk: 0px; --w: 133; --deep: 38; --low: 60; --back: 6; --h: 46; --from: 276; --p: 8; --ch: 78; --at: calc(24 * var(--dot)); }
+  #estate-memory h2 { top: calc(12 * var(--dot)); height: calc(64 * var(--dot)); background-image: url(images/memory-title-wide.png); }
+  #estate-memory .room { left: var(--side); border-top: 0; }
+  #estate-memory .pic::before { content: ""; position: absolute; z-index: 1; left: calc(var(--side) - 4 * var(--dot)); top: 0; bottom: 0; width: calc(4 * var(--dot)); background: linear-gradient(90deg, #46319f 25%, #33227c 25% 75%, var(--rim) 75%); } /* the side of the cabinet */
+  #estate-memory .dusk { left: calc(50 * var(--dot)); }
+  #estate-memory .out { background-image: url(images/memory-out-wide.png); background-size: calc(931 * var(--dot)) calc(106 * var(--dot)); }
+  #estate-memory .card { left: calc(8 * var(--dot)); width: calc(117 * var(--dot)); }
+  #estate-memory .fore { background-image: url(images/memory-fore-wide.png); background-size: calc(133 * var(--dot)) calc(74 * var(--dot)); }
+  #estate-memory .file { left: calc(var(--name, 26) * var(--dot)); top: calc((var(--deep) + 17) * var(--dot)); }
+  #estate-memory .demo { right: calc(10 * var(--dot)); }
+  #estate-memory .ask { top: calc(85 * var(--dot)); padding: 0; background: none; font: 400 var(--big)/calc(15 * var(--dot)) var(--pixel); } #estate-memory .ask span { display: block; width: fit-content; }
+  #estate-memory .asks { left: var(--m); right: auto; bottom: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: auto; padding: 0; background: none; box-shadow: none; }
+}
+/* what set.js says about the room there is */
+#estate-memory .pic.one .ask { padding: 0 calc(3 * var(--dot)); background: var(--rim); font: 400 var(--small)/calc(9 * var(--dot)) var(--pixel); } #estate-memory .pic.one .ask span { display: inline; padding: 0; background: none; }
+#estate-memory .pic.two .ask { padding: 0; background: none; font: 400 var(--big)/calc(14 * var(--dot)) var(--pixel); } #estate-memory .pic.two .ask span { display: block; width: fit-content; padding: var(--dot) calc(4 * var(--dot)); background: var(--rim); }
+#estate-memory .pic.thin .then { font: 400 var(--small)/calc(5 * var(--dot)) var(--pixel); }
+
+@media (min-width: 372px) and (min-height: 600px) { #estate-memory .line span { display: inline-block; } } /* a line for each sentence, where the first one fits on one */
+
+/* behind More: a picture for each of the three steps, from edge to edge, its number under it. The first two are images/memory-cut.png and -place.png */
+#estate-memory .see { position: relative; display: block; height: calc(34 * var(--dot)); margin: 0 0 calc(3 * var(--dot)) calc(-9 * var(--dot)); overflow: hidden; background: #170a3a; font: 400 var(--small)/calc(7 * var(--dot)) var(--pixel); }
+#estate-memory .sheet ol { gap: calc(5 * var(--dot)); } #estate-memory .sheet li::before { top: calc(37 * var(--dot)); } #estate-memory .sheet li:last-child::before { top: calc(43 * var(--dot)); }
+#estate-memory .see > i { position: absolute; font: inherit; } #estate-memory :is(.cut, .place) > i { left: calc((100% - 161 * var(--dot)) / 2); left: round(down, (100% - 161 * var(--dot)) / 2, var(--dot)); top: 0; width: calc(161 * var(--dot)); height: calc(34 * var(--dot)); background: url(images/memory-cut.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; } #estate-memory .place > i { background-image: url(images/memory-place.png); }
+#estate-memory .see b { position: absolute; font-weight: 400; } #estate-memory .place b { left: calc(34 * var(--dot)); top: calc(2 * var(--dot)); color: #cabcf2; } #estate-memory .place b + b { left: auto; right: calc(31 * var(--dot)); }
+/* the third is the piece itself, word for word as the public copy hands it over, in front of the two that came next */
+#estate-memory .back { height: calc(40 * var(--dot)); color: var(--rim); } #estate-memory .back > * { position: absolute; }
+#estate-memory .back p { left: calc(3 * var(--dot)); right: calc(3 * var(--dot)); top: calc(9 * var(--dot)); bottom: 0; margin: 0; padding: calc(2 * var(--dot)) calc(5 * var(--dot)) 0; background: var(--cream); box-shadow: 0 0 0 var(--dot) var(--rim); } #estate-memory .back :is(em, span) { display: block; font-style: normal; } #estate-memory .back em { color: #a03c10; }
+#estate-memory .back b { z-index: 1; left: calc(6 * var(--dot)); top: calc(1 * var(--dot)); height: calc(9 * var(--dot)); padding: 0 calc(3 * var(--dot)); line-height: calc(8 * var(--dot)); background: var(--key); box-shadow: 0 calc(-1 * var(--dot)) 0 var(--rim), var(--dot) 0 0 var(--rim), calc(-1 * var(--dot)) 0 0 var(--rim); }
+#estate-memory .back i { left: calc(58 * var(--dot)); top: calc(3 * var(--dot)); width: calc(20 * var(--dot)); height: calc(5 * var(--dot)); background: linear-gradient(#6b55cf 0 0) calc(4 * var(--dot)) calc(2 * var(--dot)) / calc(9 * var(--dot)) var(--dot) no-repeat, #b9a9f5; box-shadow: 0 0 0 var(--dot) var(--rim); } #estate-memory .back i + i { left: calc(82 * var(--dot)); top: calc(5 * var(--dot)); height: calc(3 * var(--dot)); background: #8b77e0; }

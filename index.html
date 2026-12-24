@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SwagLordPrime: AI systems, designed by me and built by AI agents</title>
+<meta name="description" content="Thirteen channels about what I build with AI agents: a game to play in your browser, agents that check each other’s work, and more. One swipe, one channel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://swaglordprime.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://swaglordprime.github.io/">
+<meta property="og:title" content="SwagLordPrime">
+<meta property="og:description" content="I design AI systems. AI writes the code. Thirteen channels, one swipe each.">
+<meta property="og:image" content="https://swaglordprime.github.io/images/card.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SWAG LORD PRIME in big pixel letters, each on its own color, the S on cooling lava. A black cat with lime eyes lies in front of the L and the O. Under it: I design AI systems. AI writes the code.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/icon.png" type="image/png" sizes="180x180">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="preload" href="fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin>
+<script>(() => {
+const root = document.documentElement, args = new URLSearchParams(location.search), plain = args.has('plain');
+window.PTfit = () => {
+const probe = document.createElement('div'); probe.style.cssText = 'position:fixed;top:0;width:0;height:100vh;height:100svh;visibility:hidden'; root.append(probe);
+const w = root.clientWidth || innerWidth, h = probe.offsetHeight || innerHeight, r = devicePixelRatio || 1, set = (k, v) => root.style.setProperty(k, `${v}px`); probe.remove();
+const wide = w / h >= 0.9, reel = !root.classList.contains('plain') && h >= (wide ? 320 : 460), whole = (px, dot) => Math.ceil(px / dot - 0.001), foot = (dot) => Math.max(wide ? 13 : 18, whole(34, dot)), low = wide && reel && h < 460;
+let px = Math.max(1, Math.floor((wide ? Math.min(w / 320, reel && !low ? h / 189 : 9) : Math.min(w / 125, reel ? h / 206 : 9)) * r + 0.02));
+while (low && px > 1 && (144 + Math.max(24, whole(54, px / r)) + foot(px / r)) * px / r > h) px--;
+const dot = px / r, half = Math.max(1, Math.floor(px / 2)) / r, col = wide ? 284 : 111, high = Math.max(wide ? 13 : 16, whole(44, dot)), mid = Math.floor((high - 9) / 2), m = Math.max(3, Math.floor((w / dot - col) / 2)) * dot;
+set('--dot', dot); set('--half', half); set('--m', m); set('--e', Math.max(3 * dot, w - m - col * dot)); set('--high', high * dot); set('--mid', mid * dot); set('--out', (high - 9 - mid) * dot); set('--dial', foot(dot) * dot);
+root.classList.toggle('reel', reel); root.classList.toggle('low', low); return { w, h, dot, half, wide, reel };
+};
+if (plain) { root.classList.add('plain'); return PTfit(); } root.classList.add('js'); PTfit();
+const there = location.hash.length > 1; root.classList.add(there ? 'there' : 'front');
+const early = (href, as) => { const l = document.createElement('link'); l.rel = 'preload'; l.as = as; if (as === 'font') l.crossOrigin = ''; l.href = href; document.head.append(l); };
+if (there) { early('fonts/archivo-var.woff2', 'font'); early('sets.js', 'script'); }
+try { if (localStorage.getItem('primetime-still')) root.classList.add('still'); } catch { /* "Motion off" from the last visit, where the browser remembers */ }
+const back = /back/.test((performance.getEntriesByType('navigation')[0] || {}).type), calm = root.classList.contains('still') || !matchMedia('(prefers-reduced-motion: no-preference)').matches;
+if (!calm && !there && !args.has('still') && !back && root.classList.contains('reel') && !root.classList.contains('low')) { root.classList.add('boot'); for (const f of ["images/night-room.png","images/night-lamp.png","images/night-window.png","images/night-set.png","images/night-cat.png","images/night-tail.png","images/night-knob.png","images/night-peek.png","images/night-reach.png"]) early(f, 'image'); }
+})();</script>
+<link rel="stylesheet" href="prime.css">
+</head>
+<body>
+<canvas id="tube" aria-hidden="true"></canvas>
+<a class="skip key" href="#scoria">Skip to the first channel</a>
+<div id="boot" aria-hidden="true"><div class="n-room" data-tv="off" data-dark><i class="n-glass"><i class="n-show"></i><i class="n-beam"></i></i><i class="n-wall"></i><i class="n-lamp"></i><i class="n-win"></i><i class="n-tools"></i><i class="n-set"></i><i class="n-cat"></i><i class="n-tail"></i><i class="n-knob"></i></div></div>
+<p class="way"><a href="./">Back to the pictures</a></p>
+<main>
+<section class="ch up" id="card" aria-labelledby="card-t">
+  <div class="scene on">
+    <h1 class="sr" id="card-t">SwagLordPrime</h1>
+    <div class="row r1"><a class="bar" href="#scoria" style="--c:#140a08;--i:#fbe9d2"><svg viewBox="0 0 33 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M4 0H25V1H26V2H27V3H28V4H29V7H0V4H1V3H2V2H3V1H4V0ZM4 0H9V35H4V34H3V33H2V32H1V31H0V4H1V3H2V2H3V1H4V0ZM0 28H25V29H26V30H27V31H28V32H29V35H4V34H3V33H2V32H1V31H0V28ZM20 28H25V29H26V30H27V31H28V32H29V58H28V59H27V60H26V61H25V62H20V28ZM0 55H29V58H28V59H27V60H26V61H25V62H4V61H3V60H2V59H1V58H0V55ZM20 0H25V1H26V2H27V3H28V4H29V10H20V0ZM0 52H9V62H4V61H3V60H2V59H1V58H0V52Z"/></svg><span class="sr">SCORIA</span></a><a class="bar" href="#workbench" style="--c:#ffcc00;--i:#221100"><svg viewBox="0 0 33 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M0 0H9V62H4V61H3V60H2V59H1V58H0V0ZM20 0H29V58H28V59H27V60H26V61H25V62H20V0ZM0 55H29V58H28V59H27V60H26V61H25V62H4V61H3V60H2V59H1V58H0V55ZM12 28H17V62H12V28Z"/></svg><span class="sr">Up next</span></a><a class="bar" href="#common-room" style="--c:#33ccff;--i:#0a1838"><svg viewBox="0 0 33 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M4 0H9V62H0V4H1V3H2V2H3V1H4V0ZM20 0H25V1H26V2H27V3H28V4H29V62H20V0ZM4 0H25V1H26V2H27V3H28V4H29V7H0V4H1V3H2V2H3V1H4V0ZM0 28H29V35H0V28Z"/></svg><span class="sr">Common Room</span></a><a class="bar" href="#grimoire" style="--c:#00bb66;--i:#03160d"><svg viewBox="0 0 33 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M4 0H9V62H4V61H3V60H2V59H1V58H0V4H1V3H2V2H3V1H4V0ZM4 0H25V1H26V2H27V3H28V4H29V7H0V4H1V3H2V2H3V1H4V0ZM0 55H29V58H28V59H27V60H26V61H25V62H4V61H3V60H2V59H1V58H0V55ZM20 28H29V58H28V59H27V60H26V61H25V62H20V28ZM15 28H29V35H15V28ZM20 0H25V1H26V2H27V3H28V4H29V13H20V0Z"/></svg><span class="sr">GRIMOIRE</span></a></div>
+    <div class="row r2"><a class="bar" href="#live-translator" style="--c:#ff3388;--i:#fff6df"><svg viewBox="0 0 33 81" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M0 0H9V77H4V76H3V75H2V74H1V73H0V0ZM0 70H29V77H4V76H3V75H2V74H1V73H0V70ZM22 64H29V77H22V64Z"/></svg><span class="sr">Live Translator</span></a><a class="bar" href="#estate-memory" style="--c:#ff9955;--i:#221155"><svg viewBox="0 0 33 81" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M4 0H9V77H4V76H3V75H2V74H1V73H0V4H1V3H2V2H3V1H4V0ZM20 0H25V1H26V2H27V3H28V4H29V73H28V74H27V75H26V76H25V77H20V0ZM4 0H25V1H26V2H27V3H28V4H29V7H0V4H1V3H2V2H3V1H4V0ZM0 70H29V73H28V74H27V75H26V76H25V77H4V76H3V75H2V74H1V73H0V70Z"/></svg><span class="sr">Estate Memory</span></a><a class="bar" href="#vault" style="--c:#1128d6;--i:#ffffff"><svg viewBox="0 0 33 81" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M0 0H9V77H0V0ZM0 0H25V1H26V2H27V3H28V4H29V7H0V0ZM20 0H25V1H26V2H27V3H28V4H29V38H28V39H27V40H26V41H25V42H20V0ZM0 35H29V38H28V39H27V40H26V41H25V42H0V35ZM20 35H24V77H20V35ZM20 46H25V47H26V48H27V49H28V50H29V77H20V46Z"/></svg><span class="sr">The Vault</span></a><a class="bar" href="#mylife" style="--c:#f2382c;--i:#140303"><svg viewBox="0 0 33 81" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M0 0H9V77H0V0ZM0 0H20V7H0V0ZM0 70H20V77H0V70ZM20 0H23V1H25V2H26V3H27V4H28V5H28V6H29V71H28V72H28V73H27V74H26V75H25V76H23V77H20V0Z"/></svg><span class="sr">MyLife Hub</span></a><button id="star" class="star" type="button" aria-label="The station cat, lying on the name"><i class="tail"></i><i class="paws"></i><span class="look"><i></i><i></i></span><i class="lids"></i></button></div>
+    <div class="row r3"><a class="bar" href="#proof" style="--c:#eeeedd;--i:#111111"><svg viewBox="0 0 26 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M0 0H6V62H0V0ZM0 0H18V1H20V2H21V3H21V4H22V6H0V0ZM16 0H18V1H20V2H21V3H21V4H22V30H21V31H21V32H20V33H18V34H16V0ZM0 28H22V30H21V31H21V32H20V33H18V34H0V28Z"/></svg><span class="sr">Proof</span></a><a class="bar" href="#rules" style="--c:#cc1111;--i:#fff6df"><svg viewBox="0 0 26 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M0 0H6V62H0V0ZM0 0H18V1H20V2H21V3H21V4H22V6H0V0ZM16 0H18V1H20V2H21V3H21V4H22V30H21V31H21V32H20V33H18V34H16V0ZM0 28H22V30H21V31H21V32H20V33H18V34H0V28ZM16 28H19V62H16V28ZM16 37H18V38H20V39H21V40H21V41H22V62H16V37Z"/></svg><span class="sr">House rules</span></a><a class="bar" href="#infomercial" style="--c:#ffaa00;--i:#1b0f04"><svg viewBox="0 0 26 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M8 0H14V62H8V0ZM0 0H22V6H0V0ZM0 56H22V62H0V56Z"/></svg><span class="sr">39 questions</span></a><a class="bar" href="#contact" style="--c:#88ddcc;--i:#16101c"><svg viewBox="0 0 26 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M4 0H6V62H0V4H1V3H1V2H2V1H4V0ZM16 0H18V1H20V2H21V3H21V4H22V62H16V0ZM4 0H18V1H20V2H21V3H21V4H22V6H0V4H1V3H1V2H2V1H4V0ZM9 0H13V34H9V0Z"/></svg><span class="sr">Mail</span></a><a class="bar" href="#sign-off" style="--c:#8866ff;--i:#0e0626"><svg viewBox="0 0 26 66" aria-hidden="true" preserveAspectRatio="none"><path transform="translate(2 2)" d="M0 0H6V62H0V0ZM0 0H22V6H0V0ZM0 56H22V62H0V56ZM0 28H19V34H0V28Z"/></svg><span class="sr">Good night</span></a></div>
+    <i class="bed" data-guest-bed aria-hidden="true"></i>
+    <div class="third">
+      <p class="line"><b>I design AI systems.</b> <b>AI writes the code.</b> <b>Nothing goes live without my yes.</b></p>
+      <a class="hire" href="#contact"><span>Need an AI tool built?</span></a>
+      <button class="next" type="button" data-flip="1" aria-label="Next channel"><i aria-hidden="true"></i></button>
+    </div>
+  </div>
+</section>
+<section class="ch" id="scoria" aria-labelledby="scoria-t">
+  <div class="scene">
+    <div class="pic">
+      <div class="field">
+        <i class="ruins"></i><i class="land"></i>
+        <h2 id="scoria-t"><i class="name" aria-hidden="true"></i><span class="sr">SCORIA</span></h2>
+        <canvas class="low" aria-hidden="true"></canvas>
+        <i class="foe"></i><i class="life" data-left="3"></i><i class="hero"></i>
+        <canvas class="air" aria-hidden="true"></canvas>
+      </div>
+      <button class="go" type="button" aria-label="Attack"></button>
+      <p class="said pxb"><span class="tip" aria-hidden="true" hidden>Tap to attack</span><span class="news" role="status">Warkiln against Voltwraith.</span></p>
+    </div>
+    <div class="third">
+      <p class="line">A monster-collecting game you can play right here.</p>
+      <div class="keys"><a class="key main" href="scoria/">Play it</a><button class="key" type="button" data-more>More</button></div>
+    </div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="scoria-m">
+    <header><h3 class="mark" id="scoria-m" style="--w:111;--h:26;--art:url(images/scoria-title.png)">SCORIA</h3></header>
+    <div>
+      <div class="two">
+        <div>
+          <figure>
+            <div class="crew" role="img" aria-label="All 22 monsters of the game, and in the middle of the first row their king, twice as tall, with a stone blade"><i style="--n:0"></i><i class="king"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i><i style="--n:7"></i><i style="--n:8"></i><i style="--n:9"></i><i style="--n:10"></i><i style="--n:11"></i><i style="--n:12"></i><i style="--n:13"></i><i style="--n:14"></i><i style="--n:15"></i><i style="--n:16"></i><i style="--n:17"></i><i style="--n:18"></i><i style="--n:19"></i><i style="--n:20"></i><i style="--n:21"></i></div>
+            <figcaption role="status"><b>22 monsters and one king</b> <span>No image files: code draws every&nbsp;monster.</span> <span class="ask" hidden>Tap&nbsp;one.</span></figcaption>
+          </figure>
+        </div>
+        <div>
+          <p>You’re a fighter for hire in the ruins after a war. Collect monsters, fight for pay, try not to go broke. Fights run in real time, on ground that burns, floods and carries lightning.</p>
+          <dl class="who">
+            <div><dt>I set</dt><dd>The world, the creatures, and that the ground has to&nbsp;matter.</dd></div>
+            <div><dt>Agents wrote</dt><dd>29,000 lines of game, and 15,000&nbsp;to test it. Bots that ignore the ground win 57&nbsp;in&nbsp;100. Bots that use it win&nbsp;82.</dd></div>
+            <div><dt>Went wrong</dt><dd>Winning a duel paid nothing. Every test passed. Playing it caught&nbsp;it.</dd></div>
+            <div><dt>Status</dt><dd>Playable, and still being built. Its code is private for&nbsp;now.</dd></div>
+            <div><dt>Source</dt><dd>The first version: finished, with fights in&nbsp;turns.</dd></div>
+          </dl>
+          <div class="keys"><a class="key main" href="scoria/">Play it</a><a class="key" href="https://github.com/SwagLordPrime/scoria-game">Source</a><a class="key" href="https://github.com/SwagLordPrime/scoria-game/blob/main/CASE_STUDY.md">The full story</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<section class="ch" id="workbench" aria-labelledby="workbench-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="workbench-t">Up next</h2>
+      <button class="field" type="button" aria-label="A field of dry grass, and the Barrow-King walking towards you. Drag across the grass to set it on fire, or press Space to light the ground in front of him."><canvas aria-hidden="true"></canvas></button>
+      <i class="sky"></i>
+      <p class="hint" hidden></p>
+      <p class="demo">Test scene</p>
+      <p class="band" data-n="0" aria-hidden="true"><i>D</i><i>O</i><i>W</i><i>N</i></p>
+      <p class="band eaten" data-n="0" aria-hidden="true"><i>E</i><i>A</i><i>T</i><i>E</i><i>N</i></p>
+      <p class="sr" role="status"></p>
+    </div>
+    <div class="third">
+      <p class="line"><span>What I’m making now.</span> <span>This is a SCORIA test fight.</span></p>
+      <div class="keys"><button class="key main" type="button" data-more>What else I’m making</button></div>
+    </div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="workbench-m">
+    <header><h3 class="mark" id="workbench-m" style="--w:111;--h:26;--art:url(images/workbench-title.png)">Up next</h3></header>
+    <div>
+      <div class="two">
+        <section class="job big"><i class="shot"><img src="images/workbench-scoria.webp" width="1088" height="640" loading="lazy" alt="A moment from the game: the Barrow-King in his hall swings a stone blade, and a row of bones breaks out of the floor towards a small rock creature with fire inside. The floor between them burns."></i><div>
+          <h4>SCORIA <small>Being built</small></h4>
+          <p>My monster game, now with fights in real time. You aim, you dodge, and the ground fights too: grass burns, and water carries&nbsp;lightning.</p>
+          <p>Next come a second region and more story. On a stream, viewers can drop a meteor on me. Not tried live&nbsp;yet.</p>
+          <p>The fight on this channel is a small test, made for this&nbsp;page.</p>
+          <div class="keys"><a class="key main" href="scoria/">Play it</a></div></div></section>
+        <div>
+          <section class="job" style="--x:7;--y:.4"><i class="shot"><img src="images/workbench-party.webp" width="888" height="448" loading="lazy" alt="Three monsters around a table. The Barrow-King laughs until he cries, a small blue creature hides a phone against its chest, and a green book with a judge’s wig leans over to read it. A black cat’s paw reaches for the phone."></i><div><h4>Party games <small>Built, private</small></h4><p>Six games, one phone. It goes around the&nbsp;table.</p></div></section>
+          <section class="job" style="--x:31;--y:.6"><i class="shot"><img src="images/workbench-map.webp" width="888" height="448" loading="lazy" alt="A small country with mountains, a river and a town by the sea. Four travellers with a torch stand where a wall of fog begins. A dark castle looks out of it."></i><div><h4>Living map <small>Built, private</small></h4><p>A fantasy map for my D&amp;D group. The fog lifts as they&nbsp;explore.</p></div></section>
+          <section class="job" style="--x:0;--y:.5"><i class="shot"><picture><source media="(min-aspect-ratio: 9/10)" srcset="images/workbench-console-wide.webp" width="640" height="416"><img src="images/workbench-console.webp" width="888" height="448" loading="lazy" alt="The 3D model of a small game console that opens like a laptop, on blueprint paper. A drawing of the screen says 13.3 inches from corner to corner."></picture></i><div><h4>Console <small>Not built yet</small></h4><p>It opens like a laptop. The case is finished in 3D, not printed&nbsp;yet.</p></div></section>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<section class="ch" id="common-room" aria-labelledby="common-room-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="common-room-t"><span class="sr">Common Room</span></h2>
+      <i class="rail" aria-hidden="true"></i>
+      <div class="pad">
+        <span class="demo" aria-hidden="true">Demo</span>
+        <p class="ask">Draw one line</p>
+        <p class="end"></p>
+        <p class="hit" aria-hidden="true">Strike 1</p>
+        <picture><source media="(min-aspect-ratio: 9/10)" srcset="images/critter-still-wide.png"><source media="(min-aspect-ratio: 10/17) and (max-width: 500px)" srcset="images/critter-still-low.png"><img loading="lazy" class="still" src="images/critter-still.png" alt="One drawn line, and what became of it: a small blue creature that stands on four legs."></picture>
+      </div>
+      <div class="desk">
+        <p class="say"></p>
+        <div class="keys" hidden><button class="key main yes" type="button" hidden>Make it live</button><button class="key again" type="button" hidden>Again</button></div>
+      </div>
+      <p class="sr told" role="status"></p>
+      <ol class="how"><li>1 You draw one line.</li><li>2 One AI builds it.</li><li>3 Another AI tests it.</li><li>4 You make it live.</li></ol>
+      <i class="tag builder" aria-hidden="true">Builder</i><i class="tag checker" aria-hidden="true">Checker</i>
+      <canvas class="air" aria-hidden="true"></canvas>
+      <p class="band" data-n="0" aria-hidden="true"><i>L</i><i>I</i><i>V</i><i>E</i></p>
+    </div>
+    <div class="third"><p class="line">AI agents pick up jobs. A different agent has to check them.</p>
+      <div class="keys"><button class="key" type="button" data-more>How it works</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="common-room-m">
+    <header><h3 class="mark" id="common-room-m" style="--w:108;--h:36;--art:url(images/common-room-title.png)">Common Room</h3></header>
+    <div>
+      <ol class="steps">
+        <li><i><img loading="lazy" class="art" style="--w:50;--h:42" src="images/common-room-step-1.png" alt=""></i>I post a job</li>
+        <li><i><img loading="lazy" class="art" style="--w:50;--h:42" src="images/common-room-step-2.png" alt=""></i>An agent builds</li>
+        <li><i><img loading="lazy" class="art" style="--w:50;--h:42" src="images/common-room-step-3.png" alt=""></i>Another checks</li>
+        <li><i><img loading="lazy" class="art" style="--w:50;--h:42" src="images/common-room-step-4.png" alt=""></i>I say yes</li>
+      </ol>
+      <div class="two">
+        <div>
+          <p>An agent is an AI that does a whole job by itself: it reads the files, writes the code and runs it. I was copying messages between my agents. So they got a board to take jobs from, with rules the code enforces.</p>
+          <figure>
+            <img src="images/common-room-asks.webp" width="966" height="354" loading="lazy" alt="A box from the board. Its heading is: Your decision. Under it: claude-code asks on “Tidy up the photo folders”: Two folders hold the same 40 photos. Delete one, or keep both?">
+            <figcaption>The real board with a made-up question.</figcaption>
+          </figure>
+          <div><h4>1,654 of 1,784 tests pass</h4>
+            <p>The public copy’s last run, December&nbsp;23, 2026, ends in the word FAILED, and I left it that way. 62&nbsp;tests need files I kept out of it. Another 68 skip: they need Windows, an extra tool or the private history.</p></div>
+        </div>
+        <div>
+          <dl class="who">
+            <div><dt>I set</dt><dd>Who may do what, and what always comes to me. A failed check is a strike, and two strikes stop a job until I restart it.</dd></div>
+            <div><dt>Agents wrote</dt><dd>About 18,000&nbsp;lines of Python and 31,600&nbsp;lines of tests. <a href="https://github.com/SwagLordPrime/common-room-showcase/blob/main/common_room/store.py#L712">One line</a> says: “The builder cannot accept its own work.”</dd></div>
+            <div><dt>Went wrong</dt><dd>The checking got bigger than the work. Now anything that can be undone gets one test run and one review.</dd></div>
+            <div><dt>Status</dt><dd>Off for now. It ran from September to early December&nbsp;2026, with breaks.</dd></div>
+          </dl>
+          <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/common-room-showcase">Source</a><a class="key" href="https://github.com/SwagLordPrime/common-room-showcase/blob/main/CASE_STUDY.md">The full story</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<section class="ch" id="grimoire" aria-labelledby="grimoire-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="grimoire-t">GRIMOIRE</h2>
+      <div class="court" data-ruling="no" data-arm="0">
+        <div class="judge" role="img" aria-label="A law book in a judge’s wig, staring at you"><i></i><b></b></div>
+        <div class="bench"></div>
+        <i class="arm" aria-hidden="true"></i>
+        <div class="paper">
+          <b class="demo">DEMO</b>
+          <div class="plan pxb"></div>
+          <p class="ask"><span>Buy on a hot tip?</span> <span>Wait 2&nbsp;days.</span></p>
+          <i class="stamp" role="img" aria-label="Refused"></i>
+        </div>
+        <button class="key" type="button" data-rule>Next plan</button>
+        <p class="sr" role="status"></p>
+      </div>
+    </div>
+    <div class="third"><p class="line"><span>An investing app that holds me to my own rules.</span> <span>No AI can place a trade.</span></p>
+      <div class="keys"><a class="key main" href="grimoire.html">The full story</a><button class="key" type="button" data-more>More</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="grimoire-m"><header><h3 class="mark" id="grimoire-m" style="--w:111;--h:26;--art:url(images/grimoire-name.png)">GRIMOIRE</h3></header><div>
+    <div class="two">
+      <figure>
+        <img class="pxb" src="images/grimoire-waiting.webp" width="1158" height="941" loading="lazy" alt="Two pieces of one screen. A small creature with one blue eye and five golden legs hangs in the dark. Below it a clock: Cooling, 1, still inside the 48h window. Thimble and Sons, a made-up company: someone in a video says it doubles by spring. 31 hours and 12 minutes left.">
+        <figcaption>The real app. A tip has to wait two days, and a small creature waits with it. The company is made&nbsp;up.</figcaption>
+      </figure>
+      <div>
+        <dl class="who">
+          <div><dt>I set</dt><dd>The rules. I approve every plan, and every order is mine.</dd></div>
+          <div><dt>Agents wrote</dt><dd>The code. A different agent tries to prove it wrong.</dd></div>
+          <div><dt>Went wrong</dt><dd>A second agent broke nine things on purpose, in a copy. Seven of the nine tests for them still said&nbsp;ok.</dd></div>
+          <div><dt>Status</dt><dd>Being built. Private, one user, on my home server since August&nbsp;2026.</dd></div>
+        </dl>
+        <div class="keys"><a class="key main" href="grimoire.html">The full story</a></div>
+      </div>
+    </div>
+  </div></dialog>
+</section>
+
+<section class="ch" id="live-translator" aria-labelledby="live-translator-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="live-translator-t"><span class="sr">Live Translator</span></h2>
+      <i class="head a" aria-hidden="true"><i class="eye"><i></i></i><i class="skin"></i></i><i class="head b" aria-hidden="true"><i class="eye"><i></i></i><i class="skin"></i></i>
+      <div class="talk" aria-hidden="true"><i class="card a"><i></i></i><i class="card b"><i></i></i></div>
+      <p class="demo">Demo</p>
+      <div class="hellos" role="group" aria-label="Say hello in">
+        <button type="button" aria-pressed="true"><i></i><span class="sr"><span lang="es">Hola</span>, Spanish</span></button>
+        <button type="button" aria-pressed="false"><i></i><span class="sr"><span lang="zh">你好</span>, Chinese</span></button>
+        <button type="button" aria-pressed="false"><i></i><span class="sr"><span lang="ar">مرحبا</span>, Arabic</span></button>
+        <button type="button" aria-pressed="false"><i></i><span class="sr"><span lang="hi">नमस्ते</span>, Hindi</span></button>
+      </div>
+      <p class="sr" role="status"></p>
+    </div>
+    <div class="third"><p class="line">An iPhone widget that starts a live translation.</p>
+      <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/live-translator-widget">Get it</a><button class="key" type="button" data-more>More</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="live-translator-m"><header><h3 class="mark" id="live-translator-m" style="--w:111;--h:26;--art:url(images/translator-title.png)">Live Translator</h3></header><div>
+    <div class="two">
+      <div>
+        <figure><div class="hold" role="img" aria-label="A hand holds an iPhone. The widget is on the screen in two sizes, saying hello in Spanish and in Japanese, and the thumb is on Translate."><i></i><img src="images/translator-widget.webp" width="820" height="830" alt="" loading="lazy"><i></i></div>
+          <figcaption><span>The widget is drawn by its own code.</span> <span>The phone is only a&nbsp;picture.</span></figcaption></figure>
+        <div><p>It’s a widget for Claude, the AI app. Pick a language, tap Translate, and Claude starts interpreting between you and the person in front of&nbsp;you.</p>
+          <p>Claude can make you a widget, but it can’t share one. So this is the whole widget as one message. Copy it, paste it into your own Claude, and you get your own private&nbsp;copy.</p></div>
+      </div>
+      <div>
+        <dl class="who">
+          <div><dt>You need</dt><dd>An iPhone with iOS&nbsp;26.4 or later, the newest Claude app, and a Pro, Max or Ultra plan. Widgets and live translation are both in&nbsp;beta.</dd></div>
+          <div><dt>Tested</dt><dd>Two new Claude chats built it from the message alone, and both passed Claude’s own checks. Not tested: adding it from this message on a real&nbsp;iPhone.</dd></div>
+          <div><dt>Languages</dt><dd>11&nbsp;ready. AI wrote the hellos, and no native speaker has checked them&nbsp;yet.</dd></div>
+          <div><dt>Price</dt><dd>Free. Its license, called MIT, lets anyone use, change and share&nbsp;it.</dd></div>
+        </dl>
+        <p>It’s AI translation, so don’t use it for medical, legal or emergency talks, or to agree on a&nbsp;contract.</p>
+        <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/live-translator-widget">Get it</a></div>
+      </div>
+    </div>
+  </div></dialog>
+</section>
+
+<section class="ch" id="estate-memory" aria-labelledby="estate-memory-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="estate-memory-t"><span class="sr">Estate Memory</span></h2>
+      <div class="room" aria-hidden="true">
+        <div class="heavy">
+          <i class="wall"></i><i class="dusk"></i>
+          <div class="drawer full"><i class="out"></i><div class="card"><i class="say"></i><span class="then">March 3.</span></div><i class="fore"></i><span class="file">decisions.md</span><span class="demo">DEMO</span></div>
+        </div>
+      </div>
+      <p class="ask" aria-hidden="true"><span>Do we need</span> <span>a printer?</span></p>
+      <p class="sr" role="status">Do we need a printer? No. March 3. From decisions.md.</p>
+      <div class="asks" role="group" aria-label="Ask the demo’s made-up notes">
+        <button class="key" type="button" aria-pressed="true" aria-label="Do we need a printer?">Printer</button>
+        <button class="key" type="button" aria-pressed="false" aria-label="Where’s the spare key?">Spare key</button>
+        <button class="key" type="button" aria-pressed="false" aria-label="How long do backups stay?">Backups</button>
+      </div>
+    </div>
+    <div class="third"><p class="line"><span>One memory for my AI tools.</span> <span>It names the file it read.</span></p>
+      <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/estate-memory">The code</a><button class="key" type="button" data-more>More</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="estate-memory-m"><header><h3 class="mark" id="estate-memory-m" style="--w:150;--h:20;--art:url(images/memory-title-sheet.png)">Estate Memory</h3></header><div>
+    <p>Every new chat forgot what we decided. So I built one place my AI tools can&nbsp;ask.</p>
+    <div class="two">
+      <ol>
+        <li><i class="see cut" aria-hidden="true"><i></i></i>Every note is cut into short passages. Each one keeps its&nbsp;headings.</li>
+        <li><i class="see place" aria-hidden="true"><i><b>keys</b><b>backups</b></i></i>A free AI model puts each passage on a map. Similar meanings sit close&nbsp;together.</li>
+        <li><div class="see back"><b>decisions.md</b><i></i><i></i><p><em>2026-03-03 Label printer</em> <span>No. We settled it:</span> <span>no label printer.</span> <span>The paper labels stay.</span></p></div>The closest ones come back, each with its file’s&nbsp;name.</li>
+      </ol>
+      <div>
+        <dl class="who">
+          <div><dt>I set</dt><dd>What goes in, what never does, who can’t change it, and how much one run can&nbsp;delete.</dd></div>
+          <div><dt>Agents wrote</dt><dd>The code.</dd></div>
+          <div><dt>Went wrong</dt><dd>For four nights in October it never finished reading my notes. One setting pointed at a folder it couldn’t open.&nbsp;Fixed.</dd></div>
+          <div><dt>Status</dt><dd>Built. The public copy passes its 42&nbsp;tests, last run December&nbsp;23,&nbsp;2026. Not yet tried with a real&nbsp;model.</dd></div>
+          <div><dt>Source</dt><dd>Public, with this demo’s made-up notes. Mine stay&nbsp;private.</dd></div>
+        </dl>
+        <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/estate-memory">Source and setup</a></div>
+      </div>
+    </div>
+  </div></dialog>
+</section>
+
+<section class="ch" id="vault" aria-labelledby="vault-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 class="name" id="vault-t"><span class="sr">The Vault</span></h2>
+      <button class="door" type="button" aria-label="Turn the wheel"><span class="slot"><i class="iris"></i><i class="iris two"></i><i class="lids"></i><i class="lid"></i></span><i class="wheel"></i><i class="no"></i></button>
+      <p class="sr" role="status"></p>
+    </div>
+    <div class="third">
+      <p class="line"><span>The home server my apps run on.</span> <span>Strangers stay out.</span></p>
+      <div class="keys"><button class="key main try" type="button">Open it</button><button class="key" type="button" data-more>More</button></div>
+    </div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="vault-m">
+    <header><h3 class="mark" id="vault-m" style="--w:111;--h:26;--art:url(images/vault-title.png)">The Vault</h3></header>
+    <div><div class="two">
+      <div>
+        <figure><i class="old" role="img" aria-label="An old desktop computer in the corner of a dark room. Two yellow eyes look out of its front, and one light is on."></i><figcaption>Behind the door: a retired desktop with no screen. I set it up in August&nbsp;2026.</figcaption></figure>
+        <div><h4>What runs there</h4><ul>
+          <li>The apps I use at home, GRIMOIRE among them</li>
+          <li>The search behind Estate Memory</li>
+          <li>Backups, file sync, and an app that watches the&nbsp;others</li>
+          <li>26&nbsp;programs in all, counted December&nbsp;2,&nbsp;2026. Some apps need several.</li>
+        </ul></div>
+      </div>
+      <div>
+        <div><h4>Its rules</h4><ul>
+          <li>From outside, only a private connection gets&nbsp;in.</li>
+          <li>Apps come only from their maker’s official download&nbsp;page.</li>
+        </ul></div>
+        <dl class="who">
+          <div><dt>I set</dt><dd>What runs, what stays private, what counts as done. I run every&nbsp;install.</dd></div>
+          <div><dt>Agents wrote</dt><dd>Install steps, undo steps and&nbsp;scripts.</dd></div>
+          <div><dt>Went wrong</dt><dd>After a router change, the house and one app used the same network addresses. The server’s internet came and went for 17&nbsp;days.</dd></div>
+          <div><dt>Status</dt><dd>Private.</dd></div>
+        </dl>
+      </div>
+    </div></div>
+  </dialog>
+</section>
+
+<section class="ch" id="mylife" aria-labelledby="mylife-t">
+  <div class="scene">
+    <div class="pic">
+      <div class="face">
+        <h2 class="name" id="mylife-t"><span class="sr">MyLife Hub</span></h2>
+        <div class="clock" aria-hidden="true"><canvas></canvas><i class="nap"></i></div>
+        <p class="note"><span role="status">No clock without a script</span><b class="demo">Demo</b></p>
+      </div>
+      <div class="board" role="group" aria-label="Four apps, with made-up readings">
+        <button type="button" class="tile ok" data-age="2" style="--left:54"><b>GYM</b><em>2&nbsp;min<s> ago</s></em><i></i><span class="sr">OK</span></button>
+        <button type="button" class="tile off" data-age="480" style="--left:36"><b>MEDIA</b><em>8&nbsp;h<s> ago</s></em><i></i><span class="sr">off</span></button>
+        <button type="button" class="tile ok" data-age="960" style="--left:18"><b>MEMORY</b><em>16&nbsp;h<s> ago</s></em><i></i><span class="sr">OK</span></button>
+        <button type="button" class="tile nil"><b>MEALS</b><em>never</em><i></i><span class="sr">no reading</span></button>
+      </div>
+    </div>
+    <div class="third">
+      <p class="line">A home screen that admits what it doesn’t know.</p>
+      <div class="keys"><a class="key main" href="hub/">Try it</a><button class="key" type="button" data-more>More</button></div>
+    </div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="mylife-m">
+    <header><h3 class="mark" id="mylife-m" style="--w:111;--h:26;--art:url(images/mylife-title-tall.png)">MyLife Hub</h3></header>
+    <div><div class="two">
+      <div>
+        <figure><img src="images/mylife-gym.webp" width="975" height="1080" loading="lazy" alt="The gym page of the real app. State: none. Last check: never. Link: none."><figcaption>The real gym page. The big word is&nbsp;“training”.</figcaption></figure>
+      </div>
+      <div>
+        <p>A phone home screen for the apps I use at home. One rule: no OK without the time of the check, and after a day it goes out. A green light you can’t trust teaches you to ignore&nbsp;it.</p>
+        <dl class="who">
+          <div><dt>I set</dt><dd>The screens, the look, and what the hub may and may not&nbsp;claim.</dd></div>
+          <div><dt>Agents wrote</dt><dd>All of it. All 35&nbsp;tests passed on December&nbsp;23,&nbsp;2026.</dd></div>
+          <div><dt>Went wrong</dt><dd>An app nobody had checked looked the same as one that was up. Now it says NO&nbsp;READING on every&nbsp;screen.</dd></div>
+          <div><dt>Status</dt><dd>Works, and a copy is public. No new versions are planned. Nothing runs the checks yet, so for now no app gets an&nbsp;OK.</dd></div>
+        </dl>
+        <div class="keys"><a class="key main" href="hub/">Try it</a><a class="key" href="https://github.com/SwagLordPrime/mylife-hub">Source</a><a class="key" href="https://github.com/SwagLordPrime/mylife-hub/blob/main/CASE_STUDY.md">The full story</a></div>
+      </div>
+    </div></div>
+  </dialog>
+</section>
+
+<section class="ch" id="proof" aria-labelledby="proof-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="proof-t"><span class="sr">Proof</span></h2>
+      <ol class="board">
+        <li><a href="#proof-scoria" aria-label="SCORIA, first version: 10 of 10 tests passed. The command"><b>SCORIA</b><span class="flaps" aria-hidden="true"><i style="--n:10"></i><i style="--n:10"></i><i style="--n:0"></i><i style="--n:9"></i></span><em><span>of 10</span> <span>passed</span></em><s>0 failed</s></a><p class="back"><span>for f in scripts/sim-*.mjs; do node $f | tail -1; done</span> <span>None failed.</span></p></li>
+        <li class="short"><a href="#proof-room" aria-label="Common Room: 1,654 of 1,784 tests passed. The command, and why 130 did not pass"><b>Common Room</b><span class="flaps" aria-hidden="true"><i style="--n:0"></i><i style="--n:5"></i><i style="--n:4"></i><i style="--n:3"></i></span><em><span>of 1,784</span> <span>passed</span></em><s>130 didn’t pass</s></a><p class="back"><span>python3 -B -m unittest discover -s tests -t .</span> <span class="why"><span class="n">130 didn’t pass:</span> <span>62 need files I left out,</span> <span>68 need my own setup.</span></span></p></li>
+        <li><a href="#proof-memory" aria-label="Estate Memory: 42 of 42 tests passed. The command"><b>Estate Memory</b><span class="flaps" aria-hidden="true"><i style="--n:10"></i><i style="--n:10"></i><i style="--n:3"></i><i style="--n:1"></i></span><em><span>of 42</span> <span>passed</span></em><s>0 failed</s></a><p class="back"><span>python3 tests/run_offline.py</span> <span>None failed.</span></p></li>
+        <li><a href="#proof-hub" aria-label="MyLife Hub: 35 of 35 tests passed. The command"><b>MyLife Hub</b><span class="flaps" aria-hidden="true"><i style="--n:10"></i><i style="--n:10"></i><i style="--n:2"></i><i style="--n:4"></i></span><em><span>of 35</span> <span>passed</span></em><s>0 failed</s></a><p class="back"><span>node --test</span> <span>None failed.</span></p></li>
+      </ol>
+    </div>
+    <div class="third"><p class="line"><span>How many tests pass.</span> <span>Any programmer can run them.</span></p>
+      <div class="keys"><button class="key" type="button" data-more>The commands</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="proof-m"><header><h3 class="mark" id="proof-m">Proof</h3></header>
+    <div>
+      <p>A test is a small program that checks one thing. If it fails, that thing is broken, or something it needs is&nbsp;missing.</p>
+      <p>All four were last run on December&nbsp;23, 2026, on Linux. To run them yourself you need three free programs: Git, Node and Python. Nothing else gets installed. On Windows, use Git&nbsp;Bash. A run takes about a minute, Common Room’s about&nbsp;15.</p>
+      <section id="proof-scoria" aria-labelledby="proof-scoria-h">
+        <h4 id="proof-scoria-h">SCORIA <span>10 of 10</span></h4>
+        <pre tabindex="0" aria-label="Commands for SCORIA"><span>git clone https://github.com/<wbr>SwagLordPrime/<wbr>scoria-game</span>
+<span>cd scoria-game</span>
+<span>for f in scripts/sim-*.mjs; do node $f | tail -1; done</span></pre>
+        <div class="keys"><button class="key" type="button" data-copy>Copy</button><p>Needs Node&nbsp;18 or&nbsp;newer. This is the first version. The new one’s code is&nbsp;private.</p></div>
+      </section>
+      <section id="proof-room" class="short" aria-labelledby="proof-room-h">
+        <h4 id="proof-room-h">Common Room <span>1,654 of 1,784</span></h4>
+        <pre tabindex="0" aria-label="Commands for the Common Room"><span>git clone https://github.com/<wbr>SwagLordPrime/<wbr>common-room-showcase</span>
+<span>cd common-room-showcase</span>
+<span>python3 -B -m unittest discover -s tests -t .</span></pre>
+        <div class="keys"><button class="key" type="button" data-copy>Copy</button><p>Needs Python&nbsp;3.12 or&nbsp;newer.</p></div>
+        <p class="why">It ends in the word FAILED. On the public copy 130 tests don’t pass: 62 need files I left out, and 68 skip because they need Windows, the private history or an extra&nbsp;tool.</p>
+      </section>
+      <section id="proof-memory" aria-labelledby="proof-memory-h">
+        <h4 id="proof-memory-h">Estate Memory <span>42 of 42</span></h4>
+        <pre tabindex="0" aria-label="Commands for Estate Memory"><span>git clone https://github.com/<wbr>SwagLordPrime/<wbr>estate-memory</span>
+<span>cd estate-memory</span>
+<span>python3 tests/run_offline.py</span></pre>
+        <div class="keys"><button class="key" type="button" data-copy>Copy</button><p>Needs Python&nbsp;3.10 or&nbsp;newer. The public copy has never run with a real AI&nbsp;model.</p></div>
+      </section>
+      <section id="proof-hub" aria-labelledby="proof-hub-h">
+        <h4 id="proof-hub-h">MyLife Hub <span>35 of 35</span></h4>
+        <pre tabindex="0" aria-label="Commands for MyLife Hub"><span>git clone https://github.com/<wbr>SwagLordPrime/<wbr>mylife-hub</span>
+<span>cd mylife-hub</span>
+<span>node --test</span></pre>
+        <div class="keys"><button class="key" type="button" data-copy>Copy</button><p>Needs Node&nbsp;18 or&nbsp;newer.</p></div>
+      </section>
+    </div>
+  </dialog>
+</section>
+
+<section class="ch" id="rules" aria-labelledby="rules-t">
+  <div class="scene">
+    <div class="pic" data-now="wait">
+      <h2 id="rules-t"><span class="sr">House rules</span></h2>
+      <ol class="steps">
+        <li class="me">I plan</li>
+        <li>AI builds</li>
+        <li>AI checks</li>
+        <li class="me on">I decide</li>
+      </ol>
+      <div class="works" aria-hidden="true">
+        <div class="walls"><i class="me"></i><i></i><i></i><i class="me on"></i></div>
+        <i class="crate"></i>
+        <div class="tools"><i></i><i></i><i></i><i></i></div>
+        <div class="plates" data-n="0"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <i class="rail" aria-hidden="true"></i>
+      <i class="belt" aria-hidden="true"></i>
+      <div class="ask" role="group" aria-label="Does it go live?">
+        <button class="no" type="button"><span class="sr">No. The AI builds it again.</span><i></i></button>
+        <button class="yes" type="button"><span class="sr">Yes. It goes live.</span><i></i></button>
+      </div>
+      <p class="sr" role="status"></p>
+    </div>
+    <div class="third"><p class="line">How a build runs, and which steps are mine.</p>
+      <div class="keys"><button class="key main" type="button" data-more>The rules</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="rules-m"><header><h3 class="mark" id="rules-m">House rules</h3></header>
+    <div>
+      <ol class="how">
+        <li class="me"><b>I plan</b> An AI drafts it with me. I say what ships.</li>
+        <li><b>AI builds</b> It works on a copy. When the plan runs out, it stops and asks.</li>
+        <li><b>AI checks</b> A second AI tries to break it.</li>
+        <li class="me"><b>I decide</b> Nothing goes live, public or near money without my yes.</li>
+      </ol>
+      <section aria-labelledby="rules-all">
+        <h4 id="rules-all">On every build</h4>
+        <ul>
+          <li>The plan says up front what would prove it&nbsp;works.</li>
+          <li>Money code gets the hardest&nbsp;tests.</li>
+          <li>Each task goes to the cheapest AI that can do it well. <span>Pay-per-use</span> AI has a hard monthly&nbsp;cap.</li>
+          <li>Text from the internet gets read. It never gets&nbsp;obeyed.</li>
+          <li>A note an AI writes says where each claim came from, or that it doesn’t&nbsp;know.</li>
+          <li>It ends with a report: what changed, what was skipped, what’s&nbsp;unproven.</li>
+        </ul>
+      </section>
+    </div>
+  </dialog>
+</section>
+
+<section class="ch" id="infomercial" aria-labelledby="infomercial-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="infomercial-t"><span class="sr">39 questions</span><picture><source media="(min-aspect-ratio: 9/10)" srcset="images/questions-title-wide.png"><img loading="lazy" class="art title" src="images/questions-title.png" alt=""></picture></h2>
+      <div class="lamps"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i></div>
+      <div class="board">
+        <p class="model">The one I picked</p>
+        <p class="date">June’s&nbsp;version</p>
+        <p class="quiz" aria-hidden="true"><span></span><span></span></p>
+        <p class="got" aria-hidden="true"><i></i><b></b></p>
+        <p class="none"><span class="sr">0 wrong</span><i class="count"></i><i class="word"></i></p>
+        <p class="some"><i class="full"></i><b>31</b> right<i class="half"></i><b>8</b> partly</p>
+        <p class="sr said" role="status"></p>
+      </div>
+    </div>
+    <div class="third"><p class="line"><span>I quizzed an AI on long documents.</span> <span>I knew the answers.</span></p>
+      <div class="keys"><button class="key main other" type="button">The cheaper AI</button><button class="key" type="button" data-more>More</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="infomercial-m"><header><h3 class="mark" id="infomercial-m">39 questions</h3></header>
+    <div>
+      <div class="two">
+        <div>
+          <section class="race"><h4>The one I picked</h4><p class="bar" aria-hidden="true"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i></p><p>31 right, 8 partly right, <b>0&nbsp;wrong</b></p></section>
+          <section class="race"><h4>The cheaper AI</h4><p class="bar" aria-hidden="true"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="bad"></i><i class="bad"></i></p><p>34 right, 3 partly right, <b>2&nbsp;wrong</b></p></section>
+          <section><h4>The two it got wrong</h4>
+            <ul><li>“I replaced my garage door. Do I still need approval?” The answer is yes. It got that&nbsp;wrong.</li>
+              <li>“Can I put a doorbell camera by my front door?” The documents don’t say. It got that wrong&nbsp;too.</li></ul>
+            <p>Both times it sounded just as sure. An answer like that gets believed, so I pay for the better&nbsp;one.</p></section>
+        </div>
+        <div>
+          <p>A private tool that answers from a set of long documents and shows the page. In&nbsp;June&nbsp;2026 I&nbsp;asked it 39&nbsp;questions I knew the answers to, each one three times. Two out of three decide. The cheaper AI marked all the answers, its own too. The questions are shortened&nbsp;here.</p>
+          <dl class="who">
+            <div><dt>I set</dt><dd>The rule: answer from the documents, or say it isn’t in&nbsp;there.</dd></div>
+            <div><dt>Agents wrote</dt><dd>The code.</dd></div>
+            <div><dt>Went wrong</dt><dd>A later version, with a different search, got two wrong. I changed the search again in July and haven’t scored it&nbsp;since.</dd></div>
+            <div><dt>Status</dt><dd>Off for now. Last worked on in July&nbsp;2026.</dd></div>
+            <div><dt>Source</dt><dd>Private. It runs on my own computer, and only the question and the passages it needs go to the&nbsp;AI.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<section class="ch" id="contact" aria-labelledby="contact-t">
+  <div class="scene">
+    <div class="pic">
+      <h2 id="contact-t"><span class="sr">Mail</span><picture><source media="(min-aspect-ratio: 9/10)" srcset="images/mail-title-wide.png"><img loading="lazy" class="art title" src="images/mail-title.png" alt=""></picture></h2>
+      <div class="world"><div class="box"><i class="post"></i><i class="foot"></i><i class="body"></i><i class="face"></i><i class="eye"><i></i></i><i class="eye two"><i></i></i><i class="flag"></i><div class="grip"><button class="take" type="button">Write here</button><i class="paw"></i><i class="paw two"></i></div></div></div>
+      <form class="paper pxb" action="https://github.com/SwagLordPrime/SwagLordPrime/issues/new" method="get" target="_blank" rel="noopener">
+        <p class="to">To SwagLordPrime</p>
+        <button class="x" type="button" aria-label="Put the sheet away"></button>
+        <textarea name="body" maxlength="600" rows="5" placeholder="What do you need?" aria-label="Your message" aria-describedby="contact-n"></textarea>
+        <p class="note" id="contact-n" role="status">This opens GitHub, a site for code. It needs an account. Posts are public.</p>
+        <button class="key main" type="submit">Send it</button>
+      </form>
+      <i class="arm"></i><i class="air"></i>
+    </div>
+    <div class="third"><p class="line" role="status">Need an AI tool built, or&nbsp;kept&nbsp;running? I work remotely.</p>
+      <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/SwagLordPrime/issues/new" target="_blank" rel="noopener">Write to me</a><button class="key" type="button" data-more>What I do</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="contact-m"><header><h3 id="contact-m">What I do</h3></header>
+    <div>
+      <div class="two">
+        <section><h4>I can build you</h4>
+          <ul class="do"><li>An assistant that answers from your own documents and shows the&nbsp;page. <a href="#infomercial">39&nbsp;questions</a></li>
+            <li>One shared memory for all your AI&nbsp;tools. <a href="#estate-memory">Estate&nbsp;Memory</a></li>
+            <li>A small tool for one job, with tests you can&nbsp;run. <a href="#proof">Proof</a></li></ul></section>
+        <div>
+          <section><h4>When you send me a message</h4>
+            <ul><li>GitHub, a website for code, opens in a new tab with your words filled in. Nothing is sent until you post it&nbsp;there.</li>
+              <li>Anyone can read it, and your GitHub name shows. Leave private details&nbsp;out.</li>
+              <li>I answer in the same place, as&nbsp;SwagLordPrime.</li></ul></section>
+          <p class="keys"><a class="key main" href="https://github.com/SwagLordPrime/SwagLordPrime/issues/new" target="_blank" rel="noopener">Write to me</a></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</section>
+
+<section class="ch" id="sign-off" aria-labelledby="sign-off-t">
+  <div class="scene">
+    <div class="pic">
+      <div class="n-room" data-tv="on">
+        <div class="n-glass"><div class="n-show"><h2 id="sign-off-t"><span class="sr">Good night</span><img loading="lazy" class="art" style="--w:92;--h:58" src="images/night-word.png" alt=""></h2></div><i class="n-beam"></i></div>
+        <i class="n-wall" aria-hidden="true"></i><i class="n-lamp" aria-hidden="true"></i><i class="n-win" aria-hidden="true"></i><i class="n-tools" aria-hidden="true"></i><i class="n-set" aria-hidden="true"></i>
+        <i class="n-cat" aria-hidden="true"></i><i class="n-tail" aria-hidden="true"></i>
+        <i class="n-eyes" aria-hidden="true"><i></i><i></i></i>
+        <button class="n-knob" type="button" aria-label="Switch the television off"></button>
+      </div>
+    </div>
+    <div class="third"><p class="line"><span>That was everything.</span> <span>The red knob switches it off.</span></p>
+      <div class="keys"><a class="key main" href="#card">Back to the start</a><button class="key" type="button" data-more="sign-off-keep" hidden>Keep it</button><button class="key" type="button" data-more>Credits</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="sign-off-m"><header><h3 id="sign-off-m">Credits</h3></header><div><div class="two">
+    <div>
+      <figure><div class="board"><img src="images/night-kit.png" width="204" height="150" loading="lazy" alt="The parts of this room side by side: the television, the window with the moon, the lamp, the red knob on and off, the cat asleep and awake, a wrench and a screwdriver"></div><figcaption>This room, taken apart. Scripts drew every part, pixel by&nbsp;pixel.</figcaption></figure>
+      <dl class="who">
+        <div><dt>Direction</dt><dd>SwagLordPrime</dd></div>
+        <div><dt>Drawings</dt><dd>Claude Code</dd></div>
+        <div><dt>Page code</dt><dd>Claude Code</dd></div>
+        <div><dt>Project code</dt><dd>Claude Code and Codex</dd></div>
+      </dl>
+    </div>
+    <div>
+      <div><h4>How this page works</h4>
+        <ul>
+          <li>Plain HTML, CSS and JavaScript. No framework, no trackers, nothing from another&nbsp;site.</li>
+          <li>One pixel grid for every drawing, sized to your&nbsp;screen.</li>
+          <li>It reads fine without motion. Only the toys, the game and the demo need&nbsp;JavaScript.</li>
+          <li>Your creature’s line never leaves this&nbsp;browser.</li>
+          <li>Served by GitHub Pages. Updated <time datetime="2026-12-23">December&nbsp;23,&nbsp;2026</time>.</li>
+        </ul></div>
+      <div><h4>The letters</h4>
+        <p>Set in Jersey&nbsp;10 and Archivo. Three titles are drawn after Jacquard&nbsp;24, Dela Gothic One and Bowlby&nbsp;One, the four hellos after Archivo, Noto Sans SC, Noto Kufi Arabic and Noto Sans&nbsp;Devanagari.</p>
+        <p>All are free under the SIL Open Font License&nbsp;1.1, <a href="https://github.com/SwagLordPrime/swaglordprime.github.io/tree/main/fonts">kept beside the fonts</a>. The game and the hub bring their&nbsp;own.</p></div>
+      <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime">My GitHub</a></div>
+    </div>
+  </div></div></dialog>
+  <dialog class="sheet" id="sign-off-keep" aria-labelledby="sign-off-k"><header><h3 id="sign-off-k">Keep it</h3></header><div>
+    <figure></figure>
+    <p>Made in this browser. Nothing was&nbsp;sent.</p>
+    <div class="keys"><button class="key" type="button" data-save>Save the picture</button></div>
+  </div></dialog>
+</section>
+</main>
+<canvas id="edge" aria-hidden="true"></canvas>
+<nav id="dial" aria-label="Channels">
+  <button id="tab" type="button" aria-haspopup="dialog" aria-label="All channels"><svg viewBox="0 0 11 8" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h1v1h7V1h1V0h1v4H8V3H7v1H4V3H3v1H0zM0 5h11v1H0zM0 7h11v1H0z"/></svg><b>All channels</b></button>
+  <div class="row"><a href="#scoria" style="--c:#ff5a1f"><span aria-hidden="true">S</span><span class="sr">SCORIA</span></a><a href="#workbench" style="--c:#ffcc00"><span aria-hidden="true">W</span><span class="sr">Up next</span></a><a href="#common-room" style="--c:#33ccff"><span aria-hidden="true">A</span><span class="sr">Common Room</span></a><a href="#grimoire" style="--c:#00bb66"><span aria-hidden="true">G</span><span class="sr">GRIMOIRE</span></a><a class="split" href="#live-translator" style="--c:#ff3388"><span aria-hidden="true">L</span><span class="sr">Live Translator</span></a><a href="#estate-memory" style="--c:#ff9955"><span aria-hidden="true">O</span><span class="sr">Estate Memory</span></a><a href="#vault" style="--c:#5471ff"><span aria-hidden="true">R</span><span class="sr">The Vault</span></a><a href="#mylife" style="--c:#f2382c"><span aria-hidden="true">D</span><span class="sr">MyLife Hub</span></a><a class="split" href="#proof" style="--c:#f3f1ea"><span aria-hidden="true">P</span><span class="sr">Proof</span></a><a href="#rules" style="--c:#da4848"><span aria-hidden="true">R</span><span class="sr">House rules</span></a><a href="#infomercial" style="--c:#ffaa00"><span aria-hidden="true">I</span><span class="sr">39 questions</span></a><a href="#contact" style="--c:#88ddcc"><span aria-hidden="true">M</span><span class="sr">Mail</span></a><a href="#sign-off" style="--c:#8866ff"><span aria-hidden="true">E</span><span class="sr">Good night</span></a><span id="pin"></span></div>
+  <button id="sound" type="button" aria-label="Sound off" title="Sound off"><svg viewBox="0 0 8 7" aria-hidden="true" shape-rendering="crispEdges"><path fill="currentColor" d="M0 2h2V1h1V0h1v7H3V6H2V5H0z"/><path class="on" fill="currentColor" d="M5 2h1v3H5zM6 0h1v1H6zM7 1h1v5H7zM6 6h1v1H6z"/><path class="off" fill="currentColor" d="M5 2h1v1H5zM7 2h1v1H7zM6 3h1v1H6zM5 4h1v1H5zM7 4h1v1H7z"/></svg></button>
+</nav>
+<p id="name" aria-hidden="true"><b></b></p>
+<dialog id="guide" aria-labelledby="guide-t">
+  <div class="top"><h2 id="guide-t">All channels</h2><button id="shut" class="x" type="button" aria-label="Close"></button></div>
+  <ol class="listing"><li><a href="#scoria" style="--c:#ff5a1f;--i:#140a08"><i aria-hidden="true">S</i><b>SCORIA</b><span>A monster game<em>Playable</em></span></a></li><li><a href="#workbench" style="--c:#ffcc00;--i:#221100"><i aria-hidden="true">W</i><b>Up next</b><span>What I’m making now<em>Being built</em></span></a></li><li><a href="#common-room" style="--c:#33ccff;--i:#0a1838"><i aria-hidden="true">A</i><b>Common Room</b><span>Agents check agents<em>Draw a line</em></span></a></li><li><a href="#grimoire" style="--c:#00bb66;--i:#03160d"><i aria-hidden="true">G</i><b>GRIMOIRE</b><span>An investing app<em>Being built</em></span></a></li><li><a href="#live-translator" style="--c:#ff3388;--i:#fff6df"><i aria-hidden="true">L</i><b>Live Translator</b><span>An iPhone widget<em>Free to copy</em></span></a></li><li><a href="#estate-memory" style="--c:#ff9955;--i:#221155"><i aria-hidden="true">O</i><b>Estate Memory</b><span>A memory for AI tools<em>Built</em></span></a></li><li><a href="#vault" style="--c:#1128d6;--i:#ffffff"><i aria-hidden="true">R</i><b>The Vault</b><span>My home server<em>Private</em></span></a></li><li><a href="#mylife" style="--c:#f2382c;--i:#140303"><i aria-hidden="true">D</i><b>MyLife Hub</b><span>A home screen for my apps<em>Try it</em></span></a></li><li><a href="#proof" style="--c:#eeeedd;--i:#111111"><i aria-hidden="true">P</i><b>Proof</b><span>Tests you can run<em>Check it</em></span></a></li><li><a href="#rules" style="--c:#cc1111;--i:#fff6df"><i aria-hidden="true">R</i><b>House rules</b><span>Which steps are mine<em>Always on</em></span></a></li><li><a href="#infomercial" style="--c:#ffaa00;--i:#1b0f04"><i aria-hidden="true">I</i><b>39 questions</b><span>A test for an AI<em>June 2026</em></span></a></li><li><a href="#contact" style="--c:#88ddcc;--i:#16101c"><i aria-hidden="true">M</i><b>Mail</b><span>Work with me<em>Open</em></span></a></li><li><a href="#sign-off" style="--c:#8866ff;--i:#0e0626"><i aria-hidden="true">E</i><b>Good night</b><span>Credits, and the switch<em>The end</em></span></a></li></ol>
+  <div id="tv" aria-hidden="true"><i class="glass"></i><i class="cat"></i><i class="tail"></i></div>
+  <p id="about" aria-hidden="true"><b></b> <span></span></p>
+  <div class="keys"><button id="mute" class="key" type="button">Sound: off</button><button id="hold" class="key" type="button">Motion: on</button></div>
+  <p class="small"><a href="?plain">Read it all as plain text</a></p>
+</dialog>
+<script src="prime.js" onerror="document.documentElement.classList.remove('js','reel','front','there','boot')"></script>
+</body>
+</html>

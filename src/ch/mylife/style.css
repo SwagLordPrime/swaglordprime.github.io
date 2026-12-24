@@ -1,0 +1,55 @@
+/* MyLife Hub: its home screen as a poster in three colours. Above the clock, below it four apps. Cream was checked and is fine, red was checked
+   and is off, hollow is what nobody has checked today. The thin line at the foot of a tile is how much of its day it has left.
+   Words and name come from art.py, one pixel to a dot. At night, by the clock on it, the red half goes dark, as the real one does: data-sky, 0 to 3. */
+#mylife { --bg: #f2382c; --strip: #f2382c; --on: #140303; --night: #140303; --wide: 111; --tile: 34; --high-word: 20; --words: url(images/mylife-words.png); --a: 10; --b: 16; --air: 3;
+  --tag: max(18.6667px, calc(round(down, var(--dot) * 0.4, var(--step, 1px)) * 56 / 3)); } /* name and age side by side in a tile: the largest letters that leave them room, on whole pixels */
+#mylife .pic { display: flex; flex-direction: column; background: var(--night); color: #140303; image-rendering: pixelated; }
+#mylife .face { position: relative; flex: 1; display: flex; flex-direction: column; padding: calc(6 * var(--dot)) var(--m) 0; background: var(--bg); border-bottom: var(--dot) solid #140303; }
+#mylife [data-sky="1"] .face { background: #a3221a; } #mylife [data-sky="2"] .face { background: #54110d; } #mylife [data-sky="3"] .face { background: var(--night); } #mylife :is([data-sky="2"], [data-sky="3"]) .face { color: #ff5545; border-color: #ff5545; }
+#mylife .name { flex: none; width: calc(var(--wide) * var(--dot)); height: calc(17 * var(--dot)); background: url(images/mylife-title.png) 0 0 / 100% 100% no-repeat; }
+#mylife .clock { position: relative; flex: 1; width: calc(var(--wide) * var(--dot)); margin: calc(5 * var(--dot)) 0 calc(4 * var(--dot)); background: url(images/mylife-noclock.png) 0 50% / calc(111 * var(--dot)) calc(30 * var(--dot)) no-repeat; } #mylife .told .clock { background: none; }
+#mylife .clock canvas { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; }
+/* the cat: its feet hang over the edge of the digits, its tail beside the last one. Two pictures, the second with its back a dot higher */
+#mylife .nap { --row: 6; position: absolute; left: calc(79 * var(--dot)); bottom: calc((var(--tall, 0) - var(--row)) * var(--dot)); width: calc(37 * var(--dot)); height: calc(16 * var(--dot)); display: none; background: url(images/mylife-cat.png) 0 0 / 200% 100% no-repeat; image-rendering: pixelated; } #mylife .nap.up { background-position-x: 100%; }
+#mylife .cat .nap { display: block; } #mylife .cat .clock { margin-top: calc(12 * var(--dot)); }
+#mylife .note { position: relative; flex: none; width: calc(var(--wide) * var(--dot)); height: calc(9 * var(--dot)); padding-top: var(--dot); font: 400 var(--label)/calc(5 * var(--dot)) var(--pixel); white-space: nowrap; }
+#mylife .demo { position: absolute; right: 0; bottom: 0; }
+
+#mylife .board { flex: none; display: grid; grid-template-columns: repeat(2, calc(54 * var(--dot))); gap: calc(3 * var(--dot)); padding: calc(3 * var(--dot)) var(--m); }
+#mylife .tile { position: relative; height: calc(var(--tile) * var(--dot)); padding: 0; border: 0; background: #fff6df; color: #140303; text-align: left; font: 400 var(--tag)/calc(5 * var(--dot)) var(--pixel); white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+#mylife .tile :is(b, em) { position: absolute; top: calc(var(--air) * var(--dot)); font-weight: 400; font-style: normal; } #mylife .tile b { left: calc(4 * var(--dot)); } #mylife .tile em { right: calc(4 * var(--dot)); } #mylife .tile s { text-decoration: none; }
+#mylife .tile i { position: absolute; left: calc(4 * var(--dot)); top: calc((2 * var(--air) + 5) * var(--dot)); width: calc(46 * var(--dot)); height: calc(var(--high-word) * var(--dot)); background: var(--words) 0 calc(var(--said, 0) * -1 * var(--high-word) * var(--dot)) / 100% 300% no-repeat; }
+#mylife .tile::after { content: ""; position: absolute; left: 0; bottom: 0; width: calc(var(--left, 0) * var(--dot)); height: calc(2 * var(--dot)); background: var(--bg); }
+#mylife .off { --said: 1; background: var(--bg); } #mylife .off::after { background: #fff6df; }
+#mylife :is(.nil, .blank) { --said: 2; --line: #a89b95 0 calc(2 * var(--dot)), transparent 0 calc(4 * var(--dot)); color: #d9cec4;
+  background: repeating-linear-gradient(90deg, var(--line)) 0 0 / 100% var(--dot) no-repeat, repeating-linear-gradient(90deg, var(--line)) 0 100% / 100% var(--dot) no-repeat, repeating-linear-gradient(0deg, var(--line)) 0 0 / var(--dot) 100% no-repeat, repeating-linear-gradient(0deg, var(--line)) 100% 0 / var(--dot) 100% no-repeat; }
+#mylife :is(.nil, .blank)::after { content: none; } #mylife .blank :is(i, em) { visibility: hidden; }
+#mylife .ask i { background: none; } #mylife .ask i::before { content: ""; position: absolute; left: 0; top: calc((var(--high-word) / 2 - 5) * var(--dot)); width: calc((18 * var(--n, 3) - 8) * var(--dot)); height: calc(10 * var(--dot)); background: repeating-linear-gradient(90deg, #140303 0 calc(10 * var(--dot)), transparent 0 calc(18 * var(--dot))); }
+/* the creature from the Common Room in the hollow tile: below its name, and never over its edge */
+#mylife .peek :is(i, em) { visibility: hidden; } #mylife .hole { position: absolute; inset: calc((2 * var(--air) + 5) * var(--dot)) var(--dot) var(--dot); overflow: hidden; } #mylife .hole .guest { left: calc(50% - 30 * var(--dot)); bottom: calc(-3 * var(--dot)); }
+#mylife .tile:active { translate: 0 var(--dot); }
+#mylife .tile:focus-visible { outline: var(--dot) solid #ffffff; outline-offset: var(--dot); }
+/* one word gives way to the next: down to a line, and open again. l, r: it starts. d: as if a finger were on it */
+#mylife .tile[data-f="1"] { clip-path: inset(calc(var(--a) * var(--dot)) 0); } #mylife .tile[data-f="2"] { clip-path: inset(calc(var(--b) * var(--dot)) 0); } #mylife .tile[data-f="l"] { translate: calc(-1 * var(--dot)) 0; } #mylife .tile[data-f="r"] { translate: var(--dot) 0; } #mylife .tile[data-f="d"] { translate: 0 var(--dot); }
+
+#mylife .sheet .keys { display: grid; grid-template-columns: 45fr 63fr; } #mylife .sheet .keys > :last-child { grid-column: 1 / -1; } /* in whole dots, so that none grows on its way to the grid and starts a new row */
+
+@media (min-aspect-ratio: 1/2) and (max-aspect-ratio: 9/10) { #mylife .tight :is(s, .nil em) { display: none; } } /* a very small window: letters can't shrink with it */
+@media (max-aspect-ratio: 1/2), (min-aspect-ratio: 9/10) { #mylife { --tag: var(--label); } #mylife .tile em { right: auto; left: calc(4 * var(--dot)); top: auto; bottom: calc((var(--air) + 2) * var(--dot)); } } /* room enough: the age gets a line of its own */
+@media (max-aspect-ratio: 1/2) {
+  #mylife { --tile: 54; --high-word: 28; --words: url(images/mylife-words-tall.png); --a: 16; --b: 26; --air: 4; } #mylife .face { padding-top: calc(7 * var(--dot)); } #mylife .name { height: calc(26 * var(--dot)); background-image: url(images/mylife-title-tall.png); }
+  #mylife .clock { margin-block: calc(8 * var(--dot)) calc(5 * var(--dot)); } #mylife .cat .clock { margin-top: calc(12 * var(--dot)); } #mylife .board { padding-block: calc(4 * var(--dot)) calc(5 * var(--dot)); }
+}
+
+@media (min-aspect-ratio: 9/10) {
+  #mylife { --wide: 152; --tile: 66; --high-word: 34; --words: url(images/mylife-words-wide.png); --a: 19; --b: 31; --air: 5; }
+  #mylife .pic { flex-direction: row; align-items: stretch; }
+  #mylife .face { flex: none; width: calc(var(--m) + 162 * var(--dot)); padding: 0 0 0 var(--m); justify-content: center; border: 0; }
+  #mylife .name { height: calc(28 * var(--dot)); background-image: url(images/mylife-title-wide.png); }
+  #mylife .clock { flex: none; height: calc(81 * var(--dot)); margin: calc(10 * var(--dot)) 0 calc(6 * var(--dot)); background-image: url(images/mylife-noclock-wide.png); background-size: 100% calc(64 * var(--dot)); }
+  #mylife .cat .clock { height: calc(67 * var(--dot)); margin-top: calc(24 * var(--dot)); } #mylife .nap { --row: 23; left: calc(83 * var(--dot)); width: calc(75 * var(--dot)); height: calc(44 * var(--dot)); background-image: url(images/mylife-cat-wide.png); }
+  #mylife .note { box-sizing: content-box; height: calc(8 * var(--dot)); border-bottom: calc(2 * var(--dot)) solid; }
+  #mylife .board { flex: 1; align-content: center; gap: calc(4 * var(--dot)); padding: 0 var(--m) 0 calc(10 * var(--dot)); }
+  #mylife .sheet .two { grid-template-columns: calc(123 * var(--dot)) minmax(0, 1fr); } /* the tall picture gives way, so that all of it is in sight at once */
+  #mylife .sheet .keys { grid-template-columns: 32fr 45fr 66fr; } #mylife .sheet .keys > :last-child { grid-column: auto; }
+}

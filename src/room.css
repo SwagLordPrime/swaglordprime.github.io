@@ -1,0 +1,35 @@
+/* ── the station at night ── The room behind the television: where the site ends (#sign-off), and where it starts, when the set is switched on
+   (#boot, only for somebody who comes in at the front door; src/boot.js runs it). Everything is measured from the middle of the glass, which is
+   108 by 70 dots. --d is a pixel of this room: one dot, or two, three and four of them while the camera goes in. */
+.n-room { --d: var(--dot); --cx: calc(var(--m) + 55 * var(--dot)); --cy: calc(100% - 70 * var(--dot)); position: absolute; inset: 0; overflow: hidden; background: #130830; }
+.n-room > * { position: absolute; left: calc(var(--cx) + var(--l) * var(--d)); top: calc(var(--cy) + var(--t) * var(--d)); width: calc(var(--w) * var(--d)); height: calc(var(--h) * var(--d)); max-width: none; padding: 0; border: 0; }
+.n-room > *, .n-room i { background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.n-room i i { position: absolute; }
+.n-room > .n-wall { --l: -320; --t: -190; --w: 640; --h: 340; z-index: 0; background-image: url(images/night-room.png); }
+.n-room > .n-wall::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: calc(120 * var(--d)); background: #0e0626; }
+.n-room > .n-lamp { --l: 24; --w: 38; --h: 33; top: calc(-4 * var(--dot)); z-index: 1; background-image: url(images/night-lamp.png); }
+.n-room > .n-win { --l: -62; --w: 60; --h: 62; top: calc(6 * var(--dot)); z-index: 2; background-image: url(images/night-window.png); }
+.n-room > .n-set { --l: -61; --t: -41; --w: 122; --h: 109; z-index: 5; background-image: url(images/night-set.png); }
+.n-room > .n-tools { --l: -54; --t: -74; --w: 109; --h: 34; z-index: 3; background-image: url("images/night-tools.png"); } /* in quotes: build.mjs fetches what it finds without them early, and small phones have no room for the tools */
+.n-room > .n-cat { --l: -28; --t: -67; --w: 68; --h: 53; z-index: 6; background-image: url(images/night-cat.png); background-size: 200% 100%; }
+.n-room > .n-tail { --l: 30; --t: -45; --w: 17; --h: 29; z-index: 8; background-image: url(images/night-tail.png); background-size: 400% 100%; }
+.n-room > .n-knob { --l: 33; --t: 37; --w: 19; --h: 19; z-index: 7; background-image: url(images/night-knob.png); background-size: 200% 100%; }
+.n-room[data-dark] > :is(.n-wall, .n-lamp, .n-tools, .n-set) { filter: brightness(0.42); }
+
+/* what is on the glass: nothing, a dot, a line, half a picture, a picture */
+.n-room > .n-glass { --l: -54; --t: -35; --w: 108; --h: 70; z-index: 4; overflow: hidden; background: #0b0722; }
+.n-show { position: absolute; inset: 0; } .n-room:is([data-tv="off"], [data-tv="dot"], [data-tv="line"]) .n-show { visibility: hidden; } .n-room[data-tv="slit"] .n-show { clip-path: inset(calc(24 * var(--d)) 0); }
+.n-room .n-beam { display: none; position: absolute; left: 0; top: calc(33 * var(--d)); width: 100%; height: calc(3 * var(--d)); background: #ffffff; }
+.n-room[data-tv="dot"] .n-beam { display: block; left: calc(50 * var(--d)); width: calc(8 * var(--d)); } .n-room[data-tv="line"] .n-beam { display: block; }
+
+/* a wide screen: the window and the lamp move apart */
+@media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 10/20) { .n-room > .n-tools { display: none; } .n-room > .n-win { --l: -66; } } /* a short phone: the moon looks over her back */
+@media (max-aspect-ratio: 9/10) and (min-aspect-ratio: 10/17) { .n-room > .n-lamp { display: none; } }
+@media (min-aspect-ratio: 9/10) { .n-room { --cx: calc(var(--m) + 142 * var(--dot)); } .n-room > .n-win { --l: -136; top: calc(10 * var(--dot)); } .n-room > .n-lamp { --l: 84; } }
+
+/* lights out: the strip and the dial go dark with the room (src/ch/sign-off/set.js puts dusk and dark on <html>). Everything on them can still be pressed */
+html.dusk :is(#sign-off .third, #dial) { filter: brightness(0.5); }
+html.dark, html.dark #dial { background: #020106; } html.dark #dial { border-top-color: #020106; } html.dark #dial :is(a, #tab, #sound) { color: #2b2542; } html.dark #dial a[aria-current] { color: #4d4183; } html.dark #pin { background: #4d4183; }
+html.dark #sign-off .third { --strip: #04020c; --on: #7b68d1; border-top-color: #04020c; } /* the dimmest purple one can still read */
+html.dark #sign-off .third .key { --cap: #0c0720; --capc: #7e6ccd; background: linear-gradient(var(--cap) 0 0) var(--dot) var(--dot) / calc(100% - 2 * var(--dot)) calc(100% - 2 * var(--dot)) no-repeat, #1b1240; }
+html.dark #sign-off.awake .third { --on: #b9adee; } html.dark #sign-off.awake .third .main { --cap: #8866ff; --capc: #16101c; } /* and when there is something to read, it can be read */

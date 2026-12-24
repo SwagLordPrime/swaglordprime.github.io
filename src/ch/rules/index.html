@@ -1,0 +1,49 @@
+<section class="ch" id="rules" aria-labelledby="rules-t">
+  <div class="scene">
+    <div class="pic" data-now="wait">
+      <h2 id="rules-t"><span class="sr">House rules</span></h2>
+      <ol class="steps">
+        <li class="me">I plan</li>
+        <li>AI builds</li>
+        <li>AI checks</li>
+        <li class="me on">I decide</li>
+      </ol>
+      <div class="works" aria-hidden="true">
+        <div class="walls"><i class="me"></i><i></i><i></i><i class="me on"></i></div>
+        <i class="crate"></i>
+        <div class="tools"><i></i><i></i><i></i><i></i></div>
+        <div class="plates" data-n="0"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <i class="rail" aria-hidden="true"></i>
+      <i class="belt" aria-hidden="true"></i>
+      <div class="ask" role="group" aria-label="Does it go live?">
+        <button class="no" type="button"><span class="sr">No. The AI builds it again.</span><i></i></button>
+        <button class="yes" type="button"><span class="sr">Yes. It goes live.</span><i></i></button>
+      </div>
+      <p class="sr" role="status"></p>
+    </div>
+    <div class="third"><p class="line">How a build runs, and which steps are mine.</p>
+      <div class="keys"><button class="key main" type="button" data-more>The rules</button></div></div>
+  </div>
+  <dialog class="sheet wide" aria-labelledby="rules-m"><header><h3 class="mark" id="rules-m">House rules</h3></header>
+    <div>
+      <ol class="how">
+        <li class="me"><b>I plan</b> An AI drafts it with me. I say what ships.</li>
+        <li><b>AI builds</b> It works on a copy. When the plan runs out, it stops and asks.</li>
+        <li><b>AI checks</b> A second AI tries to break it.</li>
+        <li class="me"><b>I decide</b> Nothing goes live, public or near money without my yes.</li>
+      </ol>
+      <section aria-labelledby="rules-all">
+        <h4 id="rules-all">On every build</h4>
+        <ul>
+          <li>The plan says up front what would prove it&nbsp;works.</li>
+          <li>Money code gets the hardest&nbsp;tests.</li>
+          <li>Each task goes to the cheapest AI that can do it well. <span>Pay-per-use</span> AI has a hard monthly&nbsp;cap.</li>
+          <li>Text from the internet gets read. It never gets&nbsp;obeyed.</li>
+          <li>A note an AI writes says where each claim came from, or that it doesn’t&nbsp;know.</li>
+          <li>It ends with a report: what changed, what was skipped, what’s&nbsp;unproven.</li>
+        </ul>
+      </section>
+    </div>
+  </dialog>
+</section>

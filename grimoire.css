@@ -1,0 +1,117 @@
+/* GRIMOIRE, the case: a face, a strip, then paper to read on. It is whole without its script.
+   --dot is one pixel of the art and everything is counted in it, as in src/base.css (the keys, the fact list and the stepped box are copies from there). */
+@font-face { font-family: Archivo; src: url(fonts/archivo-var.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* until it has come: what the reader's own machine has, as wide as Archivo, so that no line breaks anywhere else afterwards. Arial, and Roboto on Android */
+@font-face { font-family: Wait; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"); font-weight: 400; size-adjust: 98.3%; ascent-override: 89.3%; descent-override: 21.4%; line-gap-override: 0%; }
+@font-face { font-family: Wait; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); font-weight: 560; size-adjust: 94.2%; ascent-override: 93.2%; descent-override: 22.3%; line-gap-override: 0%; }
+@font-face { font-family: Wait; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); font-weight: 640; size-adjust: 96.5%; ascent-override: 91.0%; descent-override: 21.8%; line-gap-override: 0%; }
+@font-face { font-family: Wait; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); font-weight: 700; size-adjust: 99.5%; ascent-override: 88.2%; descent-override: 21.1%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 400; size-adjust: 98.7%; ascent-override: 89.0%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 560; size-adjust: 101.7%; ascent-override: 86.3%; descent-override: 20.6%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 640; size-adjust: 104.1%; ascent-override: 84.3%; descent-override: 20.2%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 700; size-adjust: 107.4%; ascent-override: 81.8%; descent-override: 19.6%; line-gap-override: 0%; }
+@font-face { font-family: "Wait pixel"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Roboto"), local("Roboto-Regular"); size-adjust: 72%; ascent-override: 111.1%; descent-override: 37.5%; line-gap-override: 0%; }
+@font-face { font-family: "Jersey 10"; src: url(fonts/jersey10.woff2) format("woff2"); font-display: swap; }
+:root {
+  --step: 1px; --dot: calc(100vw / 130); --half: calc(var(--dot) / 2); --col: calc(111 * var(--dot)); --high: calc(16 * var(--dot)); --foot: calc(18 * var(--dot)); --gap: calc(5 * var(--dot));
+  --pixel: "Jersey 10", "Wait pixel", Archivo, monospace; --rim: #16101c; --cream: #fff6df; --key: #00bb66; --bg: #03160d; --no: #b3221a; --yes: #0a6a40; --thin: rgb(22 16 28 / 0.2);
+  --small: calc(var(--half) * 56 / 3); --big: calc(var(--dot) * 56 / 3); --huge: calc(var(--dot) * 112 / 3); --label: max(var(--small), 18.6667px); --code: 18.6667px; /* the pixel face, only where its own pixels are whole */
+  --text: max(16px, calc(17 / 3 * var(--dot))); --lead: max(23px, calc(8 * var(--dot))); /* a little smaller than on the channels: here there is something to read */
+}
+@media (min-resolution: 1.5dppx) { :root { --step: 0.5px; } } @media (min-resolution: 2.5dppx) { :root { --step: 0.33334px; } }
+@supports (width: round(down, 2px, 1px)) { :root { --dot: round(down, 100vw / 125 + 0.01px, var(--step)); --half: round(down, var(--dot) / 2 + 0.01px, var(--step)); } }
+@media (min-width: 600px) { :root { --dot: 3px; --half: calc(var(--dot) / 2); --col: calc(171 * var(--dot)); --high: max(44px, calc(13 * var(--dot))); --foot: max(44px, calc(13 * var(--dot))); --text: max(16px, calc(5 * var(--dot))); --lead: max(24px, calc(7 * var(--dot))); } }
+@media (min-width: 740px) { :root { --dot: 4px; } }
+@media (min-width: 900px), (min-width: 600px) and (max-height: 500px) { :root { --dot: 3px; --col: calc(284 * var(--dot)); } } /* two columns: what it is about, and what there is to say */
+@media (min-width: 1200px) { :root { --dot: 4px; } } @media (min-width: 1500px) { :root { --dot: 5px; } } @media (min-width: 600px) and (max-width: 1199px) and (max-height: 500px) { :root { --dot: 2px; --half: 1px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #080808; color: var(--rim); font: 400 var(--text)/var(--lead) Archivo, Wait, "Wait too", "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(6 * var(--dot)); }
+body { margin: 0; padding-bottom: calc(var(--foot) + env(safe-area-inset-bottom, 0px)); background: var(--cream); }
+h1, h2, h3, p, ul, ol, dl, dd, figure, pre { margin: 0; padding: 0; font-size: inherit; } ul, ol { list-style: none; } img { display: block; max-width: 100%; } button { font: inherit; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.08em; }
+p, li, dd, figcaption { text-wrap: pretty; } b { font-weight: 640; } .nb { white-space: nowrap; } [hidden] { display: none !important; }
+:focus-visible { outline: var(--dot) solid currentColor; outline-offset: var(--dot); }
+.skip { position: fixed; left: 9px; top: -140px; z-index: 9; padding: calc(4 * var(--dot)) calc(6 * var(--dot)); background: var(--rim); color: var(--cream); font: 400 var(--label)/1 var(--pixel); } .skip:focus { top: 9px; }
+.in, .page, .say, .end { width: var(--col); margin: 0 auto; }
+
+/* the picture. He comes closer here than anywhere else on the site, and is drawn anew for it on the same dots as his name (src/ch/grimoire/art.py).
+   Twice as big on a phone, where the wig runs off both sides; 1.6 times on a wide screen, where all of it is there. Small again: at the end, and on a phone too low to show his mouth */
+.pic { position: relative; height: calc(195 * var(--dot)); height: clamp(122 * var(--dot), 100svh - var(--foot) - 40 * var(--dot), 195 * var(--dot)); overflow: hidden; background: var(--bg); }
+.pic .in { position: relative; height: 100%; }
+.pic h1, .judge, .judge i, .judge b { position: absolute; background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.pic h1 { left: 0; top: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: calc(26 * var(--dot)); background-image: url(images/grimoire-name.png); font-size: 0; }
+.judge { --w: 124; --h: 128; --fx: 31; --fy: 23; --fw: 58; --fh: 53; left: calc(-5 * var(--dot)); top: calc(37 * var(--dot)); width: calc(var(--w) * var(--dot)); height: calc(var(--h) * var(--dot)); background-image: url(images/grimoire-judge.png); }
+.judge i { left: calc(var(--fx) * var(--dot)); top: calc(var(--fy) * var(--dot)); width: calc(var(--fw) * var(--dot)); height: calc(var(--fh) * var(--dot)); background-image: url(images/grimoire-face.png); background-size: 1400% 100%; background-position-x: calc(var(--look, 4) * var(--fw) * -1 * var(--dot)); }
+.judge b { left: calc(17 * var(--dot)); top: var(--dot); width: calc(88 * var(--dot)); height: calc(51 * var(--dot)); background-image: url(images/grimoire-wig.png); }
+@media (min-width: 600px), (min-height: 640px) {
+  header .judge { --w: 248; --h: 256; --fx: 62; --fy: 46; --fw: 116; --fh: 106; left: calc(-65 * var(--dot)); background-image: url(images/grimoire-judge-near.png); } header .judge i { background-image: url(images/grimoire-face-near.png); } header .judge b { display: none; }
+}
+@media (max-width: 599px) and (max-height: 639px) { header .judge { top: max(calc(37 * var(--dot)), round(up, 100% - 128 * var(--dot), var(--dot))); } } /* his robe ends behind the strip */
+
+/* what it is, on his colour */
+.strip { padding: calc(5 * var(--dot)) 0 calc(6 * var(--dot)); background: var(--key); border-block: var(--dot) solid var(--rim); font-weight: 560; } .strip p { text-wrap: balance; }
+.say { width: calc(115 * var(--dot)); margin: 0 0 0 calc((100% - var(--col)) / 2); padding-top: calc(8 * var(--dot)); font: 400 var(--big)/calc(13 * var(--dot)) var(--pixel); text-wrap: balance; }
+
+/* paper */
+.page { display: grid; gap: calc(10 * var(--dot)); padding: calc(3 * var(--dot)) 0 calc(12 * var(--dot)); }
+.page section, .page section > div { display: grid; gap: var(--gap); align-content: start; min-width: 0; } .page section > *, .page section > div > * { min-width: 0; }
+.page section + section { padding-top: calc(5 * var(--dot)); border-top: calc(2 * var(--dot)) solid var(--rim); }
+h2 { font: 400 var(--big)/calc(13 * var(--dot)) var(--pixel); text-wrap: balance; } h3 { font: 400 var(--label)/calc(8 * var(--dot)) var(--pixel); text-wrap: balance; }
+.who { border-top: var(--dot) solid var(--thin); } .who > div { padding: calc(2 * var(--dot)) 0 calc(3 * var(--dot)); border-bottom: var(--dot) solid var(--thin); } .who dt { color: var(--yes); font: 400 var(--label)/calc(8 * var(--dot)) var(--pixel); } .who dd { font-weight: 560; }
+.dots { display: grid; gap: calc(3 * var(--dot)); } .dots li { position: relative; padding-left: calc(6 * var(--dot)); } .dots li::before { content: ""; position: absolute; left: 0; top: calc(var(--lead) / 2 - 1.5 * var(--dot)); width: calc(3 * var(--dot)); height: calc(3 * var(--dot)); background: var(--no); }
+/* a square with a number in it, like the list of channels. Green: mine */
+.num { display: grid; gap: calc(4 * var(--dot)); counter-reset: n; } .num li { position: relative; min-height: calc(15 * var(--dot)); padding-left: calc(20 * var(--dot)); counter-increment: n; }
+.num li::before { content: counter(n); position: absolute; left: 0; top: calc(1 * var(--dot)); display: grid; place-content: center; width: calc(15 * var(--dot)); height: calc(15 * var(--dot)); background: var(--bg); color: #eef6dc; font: 400 var(--big)/1 var(--pixel); }
+.num b { display: block; } .num .me::before { background: var(--key); color: var(--rim); }
+/* the three refusals */
+.refuse { display: grid; } .refuse li { display: grid; grid-template-columns: calc(25 * var(--dot)) minmax(0, 1fr); gap: calc(3 * var(--dot)); padding: calc(2 * var(--dot)) 0 calc(4 * var(--dot)); border-top: var(--dot) solid var(--thin); } .refuse li:last-child { padding-bottom: 0; } .refuse li > span { color: var(--no); font: 400 var(--big)/calc(12 * var(--dot)) var(--pixel); } .refuse small { display: block; font: 400 var(--label)/calc(7 * var(--dot)) var(--pixel); } .refuse b { display: block; }
+figure img { width: 100%; height: auto; } figcaption { margin-top: calc(2 * var(--dot)); font-size: max(14px, calc(4.6 * var(--dot))); line-height: 1.45; }
+
+/* the test: a dark box, what was tried, and what came of it */
+.shell { padding: calc(1 * var(--dot)) calc(5 * var(--dot)); background: var(--rim); color: var(--cream); clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); font: 400 var(--label)/calc(9 * var(--dot)) var(--pixel); }
+.shell li { display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--dot)); padding: calc(3 * var(--dot)) 0; } .shell b { font-weight: 400; } .shell li + li, .sql { border-top: var(--dot) solid rgb(255 246 223 / 0.22); }
+.shell li > span { padding: 0 calc(3 * var(--dot)); background: var(--no); color: #ffffff; text-transform: uppercase; } .shell li > .yes { background: var(--key); color: var(--rim); }
+.sql { position: relative; } .sql > .key { --cap: var(--key); position: absolute; right: calc(-1 * var(--dot)); top: calc(3 * var(--dot)); min-width: calc(44 * var(--dot)); } .sql > .key:focus-visible, summary:focus-visible { outline-color: var(--cream); } summary:focus-visible { outline-offset: calc(-1 * var(--dot)); }
+summary { display: flex; align-items: center; gap: calc(4 * var(--dot)); height: calc(var(--high) + 6 * var(--dot)); padding-right: calc(50 * var(--dot)); list-style: none; cursor: pointer; } summary::-webkit-details-marker { display: none; } summary::after { content: "+"; font-size: var(--big); } details[open] summary::after { content: "-"; } @media (hover: hover) { summary:hover span { text-decoration: underline; text-decoration-thickness: var(--dot); text-underline-offset: var(--dot); } }
+pre { padding: calc(1 * var(--dot)) 0 calc(4 * var(--dot)); font: 400 var(--code)/21px var(--pixel); white-space: pre-wrap; overflow-wrap: anywhere; } code, samp { font: inherit; } code { color: #7fe3ae; } /* a line that is too long goes on underneath: nothing is ever cut off, and nothing scrolls sideways */
+
+/* what went wrong: four cards. On a phone in a row, the next one looking in; on a wide screen two by two */
+.cases { --mm: calc((100vw - var(--col)) / 2); display: grid !important; grid-auto-flow: column; grid-auto-columns: calc(97 * var(--dot)); gap: calc(4 * var(--dot)) !important; margin-inline: calc(-1 * var(--mm)); padding-inline: var(--mm); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--mm); scrollbar-width: none; } .cases::-webkit-scrollbar { display: none; }
+.cases:focus-visible { outline-offset: calc(-1 * var(--dot)); }
+article { scroll-snap-align: start; display: flex; flex-direction: column; gap: calc(3 * var(--dot)); padding: calc(4 * var(--dot)) calc(6 * var(--dot)) calc(6 * var(--dot)); background: #fffdf4; border: var(--dot) solid var(--rim); clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+.huge { color: var(--no); font: 400 var(--huge)/calc(24 * var(--dot)) var(--pixel); } .now { margin-top: auto !important; color: var(--yes); font-weight: 640; text-wrap: balance; }
+
+/* he is still there at the end, over the edge of the desk */
+footer .pic { height: calc(61 * var(--dot)); border-top: calc(2 * var(--dot)) solid var(--rim); } footer .judge { top: calc(8 * var(--dot)); }
+footer .strip .in { display: grid; gap: calc(4 * var(--dot)); } .keys { display: flex; gap: calc(3 * var(--dot)); } .keys > * { flex: 1 1 0; min-width: 0; }
+.end { padding: calc(6 * var(--dot)) 0 calc(8 * var(--dot)); font-size: max(14px, calc(4.6 * var(--dot))); line-height: 1.5; }
+
+.key { --cap: var(--cream); --capc: var(--rim); position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: calc(3 * var(--dot)); height: var(--high); padding: 0 var(--r, calc(5 * var(--dot))) 0 var(--l, calc(5 * var(--dot))); border: 0; color: var(--capc); font: 400 var(--label)/1 var(--pixel); white-space: nowrap; text-decoration: none; cursor: pointer; touch-action: manipulation;
+  background: linear-gradient(rgb(255 255 255 / 0.45) 0 0) var(--dot) var(--dot) / calc(100% - 2 * var(--dot)) var(--dot) no-repeat, linear-gradient(rgb(22 16 28 / 0.28) 0 0) var(--dot) calc(100% - var(--dot)) / calc(100% - 2 * var(--dot)) calc(2 * var(--dot)) no-repeat, linear-gradient(var(--cap) 0 0) var(--dot) var(--dot) / calc(100% - 2 * var(--dot)) calc(100% - 2 * var(--dot)) no-repeat, var(--rim);
+  clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+.key.bare { flex: none !important; width: max-content !important; min-width: 0 !important; padding: 0 !important; } .key.main { --cap: var(--rim); --capc: var(--cream); } 
+.key:active { translate: 0 var(--dot); } .key:focus-visible { clip-path: none; outline: var(--dot) solid var(--rim); outline-offset: var(--dot); } @media (hover: hover) { .key:hover { text-decoration: underline; text-decoration-thickness: var(--dot); text-underline-offset: var(--dot); } }
+
+/* the way back, where the dial is on every other page */
+.way { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding-bottom: env(safe-area-inset-bottom, 0px); background: #080808; color: #f3f1ea; border-top: var(--dot) solid var(--rim); } .way .in { display: flex; }
+.way a { display: flex; align-items: center; gap: calc(4 * var(--dot)); height: calc(var(--foot) - var(--dot)); min-height: 44px; font: 400 var(--label)/1 var(--pixel); text-decoration: none; } .way i { width: calc(9 * var(--dot)); height: calc(9 * var(--dot)); background: var(--key); clip-path: polygon(0 44.4%, 11.1% 44.4%, 11.1% 33.3%, 22.2% 33.3%, 22.2% 22.2%, 33.3% 22.2%, 33.3% 11.1%, 44.4% 11.1%, 44.4% 0, 55.6% 0, 55.6% 33.3%, 100% 33.3%, 100% 66.7%, 55.6% 66.7%, 55.6% 100%, 44.4% 100%, 44.4% 88.9%, 33.3% 88.9%, 33.3% 77.8%, 22.2% 77.8%, 22.2% 66.7%, 11.1% 66.7%, 11.1% 55.6%, 0 55.6%); }
+.way a:focus-visible { outline-offset: calc(-1 * var(--dot)); } @media (hover: hover) { .way a:hover { text-decoration: underline; text-decoration-thickness: var(--dot); text-underline-offset: calc(1.5 * var(--dot)); } }
+
+@media (min-width: 600px) {
+  .pic h1 { width: calc(171 * var(--dot)); height: calc(39 * var(--dot)); background-image: url(images/grimoire-name-wide.png); }
+  header .pic { height: clamp(150 * var(--dot), 100svh - var(--foot) - 40 * var(--dot), 200 * var(--dot)); } header .judge { left: calc(-35 * var(--dot)); top: calc(45 * var(--dot)); }
+  .strip p { font-size: max(16px, calc(6 * var(--dot))); line-height: max(21px, calc(8 * var(--dot))); } .say { width: var(--col); } footer .keys > * { flex: none; }
+  .cases { grid-auto-flow: row; grid-template-columns: 1fr 1fr; grid-auto-columns: auto; margin: 0; padding: 0; overflow: visible; }
+  .who > div { display: grid; grid-template-columns: calc(47 * var(--dot)) minmax(0, 1fr); gap: calc(3 * var(--dot)); } .who dt { line-height: var(--lead); }
+}
+@media (min-width: 900px), (min-width: 600px) and (max-height: 500px) {
+  header { display: grid; grid-template-columns: minmax(0, 1fr); } header > * { grid-column: 1; } header .pic { grid-row: 1; height: clamp(128 * var(--dot), 100svh - var(--foot) - 34 * var(--dot), 166 * var(--dot)); } header .strip { grid-row: 2; }
+  header .judge { --w: 198; --h: 205; --fx: 49; --fy: 37; --fw: 93; --fh: 85; left: calc(123 * var(--dot)); top: calc(15 * var(--dot)); background-image: url(images/grimoire-judge-wide.png); } header .judge i { background-image: url(images/grimoire-face-wide.png); }
+  .say { grid-row: 1; z-index: 1; align-self: end; padding: 0 calc(140 * var(--dot)) calc(12 * var(--dot)) 0; color: #eef6dc; }
+  .page { gap: calc(14 * var(--dot)); padding-top: calc(12 * var(--dot)); } .page section { grid-template: auto 1fr / calc(98 * var(--dot)) minmax(0, 1fr); column-gap: calc(16 * var(--dot)); } .page section > h2 + * { grid-area: 1 / 2 / 3 / 3; } .page section > figure { grid-area: 2 / 1; } .page section + section { padding-top: calc(8 * var(--dot)); }
+  h2:not(:has(~ figure)) { position: sticky; top: calc(8 * var(--dot)); align-self: start; } footer .strip .in { display: flex; align-items: center; justify-content: space-between; gap: calc(8 * var(--dot)); } footer .strip p { flex: 1; }
+  .page section > h2 + .cases { grid-area: 2 / 1 / 3 / 3; } section:has(> .cases) h2 { position: static; } article { display: grid; grid-template: auto auto 1fr / auto minmax(0, 1fr); column-gap: calc(6 * var(--dot)); } article > p { grid-column: 1 / -1; } article > .huge { grid-area: 1 / 1; } article h3 { grid-area: 1 / 2; align-self: center; } .now { align-self: end; } /* the four cards over the whole width, each with its number in front of its name */
+  footer .judge { left: calc(170 * var(--dot)); }
+}
+@media print { .way, .sql > .key { display: none; } .cases { grid-auto-flow: row; } }

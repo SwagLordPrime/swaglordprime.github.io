@@ -1,0 +1,65 @@
+/* PROOF: a split-flap board. A cell is two halves and a hinge; the digits are one picture (art.py), and --n says which of its columns
+   a cell shows (1 to 9, 0, blank). All in dots: --cw a cell's width, --t half a flap, --k half a digit, --y where that size of digits
+   starts in the picture. set.js picks the largest that fit and turns the flaps. On a phone the number stands over its name: "10", then "of 10 passed". */
+#proof h2 { position: absolute; left: var(--m); top: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: calc(19 * var(--dot)); background: url(images/proof-title.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+#proof .board { --img: url(images/proof-digits.png); --iw: 286; --half: 260; --cw: 26; --t: 9; --k: 8; --y: 18; --lab: 8; --gap: 2; position: absolute; isolation: isolate; left: var(--m); bottom: 0; width: calc(111 * var(--dot)); display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gap) * var(--dot)); padding: calc(2 * var(--dot)); background: var(--rim); color: var(--cream); font: 400 var(--small)/1 var(--pixel); }
+#proof .board li { position: relative; }
+#proof .board a { position: relative; display: grid; grid-template: "flaps flaps" auto "name of" calc(var(--lab) * var(--dot)) / 1fr auto; align-items: end; color: inherit; text-decoration: none; cursor: pointer; }
+#proof .board :is(b, em) { font-weight: 400; font-style: normal; line-height: calc(8 * var(--dot)); padding-inline: var(--dot); white-space: nowrap; }
+#proof .board b { grid-area: name; } #proof .board :is(em, s) { grid-area: of; justify-self: end; color: #b8afa6; } #proof .board s { visibility: hidden; text-decoration: none; line-height: calc(8 * var(--dot)); padding-right: var(--dot); text-align: right; } /* s: how many failed, when the row is open */
+#proof .turns.tells em { visibility: hidden; }
+#proof .flaps { grid-area: flaps; display: flex; gap: var(--dot); }
+#proof .short { --row: var(--half); } #proof .short .flaps { position: relative; } #proof .short:not(.turns, .tells) .flaps::after { content: ""; position: absolute; left: calc((var(--cw) - 2) * var(--dot)); top: calc((var(--t) + var(--k) - 2) * var(--dot)); width: calc(2 * var(--dot)); height: calc((var(--t) - var(--k) + 3) * var(--dot)); background: #ffb52e; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--dot)), 50% calc(100% - var(--dot)), 50% 100%, 0 100%); } /* 1,654: the comma is on the first flap */
+#proof .board .short :is(em, s) { color: #ffb52e; } /* the one that isn't all of them: amber */
+
+/* a cell: ::before is the half above the hinge, ::after the half below, u the flap on its way down (set.js) */
+#proof .flaps i { --a: var(--n); --b: var(--n); --x: calc(var(--cw) * -1 * var(--dot)); --top: calc((var(--t) - var(--k) - var(--y) - var(--row, 0)) * var(--dot)); --low: calc((var(--y) + var(--row, 0) + var(--k) + 2) * -1 * var(--dot)); position: relative; flex: none; width: calc(var(--cw) * var(--dot)); height: calc((2 * var(--t) + 1) * var(--dot)); background: #050307; }
+#proof .flaps i::before, #proof .flaps i::after, #proof .flaps u { content: ""; position: absolute; left: 0; right: 0; height: calc(var(--t) * var(--dot)); background: var(--img) calc(var(--a) * var(--x)) var(--top) / calc(var(--iw) * var(--dot)) auto no-repeat, #332c3c; image-rendering: pixelated; }
+#proof .flaps i::before { top: 0; } #proof .flaps i::after { bottom: 0; background-position: calc(var(--b) * var(--x)) var(--low), 0 0; background-color: #29222f; }
+#proof .flaps u { display: none; z-index: 1; }
+#proof .flaps [data-f] u { display: block; }
+#proof .flaps [data-f="1"] u { top: calc(var(--c) * var(--dot)); height: calc((var(--t) - var(--c)) * var(--dot)); background-position-x: calc(var(--b) * var(--x)), 0; background-color: #4d4459; border-top: var(--dot) solid #857a91; background-origin: border-box; } /* the upper half tips over */
+#proof .flaps [data-f="2"] u { top: calc((var(--t) - 1) * var(--dot)); height: calc(3 * var(--dot)); background: linear-gradient(#fff6df 0 0) 0 50% / 100% var(--dot) no-repeat, #857a91; } /* seen from its edge */
+#proof .flaps [data-f="3"] u { top: calc((var(--t) + 1) * var(--dot)); height: calc((var(--t) - var(--c)) * var(--dot)); background-position: calc(var(--a) * var(--x)) calc(var(--low) - var(--c) * var(--dot)), 0 0; background-color: #1f1926; border-bottom: var(--dot) solid #857a91; background-origin: border-box; } /* and comes down below */
+#proof .flaps [data-f="4"] u { top: calc((var(--t) + 1) * var(--dot)); height: calc(var(--t) * var(--dot)); background-position: calc(var(--a) * var(--x)) calc(var(--low) - var(--dot)), 0 0; background-color: #29222f; border-bottom: var(--dot) solid #050307; background-origin: border-box; } /* one dot of bounce */
+
+/* tapped: a plate comes down over the flaps, with the command on it and what failed */
+#proof .back { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc((2 * var(--t) + 1) * var(--dot)); display: flex; flex-direction: column; justify-content: center; padding: 0 calc(3 * var(--dot)); background: var(--cream); color: var(--rim); font-size: var(--label); line-height: calc(8 * var(--dot)); pointer-events: none; visibility: hidden; border-bottom: var(--dot) solid #b3a98f; }
+#proof .short .back { background: #ffb52e; border-color: #b86f00; }
+#proof .back span { display: block; white-space: nowrap; } #proof .back > span:not(.why) { white-space: normal; } #proof .back .n, #proof .back > span + span:not(.why), #proof .short .back > :not(.why) { display: none; } /* a phone has room for one of the two: the command, or why some didn't pass */
+#proof .open .back { visibility: inherit; animation: proof-plate 0.2s steps(1) both; }
+@keyframes proof-plate { 0% { clip-path: inset(0 0 66%); } 25% { clip-path: inset(0 0 33%); } 50% { clip-path: none; } 75% { translate: 0 calc(-1 * var(--dot)); } 100% { translate: 0 0; } }
+#proof .open em { visibility: hidden; } #proof .open s { visibility: inherit; }
+
+@media (max-aspect-ratio: 1/2) { #proof .board:not([data-size]) { --t: 15; --k: 13; --y: 164; --lab: 9; --gap: 3; } } /* the same before the script has measured, or without it */
+@media (min-aspect-ratio: 9/10) {
+  #proof h2 { width: calc(284 * var(--dot)); height: calc(24 * var(--dot)); background-image: url(images/proof-title-wide.png); }
+  #proof .board { --img: url(images/proof-digits-wide.png); --iw: 330; --half: 422; --cw: 30; --t: 12; --k: 11; --y: 46; --gap: 1; width: calc(284 * var(--dot)); font-size: var(--big); }
+  #proof .board a { grid-template: "name flaps of" auto / 1fr auto calc(53 * var(--dot)); align-items: center; }
+  #proof .board b { padding-left: calc(4 * var(--dot)); line-height: calc(15 * var(--dot)); } #proof .board em { justify-self: auto; padding-left: calc(5 * var(--dot)); line-height: calc(12 * var(--dot)); } #proof .board em span { display: block; } #proof .board em span + span { margin-top: var(--dot); font-size: var(--label); line-height: calc(7 * var(--dot)); } #proof .board .told em span { margin: 0; font-size: var(--small); line-height: calc(8 * var(--dot)); } /* told: why some didn't pass, both lines the same */
+  #proof .back { left: auto; top: auto; bottom: 0; width: calc(176 * var(--dot)); padding: 0 calc(5 * var(--dot)); } #proof .board s { display: none; } #proof .board :is(li, .short) .back > span { display: block; } #proof .board .why span { display: inline; } #proof .board .why span + span + span { display: block; }
+}
+@media (min-aspect-ratio: 9/10), (min-width: 700px) { /* the board is as wide as the screen: on both sides of the column its empty flaps go on, and they turn with their row (--w: which picture of a flap that turns) */
+  #proof .board::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--e)) 0 calc(-1 * var(--m)); background: var(--rim); }
+  #proof .board li::before, #proof .board li::after { --to: left; --p: calc((var(--cw) + 1) * var(--dot)); content: ""; position: absolute; top: 0; height: calc((2 * var(--t) + 1) * var(--dot)); right: calc(100% + 2 * var(--dot)); width: var(--m); background: repeating-linear-gradient(to var(--to), transparent 0 calc(var(--cw) * var(--dot)), var(--rim) 0 var(--p)), var(--turn, none), linear-gradient(#332c3c calc(var(--t) * var(--dot)), #050307 0 calc((var(--t) + 1) * var(--dot)), #29222f 0); }
+  #proof .board li::after { --to: right; right: auto; left: calc(100% + 2 * var(--dot)); width: var(--e); }
+  #proof .board [data-w="1"] { --turn: linear-gradient(#332c3c calc(var(--c) * var(--dot)), #857a91 0 calc((var(--c) + 1) * var(--dot)), #4d4459 0 calc(var(--t) * var(--dot)), transparent 0); }
+  #proof .board [data-w="2"] { --turn: linear-gradient(transparent calc((var(--t) - 1) * var(--dot)), #857a91 0 calc(var(--t) * var(--dot)), #fff6df 0 calc((var(--t) + 1) * var(--dot)), #857a91 0 calc((var(--t) + 2) * var(--dot)), transparent 0); }
+  #proof .board [data-w="3"] { --turn: linear-gradient(transparent calc((var(--t) + 1) * var(--dot)), #1f1926 0 calc((2 * var(--t) - var(--c)) * var(--dot)), #857a91 0 calc((2 * var(--t) + 1 - var(--c)) * var(--dot)), transparent 0); }
+}
+#proof .board .back.only > span + span:not(.why), #proof .board .short .back.only > :not(.why) { display: none; }
+@media (hover: hover) { #proof .board a:hover b { text-decoration: underline; text-decoration-thickness: var(--dot); text-underline-offset: calc(1.5 * var(--dot)); } }
+#proof .board a:focus-visible { outline: none; } #proof .board a:focus-visible b { background: var(--cream); color: var(--rim); }
+
+#proof .line span { display: inline-block; } /* a phone breaks the line between the two sentences */
+#proof .mark { --w: 111; --h: 19; --art: url(images/proof-title.png); }
+@media (min-aspect-ratio: 9/10) { #proof .mark { --w: 225; --art: url(images/proof-title-mark.png); } }
+#proof .sheet section { display: grid; gap: calc(3 * var(--dot)); } #proof .sheet h4 { display: flex; justify-content: space-between; margin: 0; color: inherit; }
+#proof .sheet pre { padding-inline: calc(3 * var(--dot)); font-size: max(12px, calc(4.6 * var(--dot))); white-space: pre-wrap; overflow-wrap: anywhere; } #proof .sheet pre:focus-visible { outline-color: var(--rim); } /* so that the longest name stays whole on a small phone */ #proof .sheet pre span { display: inline-block; width: 100%; padding-left: 1ch; text-indent: -1ch; }
+#proof .sheet .keys { flex-wrap: nowrap; align-items: start; gap: calc(4 * var(--dot)); } #proof .sheet .keys .key { flex: none; min-width: calc(30 * var(--dot)); } #proof .sheet .keys p { margin: 0; }
+#proof .sheet .why { margin: 0; padding: calc(3 * var(--dot)) calc(4 * var(--dot)); background: #ffb52e; color: var(--rim); }
+@media (min-aspect-ratio: 9/10) { /* what it is on the left, the commands on the right, in a box as wide as the longest address, with the key in its corner */
+  #proof .sheet section { --code: max(12px, 4.2 * var(--dot)); grid-template: auto 1fr / minmax(0, 1fr) round(up, 40.2 * var(--code) + 8 * var(--dot), var(--dot)); gap: calc(2 * var(--dot)) calc(10 * var(--dot)); }
+  #proof .sheet pre { grid-area: 1 / 2 / 3; padding-inline: calc(4 * var(--dot)); min-height: calc(1.6 * var(--code) + var(--high) + 7 * var(--dot)); font-size: var(--code); } #proof .sheet .keys { display: contents; } #proof .sheet .keys .key { --ring: var(--cream); z-index: 1; grid-area: 1 / 2 / 3; place-self: end; min-width: 0; margin: 0 calc(3 * var(--dot)) calc(3 * var(--dot)) 0; }
+  #proof .sheet h4, #proof .sheet .keys p { grid-column: 1; } #proof .sheet .why { grid-column: 1 / -1; }
+}

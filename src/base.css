@@ -1,0 +1,226 @@
+/* PRIME TIME: the parts every channel shares. Each channel brings its own look in src/ch/<id>/style.css,
+   and build.mjs refuses any rule there that isn't under that channel's own #id.
+
+   One grid under everything. --dot is one pixel of the art (src/head.js works it out: always whole pixels of the screen).
+   A tall screen (a phone) is at least 125 of them across, a wide one 320. Everything is counted in them: art, gaps, keys, words. */
+@font-face { font-family: Archivo; src: url(fonts/archivo-var.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* until it has come: what the reader's own machine has, as wide as Archivo, so that no line breaks anywhere else afterwards. Arial, and Roboto on Android */
+@font-face { font-family: Wait; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"); font-weight: 400; size-adjust: 98.3%; ascent-override: 89.3%; descent-override: 21.4%; line-gap-override: 0%; }
+@font-face { font-family: Wait; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); font-weight: 560; size-adjust: 94.2%; ascent-override: 93.2%; descent-override: 22.3%; line-gap-override: 0%; }
+@font-face { font-family: Wait; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); font-weight: 640; size-adjust: 96.5%; ascent-override: 91.0%; descent-override: 21.8%; line-gap-override: 0%; }
+@font-face { font-family: Wait; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); font-weight: 700; size-adjust: 99.5%; ascent-override: 88.2%; descent-override: 21.1%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 400; size-adjust: 98.7%; ascent-override: 89.0%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 560; size-adjust: 101.7%; ascent-override: 86.3%; descent-override: 20.6%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 640; size-adjust: 104.1%; ascent-override: 84.3%; descent-override: 20.2%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 700; size-adjust: 107.4%; ascent-override: 81.8%; descent-override: 19.6%; line-gap-override: 0%; }
+@font-face { font-family: "Wait pixel"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Roboto"), local("Roboto-Regular"); size-adjust: 72%; ascent-override: 111.1%; descent-override: 37.5%; line-gap-override: 0%; }
+@font-face { font-family: "Jersey 10"; src: url(fonts/jersey10.woff2) format("woff2"); font-display: swap; }
+
+
+:root {
+  --dot: calc(100vw / 130); --half: calc(var(--dot) / 2); --col: calc(111 * var(--dot)); --m: calc((100vw - var(--col)) / 2); --e: var(--m); --edge: var(--m); --edge-r: var(--e);
+  --dial: calc(18 * var(--dot)); --foot: calc(var(--dial) + env(safe-area-inset-bottom, 0px)); --high: calc(16 * var(--dot)); --mid: calc(3 * var(--dot)); --out: calc(4 * var(--dot));
+  --pixel: "Jersey 10", "Wait pixel", Archivo, monospace; --rim: #16101c; --cream: #fff6df;
+  --small: calc(var(--half) * 56 / 3); --big: calc(var(--dot) * 56 / 3); --huge: calc(var(--dot) * 112 / 3); /* the pixel face, only where its own pixels are whole: capitals 5, 10 and 20 dots high */
+  --label: max(var(--small), 18.6667px);                                                                     /* the same on keys and tags, where the dots are too small to read: a whole pixel for each of its own */
+  --text: max(16px, calc(6 * var(--dot))); --lead: max(24px, calc(9 * var(--dot)));                          /* words to read */
+}
+@media (min-aspect-ratio: 9/10) { :root { --dot: 4px; --col: calc(284 * var(--dot)); --dial: calc(13 * var(--dot)); --high: calc(13 * var(--dot)); --text: max(16px, calc(5 * var(--dot))); --lead: max(23px, calc(7 * var(--dot))); } }
+/* without a script the stylesheet fits the dot to the window by itself, with the same sums as src/head.js */
+@supports (width: round(down, 5px, 2px)) {
+  :root { --fit: min(100vw / 125, 100svh / 206); --step: 1px; --dot: max(2px, round(down, var(--fit), var(--step))); --half: max(1px, round(down, var(--dot) / 2, var(--step))); }
+  @media (min-aspect-ratio: 9/10) { :root { --fit: min(100vw / 320, 100svh / 189); } }
+  @media (min-resolution: 2dppx) { :root { --step: 0.5px; } }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: #080808; color: #f3f1ea; font: 400 var(--text)/var(--lead) Archivo, Wait, "Wait too", "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overflow-x: hidden; }
+body { margin: 0; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, pre { margin: 0; padding: 0; font-size: inherit; }
+ul, ol { list-style: none; }
+img, video, canvas, svg { display: block; max-width: 100%; }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.08em; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: var(--dot) solid currentColor; outline-offset: var(--dot); }
+.ch:focus { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } #card .sr { font-family: var(--pixel); }
+.skip { position: fixed !important; left: 9px; top: -140px; z-index: 60; } .skip:focus { top: 9px; }
+[hidden] { display: none !important; }
+
+/* ── the picture behind everything, and the edge that runs over everything when the channel changes ── */
+#tube, #edge { position: fixed; left: 0; top: 0; image-rendering: pixelated; max-width: none; pointer-events: none; }
+#tube { z-index: -1; display: none; } html.reel.gl #tube { display: block; }
+#edge { z-index: 25; display: none; }
+
+/* ── a channel: one screen. As a television (html.reel) every channel lies in the same place and the page's own scrolling flips through them;
+      as a plain page (no script, a very low window, ?plain, on paper) they stand under each other ── */
+.ch { position: relative; background: var(--bg); color: var(--ink); }
+.scene { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: calc(100vh - var(--foot)); min-height: calc(100svh - var(--foot)); overflow: hidden; }
+html.reel { scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior-y: none; } html.reel::-webkit-scrollbar { display: none; }
+html.reel.free { scroll-snap-type: none; }
+html.reel main { padding-bottom: calc(100lvh - 100svh + 2px); }
+html.reel .ch { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; background: none; }
+html.reel .scene { position: fixed; left: 0; right: 0; top: 0; bottom: var(--foot); min-height: 0; visibility: hidden; background: var(--bg); }
+html.reel.gl .scene.world { background: none; }
+html.reel .scene.on { visibility: visible; }
+html.js.reel .ch:not(.up) > .scene { display: none; } /* not fetched yet: "what can wait" in src/engine.js */
+html.there #card > .scene { visibility: hidden; } /* somebody is on their way to another channel */
+@media (prefers-reduced-motion: no-preference) { html.front #card > .scene, html.there:not(.still) .ch:not(#card) > .scene.on { opacity: 0; animation: late 1ms 1.2s step-end forwards; } } @keyframes late { to { opacity: 1; } } /* a picture that its script changes at once is not shown before the script is there, unless that takes too long */
+html.reel .scene:not(.on) * { visibility: hidden !important; } /* or a part that calls itself visible shines through onto the channel in front */
+html.js .scene:not(.on), html.js .scene:not(.on) *, html.js .scene:not(.on) *::before, html.js .scene:not(.on) *::after { animation-play-state: paused !important; } /* nothing moves where nobody is looking */
+html:not(.reel) .ch + .ch { border-top: calc(2 * var(--dot)) solid #080808; }
+html:not(.reel) main { padding-bottom: var(--foot); }
+
+/* a small picture made of dots: <img class="art" style="--w:64;--h:40" src="images/…png">. One pixel of it is one dot, or two with --x:2 */
+.art { display: block; flex: none; max-width: none; width: calc(var(--w) * var(--x, 1) * var(--dot)); height: calc(var(--h) * var(--x, 1) * var(--dot)); image-rendering: pixelated; }
+img.art { background: linear-gradient(rgb(0 0 0 / 0) 0 0); } /* nothing to see. But an iPhone hands a bare picture that lies in a layer of its own straight to the screen, which smooths it; one with a background it draws itself, dot by dot */
+
+/* the picture: all the room above the strip. Art may bleed off its edges */
+.pic { position: relative; flex: 1; min-height: calc(136 * var(--dot)); }
+@media (min-aspect-ratio: 9/10) { .pic { min-height: calc(144 * var(--dot)); } }
+/* the strip under it: one sentence and the keys, always the same size, always on flat colour */
+.third { position: relative; z-index: 5; flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: calc(4 * var(--dot)); min-height: calc(51 * var(--dot)); padding: calc(5 * var(--dot)) var(--e) calc(7 * var(--dot)) var(--m); background: var(--strip, var(--key)); color: var(--on, var(--rim)); border-top: var(--dot) solid var(--rim); }
+.third .line { font-weight: 560; text-wrap: balance; }
+.keys { display: flex; gap: calc(3 * var(--dot)); } .keys > * { flex: 1 1 0; min-width: 0; } .third .keys, .sheet .keys, #guide .keys { flex-wrap: wrap; }
+@media (min-aspect-ratio: 9/10) {
+  .third { flex-direction: row; align-items: center; gap: calc(8 * var(--dot)); min-height: calc(24 * var(--dot)); padding-block: calc(4 * var(--dot)); }
+  .third .line { flex: 1; font-size: max(16px, calc(6 * var(--dot))); line-height: max(21px, calc(8 * var(--dot))); } .third .keys > * { flex: none; }
+}
+html.low .third { padding-block: calc(2 * var(--dot)); } html:not(.js) .third { min-height: 0; }
+
+/* a key to press. Main: the strip's words turned inside out. The other one, and every key that opens a sheet: cream. Light along the top, shade along
+   the bottom, one pixel down when pressed. src/engine.js seats it: its edge, and its word, on whole pixels. --l and --r are what it leaves beside the word.
+   --in is how thick its ink line is. On a dark ground nobody would see one, so there it has none, and light and shade go to its edge: --line and --in together */
+.key, .x { --cap: var(--cream); --capc: var(--rim); --in: var(--dot); position: relative; flex: none; border: 0; color: var(--capc); cursor: pointer; touch-action: manipulation;
+  background: linear-gradient(rgb(255 255 255 / 0.45) 0 0) var(--in) var(--in) / calc(100% - 2 * var(--in)) var(--dot) no-repeat, linear-gradient(rgb(22 16 28 / 0.28) 0 0) var(--in) calc(100% - var(--in)) / calc(100% - 2 * var(--in)) calc(2 * var(--dot)) no-repeat, linear-gradient(var(--cap) 0 0) var(--in) var(--in) / calc(100% - 2 * var(--in)) calc(100% - 2 * var(--in)) no-repeat, var(--line, var(--rim));
+  clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+.key { display: inline-flex; align-items: center; justify-content: center; gap: calc(3 * var(--dot)); height: var(--high); padding: 0 var(--r, calc(5 * var(--dot))) 0 var(--l, calc(5 * var(--dot))); font: 400 var(--label)/1 var(--pixel); white-space: nowrap; text-decoration: none; }
+.key.bare { flex: none !important; width: max-content !important; min-width: 0 !important; padding: 0 !important; } /* while its word is being measured */
+.key.main:not([data-more]) { --cap: var(--rim); --capc: var(--cream); }
+.key:active, .x:active { translate: 0 var(--dot); }
+:where(html:not(.hand)) .key:focus-visible { clip-path: none; outline: var(--dot) solid var(--ring, #fff6df); outline-offset: var(--dot); } html.hand :focus-visible { outline: none !important; } .third { --ring: var(--on, var(--rim)); } .sheet { --ring: var(--say); } /* from the keyboard: a ring around it, in the colour of the words it stands among */
+@media (hover: hover) { .key:hover { text-decoration: underline; text-decoration-thickness: var(--dot); text-underline-offset: var(--dot); } }
+/* a small arrow, up and away: this one leaves the site */
+.key[href^="http"]::after, .sheet :not(.keys) > a[href^="http"]::after { content: ""; display: inline-block; flex: none; width: calc(var(--label) * 3 / 7); height: calc(var(--label) * 3 / 7); background: currentColor; clip-path: polygon(25% 0, 100% 0, 100% 75%, 75% 75%, 75% 50%, 62.5% 50%, 62.5% 62.5%, 50% 62.5%, 50% 75%, 37.5% 75%, 37.5% 87.5%, 25% 87.5%, 25% 100%, 0 100%, 0 75%, 12.5% 75%, 12.5% 62.5%, 25% 62.5%, 25% 50%, 37.5% 50%, 37.5% 37.5%, 50% 37.5%, 50% 25%, 25% 25%); }
+.sheet :not(.keys) > a[href^="http"]::after { margin-left: calc(1.5 * var(--dot)); }
+
+/* where a toy shows made-up things: one tab, on the card it stands on. A channel only says where */
+.demo { --tab: max(9 * var(--dot), var(--label) * 27 / 28); z-index: 3; width: fit-content; height: var(--tab); padding: 0 calc(3 * var(--dot)); color: var(--rim); font: 400 var(--label)/var(--tab) var(--pixel); text-transform: uppercase; white-space: nowrap; background: linear-gradient(var(--cream) 0 0) var(--dot) var(--dot) / calc(100% - 2 * var(--dot)) 100% no-repeat, var(--rim); clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% 100%, 0 100%); }
+/* a word across the whole picture, one letter after the other: <p class="band" data-n="0"><i>L</i><i>I</i><i>V</i><i>E</i></p>. data-n is how many are up */
+.band { position: absolute; z-index: 4; left: 0; right: 0; display: flex; justify-content: center; gap: calc(6 * var(--dot)); padding: calc(6 * var(--dot)) 0 calc(8 * var(--dot)); border-block: calc(2 * var(--dot)) solid var(--rim); background: var(--band, var(--key)); color: var(--rim); font: 400 var(--huge)/calc(20 * var(--dot)) var(--pixel); pointer-events: none; }
+.band[data-n="0"] { display: none; } .band i { font-style: normal; } .band[data-n="1"] i:nth-child(n + 2), .band[data-n="2"] i:nth-child(n + 3), .band[data-n="3"] i:nth-child(n + 4), .band[data-n="4"] i:nth-child(n + 5) { visibility: hidden; }
+
+/* a box with stepped corners and an ink line */
+.pxb { background-clip: padding-box; border: var(--dot) solid var(--rim); clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+
+/* ── the sheet: everything else there is to say about a channel, one tap away. The same bones on every channel, in the channel's own colours: --page
+      and --say are its ground and its words, --tone what may be coloured in it, --thin a thin line (build.mjs works them out from src/channels.mjs) ── */
+dialog { color: var(--say, var(--rim)); } dialog:focus-visible { outline: none; }
+.sheet { border: 0; padding: 0; background: var(--page); color: var(--say); overflow: hidden auto; overscroll-behavior: contain; max-width: none; max-height: none; }
+.sheet::backdrop { background: rgb(8 8 8 / var(--dim, 0.72)); } /* lighter while a finger pulls the sheet down */
+html.js .sheet { position: fixed; inset: auto 0 0; width: 100%; margin: 0; height: fit-content; max-height: 100dvh; border-top: calc(2 * var(--dot)) solid var(--tone); }
+html.js .sheet.full { height: 100dvh; border-top: 0; box-shadow: 0 calc(-2 * var(--dot)) 0 var(--tone); } /* it would have cut the title of the channel behind it in half: src/engine.js, fits() */
+html.js .sheet[open] { animation: up 0.24s steps(8) backwards; } @keyframes up { from { transform: translateY(100%); } }
+/* and it goes the way it came, twice as fast. For the page it is shut at once; this is only the picture of it (a browser that can't show a closed <dialog> any longer leaves it out). came: src/engine.js, show() */
+html.js .sheet.came:not([open]) { z-index: 40; pointer-events: none; transform: translateY(calc(100% + 2 * var(--dot))); transition: transform 0.12s steps(4, start), display 0.12s allow-discrete, overlay 0.12s allow-discrete; } .sheet:not([open])::backdrop { background: none; }
+html:not(.js) .sheet { display: block; position: static; width: auto; margin: 0; border-top: calc(2 * var(--dot)) solid var(--tone); }
+.sheet > header { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: calc(4 * var(--dot)); height: calc(var(--high) + 11 * var(--dot)); padding: calc(6 * var(--dot)) var(--e) calc(4 * var(--dot)) var(--m); background: var(--page); border-bottom: var(--dot) solid var(--tone); }
+@media (pointer: coarse) { html.js .sheet > header::before { content: ""; position: absolute; left: calc(50% - 8 * var(--dot)); top: calc(2 * var(--dot)); width: calc(16 * var(--dot)); height: var(--dot); background: var(--tone); } } /* pull here */
+.sheet h3 { min-width: 0; font: 400 var(--big)/var(--high) var(--pixel); white-space: nowrap; } .sheet h3.long { font-size: calc(var(--big) * 2 / 3); } /* a name that would run into the ✕ */
+.sheet h3.mark { flex: none; margin-top: round(down, calc((var(--high) - var(--h) * var(--half)) / 2), var(--half)); width: calc(var(--w) * var(--half)); height: calc(var(--h) * var(--half)); background: var(--art) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; font-size: 0; color: transparent; } /* the title as it is drawn in the picture, at the size of the small type: <h3 class="mark" style="--w:111;--h:26;--art:url(images/…png)"> */
+.sheet > div { display: grid; gap: calc(7 * var(--dot)); padding: calc(7 * var(--dot)) var(--e) calc(10 * var(--dot) + env(safe-area-inset-bottom, 0px)) var(--m); }
+.sheet h4 { margin: 0 0 calc(2 * var(--dot)); color: var(--tone); font: 400 var(--small)/calc(20 * var(--half)) var(--pixel); text-wrap: balance; } /* 15 of its own pixels above the line and 5 under it: then everything below stands on whole ones too */
+.sheet p + p { margin-top: calc(3 * var(--dot)); } .sheet p, .sheet li, .sheet dd, .sheet figcaption { text-wrap: pretty; }
+.sheet ul { display: grid; gap: calc(2 * var(--dot) + var(--half)); } .sheet li { position: relative; padding-left: calc(5 * var(--dot)); } .sheet li::before { content: ""; position: absolute; left: 0; top: calc(var(--lead) / 2 - 1.5 * var(--dot)); width: calc(2 * var(--dot)); height: calc(2 * var(--dot)); background: var(--tone); }
+.sheet ol { display: grid; gap: calc(3 * var(--dot)); counter-reset: step; } .sheet ol > li { padding-left: calc(9 * var(--dot)); counter-increment: step; } .sheet ol > li::before { content: counter(step); top: 0; width: auto; height: auto; background: none; color: var(--tone); font: 400 var(--small)/var(--lead) var(--pixel); }
+.who { display: grid; gap: 0; border-top: var(--dot) solid var(--thin); } .who > div { padding: calc(2 * var(--dot)) 0 calc(3 * var(--dot)); border-bottom: var(--dot) solid var(--thin); } .who dt { color: var(--tone); font: 400 var(--small)/calc(8 * var(--dot)) var(--pixel); } .who dd { font-weight: 560; }
+.sheet .key { flex: 1 0 auto; }
+.sheet pre { overflow-x: auto; padding: calc(3 * var(--dot)) calc(4 * var(--dot)); background: var(--rim); color: var(--cream); font: 400 max(13px, calc(4.6 * var(--dot)))/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+/* two halves, first the picture, then the facts and the keys: one under the other on a phone. On a wide screen a <dialog class="sheet wide"> is as wide as the screen, on the channel's own column, and they stand side by side */
+.sheet .two, .sheet .two > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(7 * var(--dot)); align-content: start; }
+.sheet figure > :is(img, video) { width: 100%; height: auto; } .sheet figure > .art { width: calc(var(--w) * var(--x, 1) * var(--dot)); height: calc(var(--h) * var(--x, 1) * var(--dot)); } .sheet figcaption { margin-top: calc(2 * var(--dot)); }
+.x { width: var(--high); height: var(--high); padding: 0; } /* ✕, in pixels */
+:where(html:not(.hand)) .x:focus-visible { --cap: var(--rim); --capc: var(--cream); --line: var(--ring, #fff6df) !important; --in: var(--dot) !important; outline: none; } /* it ends where the column ends, and a ring would stand out past that: so it turns inside out */
+.x::before { content: ""; position: absolute; left: var(--mid); top: var(--mid); width: calc(9 * var(--dot)); height: calc(9 * var(--dot)); background: var(--capc); clip-path: polygon(0 0, 22.2% 0, 22.2% 11.1%, 33.3% 11.1%, 33.3% 22.2%, 44.4% 22.2%, 44.4% 33.3%, 55.6% 33.3%, 55.6% 22.2%, 66.7% 22.2%, 66.7% 11.1%, 77.8% 11.1%, 77.8% 0, 100% 0, 100% 22.2%, 88.9% 22.2%, 88.9% 33.3%, 77.8% 33.3%, 77.8% 44.4%, 66.7% 44.4%, 66.7% 55.6%, 77.8% 55.6%, 77.8% 66.7%, 88.9% 66.7%, 88.9% 77.8%, 100% 77.8%, 100% 100%, 77.8% 100%, 77.8% 88.9%, 66.7% 88.9%, 66.7% 77.8%, 55.6% 77.8%, 55.6% 66.7%, 44.4% 66.7%, 44.4% 77.8%, 33.3% 77.8%, 33.3% 88.9%, 22.2% 88.9%, 22.2% 100%, 0 100%, 0 77.8%, 11.1% 77.8%, 11.1% 66.7%, 22.2% 66.7%, 22.2% 55.6%, 33.3% 55.6%, 33.3% 44.4%, 22.2% 44.4%, 22.2% 33.3%, 11.1% 33.3%, 11.1% 22.2%, 0 22.2%); }
+html:not(.js) :is(.x, .next, [data-more], [data-copy]) { display: none; }
+@media (min-aspect-ratio: 9/10) {
+  html.js .sheet { inset: 0 0 0 auto; width: min(max(calc(150 * var(--dot)), 380px) + env(safe-area-inset-right, 0px), 100vw); height: 100dvh; max-height: none; --m: calc(9 * var(--dot)); --e: calc(9 * var(--dot) + env(safe-area-inset-right, 0px)); border-top: 0; border-left: calc(2 * var(--dot)) solid var(--tone); } @keyframes side { from { transform: translateX(100%); } } html.js .sheet[open] { animation-name: side; } html.js .sheet.came:not(.wide, [open]) { transform: translateX(100%); }
+  .sheet > header { height: calc(var(--high) + 9 * var(--dot)); padding-block: calc(4 * var(--dot)); }
+  html.js .sheet.wide { inset: auto 0 0; width: 100%; height: fit-content; max-height: 100dvh; border-left: 0; border-top: calc(2 * var(--dot)) solid var(--tone); --more: max(0px, (860px - 284 * var(--dot)) / 2); --m: max(9 * var(--dot), env(safe-area-inset-left, 0px), var(--edge) - var(--more)); --e: max(9 * var(--dot), env(safe-area-inset-right, 0px), var(--edge-r) - var(--more)); }
+  html.js .sheet.wide[open] { animation-name: up; } html.js .sheet.wide.full { height: 100dvh; border-top: 0; } html:not(.js) .sheet.wide > div { max-width: calc(var(--m) + 284 * var(--dot) + var(--e)); }
+  .sheet.wide .two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(12 * var(--dot)); align-items: start; }
+  .sheet [data-copy] { --line: var(--cap); --in: 0px; } /* here it stands in the corner of its dark box */
+  .sheet > div { padding-block: calc(9 * var(--dot)); } html:not(.js) .sheet > div { max-width: calc(var(--m) + 168 * var(--dot) + var(--e)); } /* a column that can be read, not the whole screen */
+  .who > div { display: grid; grid-template-columns: calc(38 * var(--dot)) minmax(0, 1fr); gap: calc(3 * var(--dot)); } .who dt { line-height: var(--lead); }
+  @supports (grid-template-columns: subgrid) { .who { grid-template-columns: fit-content(calc(56 * var(--dot))) minmax(0, 1fr); column-gap: calc(4 * var(--dot)); } .who > div { grid-column: 1 / -1; grid-template-columns: subgrid; gap: 0 calc(4 * var(--dot)); } } /* as wide as the longest label, and no label breaks */
+}
+
+/* ── the dial: the name again, one letter a channel. Slide along it and the channels fly by. It starts and ends where the column does ── */
+#dial { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; height: var(--foot); padding: 0 var(--e) env(safe-area-inset-bottom, 0px) 0; background: #080808; color: #f3f1ea; border-top: var(--dot) solid var(--rim); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#dial .row { position: relative; flex: 1; min-width: 0; display: flex; touch-action: none; cursor: ew-resize; }
+#dial a { flex: 1; min-width: 0; display: grid; place-items: center; color: #9a94ab; font: 400 var(--label)/1 var(--pixel); text-decoration: none; -webkit-user-drag: none; }
+#dial .split { margin-left: calc(3 * var(--dot)); }
+#dial a[aria-current] { color: var(--c); }
+#dial a:focus-visible { outline-offset: calc(-2 * var(--dot)); }
+@media (hover: hover) { #dial a:hover { color: #f3f1ea; } #dial a[aria-current]:hover { color: var(--c); } }
+#pin { position: absolute; left: calc(-4 * var(--dot)); top: 0; width: calc(8 * var(--dot)); height: calc(2 * var(--dot)); background: var(--lit, #f3f1ea); pointer-events: none; }
+#tab, #sound { flex: none; display: flex; align-items: center; gap: calc(4 * var(--dot)); padding: 0; border: 0; background: none; color: #f3f1ea; cursor: pointer; touch-action: manipulation; }
+#tab { width: calc(var(--m) + 14 * var(--dot)); padding-left: var(--m); } #tab svg { flex: none; width: calc(11 * var(--dot)); height: calc(8 * var(--dot)); } #tab b { display: none; font: 400 var(--label)/1 var(--pixel); white-space: nowrap; }
+#sound { display: none; justify-content: flex-end; min-width: 44px; } #sound svg { width: calc(8 * var(--dot)); height: calc(7 * var(--dot)); }
+:is(#tab, #sound):active svg { translate: 0 var(--dot); }
+html[data-sound] #sound .off, html:not([data-sound]) #sound .on { display: none; }
+:is(#tab, #sound):focus-visible { outline-offset: calc(-1 * var(--dot)); }
+html:not(.js) #dial { padding-left: var(--m); } html:not(.js) :is(#tab, #sound, #pin, #name) { display: none; }
+@media (min-aspect-ratio: 9/10) { #dial .row { margin-inline: calc(13 * var(--dot)) calc(12 * var(--dot)); } #tab { width: auto; margin-left: calc(var(--m) - 5 * var(--dot)); padding: 0 calc(5 * var(--dot)); } #tab b { display: block; } #sound { display: flex; } }
+#name { position: fixed; left: 0; bottom: calc(var(--foot) + 3 * var(--dot)); z-index: 31; pointer-events: none; opacity: 0; } #name.on { opacity: 1; }
+#name.small { bottom: calc(var(--foot) + var(--dot)); } #name.small b { padding: calc(2 * var(--dot)) calc(3 * var(--dot)); font-size: var(--label); }
+#name b { display: block; padding: calc(2 * var(--dot)) calc(4 * var(--dot)) calc(3 * var(--dot)); background: var(--rim); color: var(--lit, #f3f1ea); font: 400 var(--big)/1 var(--pixel); white-space: nowrap; }
+@media (min-aspect-ratio: 9/10) { /* on a wide screen there is a place for it, the one where "All channels" stands, and it covers nothing */
+  #name, #name.small { left: calc(var(--m) + 15 * var(--dot)); bottom: env(safe-area-inset-bottom, 0px); display: flex; align-items: center; height: calc(var(--dial) - var(--dot)); transform: none !important; } #name b, #name.small b { min-width: calc(40 * var(--dot)); padding: 0; background: #080808; font-size: var(--label); }
+}
+
+/* ── all channels: the whole screen, thirteen tiles. It comes on like a picture tube ── */
+#guide { inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0 var(--e) calc(6 * var(--dot) + env(safe-area-inset-bottom, 0px)) var(--m); border: 0; background: #080808; color: #fff6df; overflow: hidden auto; overscroll-behavior: contain; }
+#guide::backdrop { background: #080808; } #guide[open] { animation: tube 0.22s steps(5) both; } @keyframes tube { from { clip-path: inset(49.5% 0); } }
+#guide .top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: calc(4 * var(--dot)) 0 calc(2 * var(--dot)); background: #080808; }
+#guide h2 { font: 400 var(--big)/1 var(--pixel); } #guide :is(.key, .x) { --line: var(--cap); --in: 0px; }
+.listing { display: grid; gap: calc(2 * var(--dot)); padding-top: calc(2 * var(--dot)); }
+.listing a { display: grid; grid-template-columns: calc(15 * var(--dot)) minmax(0, 1fr); column-gap: calc(5 * var(--dot)); align-items: center; height: max(calc(15 * var(--dot)), 44px); margin-right: calc(-3 * var(--dot)); padding-right: calc(3 * var(--dot)); text-decoration: none; }
+.listing i { grid-row: span 2; display: grid; place-content: center; width: calc(15 * var(--dot)); height: calc(15 * var(--dot)); background: var(--c); color: var(--i); font: 400 var(--big)/1 var(--pixel); } /* src/engine.js, tiles(), puts the letter in the middle */
+.listing b { align-self: end; font: 400 var(--label)/max(calc(7 * var(--dot)), 20px) var(--pixel); white-space: nowrap; } .listing span { align-self: start; display: flex; justify-content: space-between; gap: calc(4 * var(--dot)); color: #cfc7dd; font-size: max(14px, calc(5 * var(--dot))); line-height: max(calc(7 * var(--dot)), 18px); white-space: nowrap; } .listing em { font-style: normal; color: #9a94ab; }
+.listing a[aria-current] b { color: #ffcc00; } .listing a:active { background: var(--c); } .listing a:active :is(b, span, em) { color: var(--i); } .listing a:focus-visible { outline-offset: var(--half); background: #231a33; }
+@media (hover: hover) { .listing a:hover b { text-decoration: underline; text-decoration-thickness: var(--dot); } }
+#guide .keys { padding-top: calc(5 * var(--dot)); } #guide .small { font-size: max(15px, calc(5 * var(--dot))); line-height: max(44px, calc(9 * var(--dot))); }
+@media (min-aspect-ratio: 9/10) {
+  #guide .top { padding: calc(9 * var(--dot)) 0 calc(4 * var(--dot)); } .listing { grid-template-rows: repeat(7, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(3 * var(--dot)) calc(14 * var(--dot)); }
+  #guide .keys { padding-top: calc(7 * var(--dot)); } #guide .keys > * { flex: none; }
+}
+@media (max-width: 300px) { /* a phone whose reader has the text at twice its size: what no longer fits beside something goes under it */
+  .listing a { height: auto; min-height: 44px; } .listing span { flex-wrap: wrap; gap: 0 calc(4 * var(--dot)); white-space: normal; } html #card .line b { white-space: normal; }
+}
+/* a wide screen: the list on the left, and on the right the set of this station with the channel itself in it, playing (src/engine.js, "the set beside the list").
+   The glass is a hole: around it everything is painted by its shadows, the casing first, then the light it throws on the wall, then the wall */
+#tv, #about { display: none; }
+#guide.room { padding: 0; background: none; overflow: hidden; } #guide.room::backdrop { background: none; }
+#guide.room[open] { display: grid; grid-template-columns: max(calc(116 * var(--dot)), 330px) auto; grid-template-rows: auto auto auto auto; align-content: center; justify-content: center; column-gap: calc(14 * var(--dot)); animation: none; }
+#guide.room .listing { grid-area: 1 / 1 / 5 / 2; align-self: center; display: grid; grid-template-rows: none; grid-auto-flow: row; grid-auto-columns: auto; gap: var(--dot); padding: 0; }
+#guide.room .listing a { grid-template-columns: calc(12 * var(--dot)) auto minmax(0, 1fr); column-gap: calc(4 * var(--dot)); height: calc(12 * var(--dot)); margin: 0; padding-right: calc(4 * var(--dot)); }
+#guide.room .listing i { grid-row: auto; width: calc(12 * var(--dot)); height: calc(12 * var(--dot)); } #guide.room .listing :is(b, span) { align-self: center; line-height: calc(12 * var(--dot)); } #guide.room .listing span { justify-content: flex-end; margin-left: calc(-3 * var(--dot)); padding-left: calc(3 * var(--dot)); overflow: hidden; font-size: max(14px, calc(4.5 * var(--dot))); } #guide.room .listing em { display: none; }
+@media (pointer: coarse) { #guide.room .listing a { height: max(calc(12 * var(--dot)), 40px); } } #guide.room .listing a:focus-visible { outline-offset: 0; background: var(--c); }
+#guide.room .listing a.at { background: var(--c); } #guide.room .listing a.at :is(b, span) { color: var(--i); text-decoration: none; }
+#guide.room .top { grid-area: 1 / 2; position: static; padding: 0 0 calc(12 * var(--dot)); background: none; }
+#guide.room #tv { grid-area: 2 / 2; display: block; position: relative; z-index: -1; width: calc(var(--tw) + 10 * var(--dot)); height: calc(var(--th) + 10 * var(--dot)); }
+#tv .glass { position: absolute; inset: calc(5 * var(--dot)); box-shadow: 0 0 0 var(--dot) #0d0820, 0 calc(2 * var(--dot)) 0 calc(2 * var(--dot)) #b0602a, 0 0 0 calc(4 * var(--dot)) #e79a24, 0 0 0 calc(5 * var(--dot)) #0d0820, 0 0 0 calc(11 * var(--dot)) var(--glow), 0 0 0 calc(18 * var(--dot)) var(--dusk), 0 0 0 200vmax var(--wall);
+  background: linear-gradient(#0d0820 0 0) 0 0, linear-gradient(#0d0820 0 0) 100% 0, linear-gradient(#0d0820 0 0) 0 100%, linear-gradient(#0d0820 0 0) 100% 100%; background-size: var(--dot) var(--dot); background-repeat: no-repeat; }
+#tv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#ffd060 0 0) calc(2 * var(--dot)) var(--dot) / calc(100% - 4 * var(--dot)) var(--dot), linear-gradient(#ff4634 0 0) calc(100% - 8 * var(--dot)) calc(100% - 2 * var(--dot)) / calc(4 * var(--dot)) calc(2 * var(--dot)), linear-gradient(var(--glow) 0 0) 0 0 / var(--dot) var(--dot), linear-gradient(var(--glow) 0 0) 100% 0 / var(--dot) var(--dot), linear-gradient(var(--glow) 0 0) 0 100% / var(--dot) var(--dot), linear-gradient(var(--glow) 0 0) 100% 100% / var(--dot) var(--dot); background-repeat: no-repeat; }
+#tv :is(.cat, .tail) { position: absolute; z-index: 1; image-rendering: pixelated; } #tv .cat { left: 50%; bottom: calc(100% - 27 * var(--dot)); width: calc(68 * var(--dot)); height: calc(53 * var(--dot)); } #tv .tail { left: calc(50% + 58 * var(--dot)); top: calc(-4 * var(--dot)); width: calc(17 * var(--dot)); height: calc(29 * var(--dot)); }
+#guide.room .cat { background: url(images/night-cat.png) 0 0 / 200% 100%; } #guide.room .tail { background: url(images/night-tail.png) 0 0 / 400% 100%; animation: wag 5s step-end infinite; } @keyframes wag { 0%, 100% { background-position: 0 0; } 60%, 78% { background-position: 33.333% 0; } 64%, 82% { background-position: 66.667% 0; } 70%, 88% { background-position: 100% 0; } 74%, 92% { background-position: 0 0; } }
+#guide.room #about { grid-area: 3 / 2; display: block; width: calc(var(--tw) + 10 * var(--dot)); min-height: calc(2 * var(--lead)); margin-top: calc(16 * var(--dot)); } #about b:empty { display: none; } #about b { margin-right: calc(2 * var(--dot)); color: #ffcc00; font: 400 var(--label)/var(--lead) var(--pixel); }
+#guide.room .keys { grid-area: 4 / 2; justify-self: start; align-self: baseline; padding: calc(5 * var(--dot)) 0 0; } #guide.room .small { grid-area: 4 / 2; justify-self: end; align-self: baseline; }
+html:is(.tv, .grow) :is(#tube, #edge) { clip-path: polygon(0 0, 100% 0, 100% calc(100svh - var(--foot)), 0 calc(100svh - var(--foot))); } html.tv :is(.scene, #tube, #edge) { transform: var(--tv); transform-origin: 0 0; } html.grow :is(.scene, #tube, #edge) { transform-origin: 0 0; transition: transform 0.2s steps(5); }
+/* a phone on its side: three columns from edge to edge, and what each is, without how it stands */
+html.low #guide { padding: 0 max(calc(8 * var(--dot)), env(safe-area-inset-right, 0px)) calc(4 * var(--dot)) max(calc(8 * var(--dot)), env(safe-area-inset-left, 0px)); } html.low #guide .top { padding-block: calc(3 * var(--dot)) 0; } html.low .listing { grid-template-rows: repeat(5, auto); gap: calc(1.5 * var(--dot)) calc(8 * var(--dot)); } html.low .listing em { display: none; }
+html.low #guide :is(.keys, .small) { display: inline-flex; margin-right: calc(8 * var(--dot)); padding-top: calc(3 * var(--dot)); vertical-align: middle; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (forced-colors: active) { #tube, #edge { display: none !important; } #card .bar path { fill: CanvasText; } }

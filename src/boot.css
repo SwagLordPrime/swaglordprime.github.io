@@ -1,0 +1,15 @@
+/* ── the switching-on. Should the script be slow or missing, the page uncovers itself after four seconds ── */
+#boot { display: none; font-family: var(--pixel); } /* no words in it, but Chrome fetches the typeface even for an empty ::after */
+html.boot #boot { display: block; position: fixed; inset: 0; z-index: 45; background: #130830; animation: boot-away 1ms 4s step-end forwards; }
+@keyframes boot-away { to { visibility: hidden; } }
+#boot .n-room { --cy: calc(100% - 96 * var(--dot)); } @media (min-aspect-ratio: 9/10) { #boot .n-room { --cy: calc(100% - 84 * var(--dot)); } }
+#boot .n-knob { background-position: 100% 0; } #boot[data-on] .n-knob { background-position: 0 0; }
+#boot[data-eye] .n-cat::after { content: ""; position: absolute; inset: 0; background: url(images/night-peek.png) 0 0 / 100% 100% no-repeat; }
+#boot[data-tail] .n-tail { --w: 24; --h: 96; background-image: url(images/night-reach.png); background-size: 200% 100%; } #boot[data-tail="2"] .n-tail { background-position: 100% 0; } #boot[data-swing="1"] .n-tail { background-position: 33.333% 0; } #boot[data-swing="2"] .n-tail { background-position: 66.667% 0; } /* and afterwards it hangs down again, and swings out */
+#boot[data-press] :is(.n-knob, .n-tail) { translate: 0 var(--d); }
+/* what is on the glass: a flash, and then the thirteen tiles, painted by src/boot.js in whole dots of the page. In goes the camera; the window and the lamp stay behind */
+#boot .n-glass .n-show { background: #f3f1ea; } #boot .n-room[data-tv="on"] .n-show { background: #080808; } #boot canvas { position: absolute; max-width: none; image-rendering: pixelated; }
+#boot[data-in] :is(.n-win, .n-lamp, .n-tools) { display: none; }
+/* the picture has become the page. She comes down on it, and then it speaks */
+html.boot-in :is(#dial, #card .next, #card .line b, #card .hire, #star) { visibility: hidden; } html.boot-in :is(#dial, #card .next, #card .line b, #card .hire, #star).in { visibility: visible; }
+html.boot-in #star.s0 { translate: 0 calc(-64 * var(--dot)); } html.boot-in #star.s1 { translate: 0 calc(-26 * var(--dot)); } html.boot-in #star.s2 { translate: 0 calc(3 * var(--dot)); }

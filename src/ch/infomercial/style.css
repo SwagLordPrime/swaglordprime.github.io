@@ -1,0 +1,54 @@
+/* 39 questions: a dark wall with a lamp for every question, and a board under it (beside the title on a wide screen) that shows one thing at a time: the question that is being asked, or what it all adds up to.
+   Lit is right, half lit is partly right, red is wrong. The lamps are sorted. Every picture is drawn by art.py */
+#infomercial { --w1: #1b0f04; --w2: #2b1808; --gold: #ffdd33; --amber: #ffc24a; }
+#infomercial .pic { container-type: size; background: var(--w1); overflow: hidden; overflow: clip; } #infomercial .pic.red { --w2: #4a120c; } #infomercial .pic.alarm { --w1: #7a1a12; --w2: #a3271c; }
+/* how the room is shared out, in whole dots: first the title gets clear of the lamps, then the rows move apart, then all of it */
+#infomercial .pic > * { --n: 11; --light: 19; --lamp: url(images/questions-lamp-small.png); --throw: url(images/questions-light-small.png); --half: 8; --cols: 14; --rows: 5; --pitch: 8; --more: 4; --top: 4; --name: 31; --board: 55; --gap: 5; --in: var(--m);
+  --free: max(0px, round(down, 100cqh - (var(--top) + var(--name) + var(--rows) * var(--pitch) + var(--n) + var(--gap) + var(--board)) * var(--dot), var(--dot))); --clear: min(5 * var(--dot), var(--free));
+  --py: calc(var(--pitch) * var(--dot) + min(var(--more) * var(--dot), round(down, (var(--free) - var(--clear)) / var(--rows), var(--dot)))); --rest: round(down, (var(--free) - var(--clear) - var(--rows) * (var(--py) - var(--pitch) * var(--dot))) / 3, var(--dot));
+  --head: calc(var(--top) * var(--dot) + var(--rest)); --wall: calc(var(--head) + (var(--name) + 2) * var(--dot) + var(--clear) + var(--rest)); }
+#infomercial h2 { position: absolute; z-index: 1; left: var(--m); top: var(--head); }
+#infomercial .title { --w: 110; --h: 31; }
+
+/* The lamps: six rows of seven and six, seven rows of six and five on a long phone, three of thirteen on a wide screen.
+   One picture has them off, being asked, right, partly right and wrong. A second one has the light they throw, and the ring around the one you picked */
+#infomercial .lamps { position: absolute; isolation: isolate; left: calc(var(--m) + (var(--col) - ((var(--cols) - 2) * var(--half) + var(--n)) * var(--dot)) / 2); top: var(--wall); display: grid; grid-template-columns: repeat(var(--cols), calc(var(--half) * var(--dot))); grid-auto-rows: var(--py); height: calc(var(--rows) * var(--py) + var(--n) * var(--dot)); touch-action: pan-y; cursor: pointer; }
+#infomercial .lamps:focus-visible { outline: none; }
+#infomercial .lamps i { position: relative; display: block; grid-column: span 2; width: calc(var(--n) * var(--dot)); height: calc(var(--n) * var(--dot)); background: var(--lamp) 0 0 / 500% 100% no-repeat; image-rendering: pixelated; }
+#infomercial .lamps i:nth-child(13n + 8) { grid-column: 2 / span 2; }
+#infomercial .lamps i.ask { background-position-x: 25%; } #infomercial .lamps i.full { background-position-x: 50%; } #infomercial .lamps i.half { background-position-x: 75%; } #infomercial .lamps i.bad { background-position-x: 100%; }
+#infomercial .lamps i:is(.full, .ask, .bad)::before, #infomercial .lamps i.on::after { content: ""; position: absolute; z-index: -1; left: calc((var(--n) - var(--light)) / 2 * var(--dot)); top: calc((var(--n) - var(--light)) / 2 * var(--dot)); width: calc(var(--light) * var(--dot)); height: calc(var(--light) * var(--dot)); background: var(--throw) 0 0 / 300% 100% no-repeat; image-rendering: pixelated; }
+#infomercial .lamps i.bad::before { background-position-x: 50%; } #infomercial .lamps.dim i.bad::before { display: none; } #infomercial .lamps i.on::after { z-index: 1; background-position-x: 100%; }
+
+/* the board. Always the same three rows: whose answers these are and when, then the question or the score, then how it went */
+#infomercial .board { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--board) * var(--dot)); background: var(--w2); border-top: var(--dot) solid #0c0602; color: var(--cream); overflow: hidden; overflow: clip; font: 400 var(--small)/calc(7 * var(--dot)) var(--pixel); white-space: nowrap; }
+#infomercial .board > * { position: absolute; margin: 0; } #infomercial .board b { font-weight: 400; } #infomercial .board i { display: block; flex: none; image-rendering: pixelated; }
+#infomercial :is(.model, .date) { top: calc(4 * var(--dot)); color: var(--amber); } #infomercial .model { left: var(--in); } #infomercial .date { right: var(--in); }
+#infomercial .quiz { left: var(--in); top: calc(12 * var(--dot)); font-size: var(--big); line-height: calc(14 * var(--dot)); } #infomercial .quiz span { display: block; }
+#infomercial .got { left: var(--in); top: calc(43 * var(--dot)); display: flex; gap: calc(2 * var(--dot)); }
+#infomercial :is(.got, .some, .bar) i { width: calc(7 * var(--dot)); height: calc(7 * var(--dot)); background: url(images/questions-try.png) 50% 0 / 300% 100% no-repeat; image-rendering: pixelated; } #infomercial :is(.got, .some, .bar) i.half { background-position-x: 100%; } #infomercial :is(.got, .some, .bar) i.bad { background-position-x: 0; }
+#infomercial .got:not(.full, .half, .bad) { visibility: hidden; }
+#infomercial .none { left: var(--in); top: calc(13 * var(--dot)); } #infomercial .count { width: calc(18 * var(--dot)); height: calc(32 * var(--dot)); background: url(images/questions-count.png) 0 0 / 200% 100% no-repeat; }
+#infomercial .word { position: absolute; left: calc(22 * var(--dot)); top: calc(13 * var(--dot)); width: calc(66 * var(--dot)); height: calc(25 * var(--dot)); background: url(images/questions-wrong.png) 0 0 / 200% 100% no-repeat; }
+#infomercial .two-wrong :is(.count, .word) { background-position-x: 100%; }
+#infomercial .some { left: calc(var(--in) + 22 * var(--dot)); top: calc(14 * var(--dot)); display: flex; } #infomercial .some i { margin-right: calc(2 * var(--dot)); } #infomercial .some b { margin-right: calc(2 * var(--dot)); } #infomercial .some i + b ~ i { margin-left: calc(5 * var(--dot)); }
+#infomercial .board:not(.asking) :is(.quiz, .got), #infomercial .board:is(.asking, .blank) :is(.none, .some), #infomercial .board.first .some { visibility: hidden; }
+html:not(.js) #infomercial .other { display: none; } html:not(.js) #infomercial .pic { flex: none; height: calc(100svh - var(--foot) - 35 * var(--dot)); } /* without a script its height isn't known before it is laid out, and the lamps would take it for nothing */
+
+@container (max-aspect-ratio: 82/100) { #infomercial .pic > * { --n: 13; --light: 21; --lamp: url(images/questions-lamp.png); --throw: url(images/questions-light.png); --pitch: 11; } }
+@container (max-aspect-ratio: 62/100) {
+  #infomercial .pic > * { --n: 17; --light: 25; --lamp: url(images/questions-lamp-tall.png); --throw: url(images/questions-light-tall.png); --half: 9; --cols: 12; --rows: 6; --pitch: 16; --more: 2; }
+  #infomercial .lamps i:nth-child(13n + 8) { grid-column: span 2; } #infomercial .lamps i:nth-child(11n + 7) { grid-column: 2 / span 2; }
+}
+@media (min-aspect-ratio: 9/10) {
+  html:not(.js) #infomercial .pic { height: calc(100svh - var(--foot) - 17 * var(--dot)); }
+  #infomercial .pic > * { --n: 20; --light: 30; --lamp: url(images/questions-lamp-wide.png); --throw: url(images/questions-light-wide.png); --half: 22; --cols: 13; --rows: 2; --pitch: 21; --more: 9; --top: 12; --name: 45; --board: 8; --gap: 6; --in: calc(5 * var(--dot)); }
+  #infomercial h2 { top: calc(var(--head) - 2 * var(--dot)); } #infomercial .title { --w: 155; --h: 44; } #infomercial .none { top: calc(12 * var(--dot)); } #infomercial :is(.model, .date) { top: calc(3 * var(--dot)); } /* one line for 39, questions and the score */
+  #infomercial .lamps { left: var(--m); } #infomercial .lamps i:nth-child(n) { grid-column: auto; }
+  #infomercial .board { left: calc(var(--m) + 163 * var(--dot)); right: auto; top: calc(var(--head) - 9 * var(--dot)); bottom: auto; width: calc(121 * var(--dot)); height: calc(55 * var(--dot)); border: var(--dot) solid #6a4210; --in: calc(4 * var(--dot)); clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+}
+
+/* the sheet: the same test for two models, a small lamp for every question */
+#infomercial .mark { --w: 110; --h: 31; --art: url(images/questions-title.png); }
+#infomercial .bar { display: grid; grid-template-columns: repeat(13, calc(7 * var(--dot))); gap: var(--dot); margin: var(--dot) 0 calc(2 * var(--dot)); }
+#infomercial .race p + p { margin: 0; } #infomercial .sheet section ul + p { margin-top: calc(3 * var(--dot)); }

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>No signal: SwagLordPrime</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#080808">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>
+// The same grid as the rest of the site (src/head.js): --dot is one pixel of the art, a whole number of the screen's own pixels.
+(() => {
+  const root = document.documentElement;
+  window.grid = () => {
+    const w = root.clientWidth || innerWidth, h = innerHeight, r = devicePixelRatio || 1, wide = w / h >= 0.9, px = Math.max(1, Math.floor(Math.min(w / (wide ? 320 : 125), h < 460 ? 9 : h / (wide ? 189 : 206)) * r + 0.02)), dot = px / r;
+    root.style.setProperty('--dot', `${dot}px`); root.style.setProperty('--half', `${Math.max(1, Math.floor(px / 2)) / r}px`); root.style.setProperty('--m', `${Math.max(3, Math.floor((w / dot - (wide ? 284 : 111)) / 2)) * dot}px`); return dot;
+  };
+  grid();
+})();
+</script>
+<style>
+@font-face { font-family: Archivo; src: url(/fonts/archivo-var.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* until it has come: Arial or Roboto, as wide as Archivo */
+@font-face { font-family: Wait; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"); font-weight: 400; size-adjust: 98.3%; ascent-override: 89.3%; descent-override: 21.4%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 400; size-adjust: 98.7%; ascent-override: 89.0%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: "Jersey 10"; src: url(/fonts/jersey10.woff2) format("woff2"); font-display: swap; }
+:root { --dot: calc(100vw / 130); --half: calc(var(--dot) / 2); --m: calc(9 * var(--dot)); --high: calc(16 * var(--dot)); --rim: #16101c; --cream: #fff6df; --text: max(16px, calc(6 * var(--dot))); --lead: max(24px, calc(9 * var(--dot))); }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: #080808; color: #f3f1ea; }
+html { overflow-x: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { position: relative; display: flex; flex-direction: column; min-height: calc(211 * var(--dot)); height: 100vh; height: 100svh; overflow-x: clip; font: 400 var(--text)/var(--lead) Archivo, Wait, "Wait too", "Helvetica Neue", Arial, sans-serif; }
+canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+/* the picture: snow, and two words in it */
+h1 { flex: 1; min-height: 0; margin: 0; padding: calc(7 * var(--dot)) calc(6 * var(--dot)); display: flex; flex-direction: column; gap: calc(4 * var(--dot)); }
+h1 span { flex: 1; min-width: 0; min-height: 0; display: flex; gap: calc(3 * var(--dot)); }
+h1 svg { flex: 1; min-width: 0; height: 100%; fill: currentColor; }
+.snow h1 svg { visibility: hidden; }
+/* the strip: one sentence and one key, as under every picture of the site */
+.third { position: relative; flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: calc(4 * var(--dot)); padding: calc(5 * var(--dot)) var(--m) calc(7 * var(--dot)); background: var(--cream); color: var(--rim); border-block: var(--dot) solid var(--rim); }
+.third p { margin: 0; font-weight: 560; }
+.key { --cap: var(--rim); position: relative; display: flex; align-items: center; justify-content: center; height: var(--high); min-height: 44px; padding: 0 calc(5 * var(--dot)) calc(0.5 * var(--dot)); color: var(--cream); font: 400 calc(var(--half) * 56 / 3)/1 "Jersey 10", Archivo, monospace; letter-spacing: 0.02em; white-space: nowrap; text-decoration: none; touch-action: manipulation;
+  background: linear-gradient(var(--rim) 0 0) 0 0 / 100% var(--dot) no-repeat, linear-gradient(var(--rim) 0 0) 0 100% / 100% var(--dot) no-repeat, linear-gradient(var(--rim) 0 0) 0 0 / var(--dot) 100% no-repeat, linear-gradient(var(--rim) 0 0) 100% 0 / var(--dot) 100% no-repeat, linear-gradient(rgb(255 255 255 / 0.45) 0 0) 0 var(--dot) / 100% var(--dot) no-repeat, linear-gradient(rgb(22 16 28 / 0.28) 0 0) 0 calc(100% - var(--dot)) / 100% calc(2 * var(--dot)) no-repeat, var(--cap);
+  clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+.key:active { translate: 0 var(--dot); }
+.key:focus-visible { outline: none; background-color: #ffffff; color: #000000; text-decoration: underline; text-decoration-thickness: var(--dot); }
+@media (hover: hover) { .key:hover { text-decoration: underline; text-decoration-thickness: var(--dot); text-underline-offset: calc(1.5 * var(--dot)); } }
+/* thirteen letters, thirteen doors */
+nav { position: relative; flex: none; overflow: hidden; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom, 0px); background: #080808; }
+.row { height: calc(30 * var(--dot)); display: flex; min-width: 0; }
+.bar { position: relative; flex: 1; min-width: 0; background: var(--c); color: var(--i); }
+.bar[href$="#scoria"] { --c: #ff5a1f !important; --i: #1c0a06 !important; } .bar[href$="#live-translator"] { --i: #fff6df !important; } /* no lava behind the S here, so it is hot itself; and the L is as light as on the first screen */
+.bar svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: currentColor; shape-rendering: crispEdges; }
+/* as on the first screen: a pressed door gives way, and the sign over it comes out for a pressing finger, the keyboard and a mouse (it is always there for a screen reader) */
+.bar:is(.press, :active) { box-shadow: inset 0 calc(2 * var(--dot)) 0 #080808; } .bar:is(.press, :active) path { translate: 0 2px; } .bar:focus-visible { outline: calc(2 * var(--dot)) solid var(--cream); outline-offset: calc(-2 * var(--dot)); }
+.sr { position: absolute; left: 0; top: 0; padding: calc(3 * var(--dot)) calc(4 * var(--dot)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); background: linear-gradient(var(--cream) 0 0) var(--dot) 0 / calc(100% - 2 * var(--dot)) calc(100% - var(--dot)) no-repeat, var(--rim); color: var(--rim); font: 400 calc(var(--half) * 56 / 3)/calc(6 * var(--dot)) "Jersey 10", Archivo, monospace; white-space: nowrap; opacity: 0; pointer-events: none; }
+.bar:nth-child(n + 3) .sr { left: auto; right: 0; } .bar:is(.press, :active, :focus-visible) { z-index: 1; } .bar:is(.press, :active, :focus-visible) .sr { opacity: 1; } @media (hover: hover) { .bar:hover { z-index: 1; } .bar:hover .sr { opacity: 1; } }
+@media (min-aspect-ratio: 9/10) {
+  :root { --dot: 4px; --m: calc((100vw - 284 * var(--dot)) / 2); --high: calc(13 * var(--dot)); --text: max(16px, calc(5 * var(--dot))); --lead: max(23px, calc(7 * var(--dot))); } body { min-height: calc(130 * var(--dot)); }
+  h1 { flex-direction: row; gap: calc(12 * var(--dot)); padding: calc(10 * var(--dot)) calc(12 * var(--dot)); } h1 span { gap: calc(4 * var(--dot)); } h1 span:first-child { flex: 2; } h1 span:last-child { flex: 6; }
+  .third { flex-direction: row; align-items: center; gap: calc(8 * var(--dot)); min-height: calc(24 * var(--dot)); padding-block: calc(4 * var(--dot)); } .third p { flex: 1; font-size: calc(6 * var(--dot)); line-height: calc(8 * var(--dot)); }
+  nav { flex-direction: row; } .row { flex: 4; height: calc(40 * var(--dot)); } .r3 { flex: 5; }
+  .bar:nth-child(n) .sr { left: 0; right: auto; } .r3 .bar:nth-child(n) .sr { left: auto; right: 0; }
+}
+@media (forced-colors: active) { canvas { display: none; } .snow h1 svg { visibility: visible; } .key, .bar { border: 1px solid; clip-path: none; } }
+</style>
+</head>
+<body>
+<h1 aria-label="No signal"><!--WORDS--></h1>
+<div class="third"><p>There’s no page at this address.</p><a class="key" href="/">Back to the start</a></div>
+<nav aria-label="Channels"><!--BARS--></nav>
+<script>
+(() => {
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), $$ = (s) => [...document.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (() => { try { return !!localStorage.getItem('primetime-still'); } catch { return false; } })(); // the second is "Motion off" in the site's guide
+  for (const b of $$('.bar')) { const up = () => b.classList.remove('press'); b.addEventListener('pointerdown', (e) => { if (!e.button) b.classList.add('press'); }); b.addEventListener('pointercancel', up); b.addEventListener('pointerup', () => setTimeout(up, 500)); b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') up(); }); } // (a phone tells the styles too late that a finger is down)
+  /*LETTERS*/
+  const canvas = document.createElement('canvas'), g = canvas.getContext('2d'); if (!g) return; document.body.prepend(canvas); canvas.setAttribute('aria-hidden', 'true');
+  const COLORS = /*COLORS*/[], head = document.querySelector('h1'), big = $$('h1 svg'), bars = $$('.bar'), noise = new Uint8Array(65536).map(() => Math.random() * 256);
+  let dot = 3, W = 0, w = 0, h = 0, mask, img, px, near = 0, aim = 0;
+  function fit() { // everything in whole pixels of the art: the doors, the letters on them, and the two words in the snow
+    dot = grid(); W = document.documentElement.clientWidth; const wide = Math.ceil(W / dot - 0.01), lines = new Map(); for (const b of bars) { b.parentElement.style.flex = b.style.flex = ''; } for (const b of bars) { const y = Math.round(b.getBoundingClientRect().top); lines.set(y, [...(lines.get(y) || []), b]); }
+    for (const set of lines.values()) { const tall = Math.round(set[0].getBoundingClientRect().height / dot); set.forEach((b, i) => {
+      const a = Math.round(i * wide / set.length), n = Math.round((i + 1) * wide / set.length) - a, pad = n > 24 ? 3 : 2, hi = tall - pad * 2, lo = Math.min(n - pad * 2, Math.round(hi * 1.3)), svg = b.querySelector('svg'); b.parentElement.style.flex = 'none'; b.style.flex = `0 0 ${n * dot}px`;
+      svg.setAttribute('viewBox', `0 0 ${n} ${tall}`); svg.firstChild.setAttribute('transform', `translate(${Math.floor((n - lo) / 2)} ${pad})`); svg.firstChild.setAttribute('d', glyph(b.dataset.l, lo, hi, ...weigh(lo, hi)));
+    }); }
+    w = canvas.width = wide; h = canvas.height = Math.ceil(head.offsetHeight / dot); canvas.style.width = w * dot + 'px'; canvas.style.height = h * dot + 'px'; img = g.createImageData(w, h); px = new Uint32Array(img.data.buffer); mask = new Uint8Array(w * h);
+    big.forEach((el, i) => {
+      const r = el.getBoundingClientRect(), o = canvas.getBoundingClientRect(), n = Math.floor(r.width / dot), tall = Math.floor(r.height / dot), lo = Math.min(n, Math.round(tall * 1.3)); if (lo < 6 || tall < 6) return;
+      g.clearRect(0, 0, w, h); g.setTransform(1, 0, 0, 1, Math.round((r.left - o.left) / dot + (n - lo) / 2), Math.round((r.top - o.top) / dot)); g.fill(new Path2D(glyph(el.dataset.l, lo, tall, ...weigh(lo, tall)))); g.setTransform(1, 0, 0, 1, 0, 0);
+      const a = g.getImageData(0, 0, w, h).data; for (let k = 0; k < mask.length; k++) if (a[k * 4 + 3] > 127) mask[k] = i + 1;
+    });
+  }
+  // snow everywhere, brighter where the words are; the color drifts in and out, and holds while a finger or the pointer is near
+  function snow(t) {
+    near = calm ? 1 : near + (Math.max(aim, clamp(0.55 + Math.sin(t * 0.8 - 1.4))) - near) * 0.12; const poor = calm ? 0 : clamp(1 - t * 1.1) + (t % 6.5 > 6.2 ? 0.8 : 0), bend = calm ? 0 : 1 - near * 0.85, roll = ((t * 0.16) % 1.3 - 0.15) * h, tick = Math.floor(t * 24) * 131;
+    for (let j = 0, k = 0; j < h; j++) {
+      const band = Math.abs(j - roll) < h * 0.035 ? 1 : 0, off = Math.round((Math.sin(j * 0.09 + t * 5) * 0.9 + Math.sin(j * 0.021 - t * 2.3) * 1.6 + (noise[(j * 7 + tick) & 65535] < 5 ? 9 : 0) + band * 7) * bend); let n = Math.floor(Math.random() * 65536);
+      for (let i = 0; i < w; i++, k++) {
+        const v = noise[n = (n + 1) & 65535], at = i - off, m = at < 0 || at >= w ? 0 : mask[j * w + at];
+        if (m && noise[(n * 5 + 77) & 65535] / 255 >= poor * 0.9) { const c = COLORS[m - 1], l = 0.62 + v / 255 * 0.38, f = 243 * (1 - near); px[k] = 0xff000000 | (c[2] * near + f * 0.96) * l << 16 | (c[1] * near + f * 0.99) * l << 8 | (c[0] * near + f) * l; }
+        else { const l = (v * v >> 8) * (0.42 + band * 0.3) * (1 - near * 0.45); px[k] = 0xff000000 | l * 1.06 << 16 | l << 8 | l; }
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }
+  const feel = (e) => { const r = head.getBoundingClientRect(); aim = clamp(1 - (e.clientY - r.bottom) / (r.height * 0.4)); };
+  addEventListener('pointermove', feel, { passive: true }); addEventListener('pointerdown', feel, { passive: true }); document.documentElement.addEventListener('pointerleave', () => { aim = 0; });
+  document.documentElement.classList.add('snow'); fit(); snow(calm ? 9 : 0); addEventListener('resize', () => { fit(); snow(9); });
+  if (!calm) { let last = 0, first = 0; const loop = (ms) => { requestAnimationFrame(loop); if (ms - last < 40) return; first ||= ms; last = ms; snow((ms - first) / 1000); }; requestAnimationFrame(loop); }
+})();
+</script>
+</body>
+</html>

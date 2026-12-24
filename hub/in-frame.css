@@ -1,0 +1,57 @@
+/* What the demo adds to the hub's own screens (see in-frame.js). html.in-phone in front of every rule: it comes before the
+   app's stylesheet and has to win. Cream is the demo speaking. */
+@font-face { font-family: Archivo; src: url(../fonts/archivo-var.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Jersey 10"; src: url(../fonts/jersey10.woff2) format("woff2"); font-display: swap; }
+
+/* English for the big Japanese word and for the small upright one, on one line under them */
+html.in-phone .mast .en { display: flex; gap: 12px; min-height: 16px; margin: 8px 0 0; white-space: nowrap; } html.in-phone .en .small { margin-left: auto; }
+html.in-phone .mast h1 { margin-top: 4px; }
+/* and for two of the app's own words, right after them */
+html.in-phone .demo-plain { margin: -2px auto -2px 10px; color: #fff6df; font: 560 15px/18px Archivo, Arial, sans-serif; letter-spacing: 0; text-transform: none; white-space: nowrap; } html.in-phone .state .demo-plain { margin-left: 2px; } @media (max-width: 339px) { html.in-phone .directive .label { flex-wrap: wrap; } html.in-phone .label .demo-plain { order: 1; flex: 1 0 100%; margin: 2px 0 0; } html.in-phone .state .demo-plain { margin-left: 0; } } /* no room beside them: under them */
+
+/* a low screen: half the header, with the English beside the big word */
+@media (min-height: 480px) and (max-height: 719px) {
+  html.in-phone .v3 .mast { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 8px; }
+  html.in-phone .v3 .mast :is(.strip, .rule, h1) { grid-column: 1 / -1; } html.in-phone .v3 .mast .rule { margin: 5px 0 4px; } html.in-phone .v3 .mast h1 { margin: 5px 0 0; font-size: 27px; }
+  html.in-phone .v3 .mast .kanji-row { grid-area: 3 / 1; height: 54px; } html.in-phone .v3 .mast .kanji-box { flex: none; width: auto; height: 54px; }
+  html.in-phone .v3 .mast .kanji { position: static; display: block; font-size: 52px; line-height: 54px; letter-spacing: 0; transform: none; } html.in-phone .v3 .mast :is(.side, .scan) { display: none; }
+  html.in-phone .mast .en { grid-area: 3 / 2; align-items: center; margin: 0; } html.in-phone .en .small { display: none; } /* the upright word isn't there either */
+}
+/* lower still, a phone on its side: the app has one row there, and the English goes under the title */
+@media (max-height: 479px) { html.in-phone .v3 .mast h1 { align-self: start; margin: 0; } html.in-phone .mast .en { grid-area: 3 / 1; align-self: end; margin: 0; } html.in-phone .en .small { display: none; } }
+
+/* a reading that has just changed: two blinks, then its line stays lit for a moment */
+@keyframes demo-hit { 0%, 12% { background: #fff6df; color: #16101c; } 6%, 18% { background: var(--surface); color: var(--text); } }
+@keyframes demo-ink { 0%, 99% { color: #16101c; } } @keyframes demo-lit { 0%, 99% { background: #fff6df; color: #16101c; } }
+html.in-phone .demo-hit { animation: demo-hit 1.4s steps(1); } html.in-phone .demo-hit .state { width: max-content; animation: demo-lit 1.8s steps(1); } html.in-phone .demo-hit .state :is(b, .sq) { animation: demo-ink 1.8s steps(1); }
+
+html.in-phone .cells.demo-hit { animation: none; } html.in-phone .cells.demo-hit .cell:not(:last-child) { animation: demo-hit 0.4s steps(1); } html.in-phone .cells.demo-hit .cell:not(:last-child) .cv { width: max-content; max-width: 100%; animation: demo-lit 1.8s steps(1); } /* the same on a channel's own screen */
+html.in-phone .demo-wait .cell:not(:last-child) .cv { visibility: hidden; } html.in-phone .demo-wait .cell { position: relative; } html.in-phone .demo-wait .cell:not(:last-child)::after { content: ""; position: absolute; left: 10px; bottom: 14px; width: 42px; height: 10px; background: repeating-linear-gradient(90deg, #fff6df 0 10px, transparent 0 16px); animation: demo-count 0.42s steps(3) both; } @keyframes demo-count { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* an order carried out: a bar runs through it, and the app's own word for it lands on top */
+html.in-phone .directive { position: relative; }
+html.in-phone .demo-struck .hero::before { content: ""; position: absolute; left: -4px; right: 0; top: 50%; height: 8px; background: var(--accent); transform-origin: 0 0; animation: demo-strike 0.16s steps(4) both; }
+html.in-phone .demo-struck .hero { position: relative; width: max-content; max-width: 100%; }
+html.in-phone .demo-struck::after { content: "Complied"; position: absolute; right: 0; bottom: 0; transform-origin: 100% 100%; padding: 6px 12px 8px; background: var(--accent); color: var(--on-accent); font: 600 34px/1 var(--f-head); letter-spacing: 0.02em; text-transform: uppercase; animation: demo-land 0.2s 0.24s steps(1) both; }
+@keyframes demo-strike { from { transform: scaleX(0); } } @keyframes demo-land { 0% { opacity: 0; } 1% { opacity: 1; transform: scale(1.5); } 45% { transform: scale(0.94); } 75%, to { transform: none; } }
+
+/* the station changes its mood: the header closes to a line and opens again as the other one */
+html.in-phone .demo-cut .mast { animation: demo-tube 0.28s steps(7); } @keyframes demo-tube { from { clip-path: inset(48% 0); } to { clip-path: inset(0); } }
+
+/* the demo's own keys */
+html.in-phone .demo-key { flex: none; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; margin: 0 0 12px; padding: 0 12px 4px; background: #fff6df; color: #16101c; box-shadow: inset 0 -6px 0 #bdb4a2; font: 400 28px/1 "Jersey 10", monospace; text-align: center; cursor: pointer; } html.in-phone .directive + .demo-key { margin: 14px 0 4px; }
+html.in-phone .demo-word { flex: none; margin: 14px 0 10px; color: #fff6df; font: 560 18px/24px Archivo, Arial, sans-serif; text-wrap: balance; } html.in-phone .demo-word + .demo-key { margin: 0; }
+html.in-phone .demo-key:active { padding: 4px 12px 0; box-shadow: inset 0 6px 0 #bdb4a2; }
+
+/* the project board: posters. The app's name for each thing under its picture, the app's line about it in what opens */
+html.in-phone .v3 .demo-board { --d: 3px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 6px; } html.in-phone .v3 .demo-board .pcard { display: flex; min-width: 0; padding: 0; border: 0; background: none; } html.in-phone .v3 .demo-board .pcard:first-child { grid-column: 1 / -1; }
+html.in-phone .demo-tile { display: flex; flex-direction: column; width: 100%; background: var(--surface); text-align: left; cursor: pointer; touch-action: manipulation; } html.in-phone .v3 .demo-tile .pname { padding: 8px 10px 9px; flex: 1 0 auto; font-size: 16px; letter-spacing: 0.03em; } @media (max-width: 379px) { html.in-phone .v3 .demo-tile .pname { font-size: 15px; letter-spacing: 0.01em; } } html.in-phone .demo-tile[aria-expanded="true"] .pname { background: #fff6df; color: #16101c; }
+html.in-phone .demo-shot { position: relative; display: flex; justify-content: center; align-items: flex-end; height: 168px; padding-bottom: 6px; overflow: hidden; background: linear-gradient(color-mix(in srgb, var(--g) 72%, var(--i)) 0 0) 0 100% / 100% 12px no-repeat, var(--g); }
+html.in-phone .v3 .demo-shot .pk { position: absolute; left: 9px; top: 7px; color: var(--i); font-size: 23px; line-height: 1; } html.in-phone .v3 .demo-shot .num { position: absolute; right: 9px; top: 9px; color: var(--i); }
+html.in-phone .v3 .pcard:first-child .pk { top: 50%; left: 15px; translate: 0 -54%; font-size: 60px; } html.in-phone .demo-shot { --o: 69px; } html.in-phone .demo-shot .px-phone { margin-left: calc(var(--o) * 2); } html.in-phone .demo-shot .px-phone ~ .px { position: absolute; left: calc(50% + var(--o) + var(--l) * 3px); top: calc(var(--t) * 3px); } html.in-phone .demo-shot .px-star { --l: 18; --t: 13; } html.in-phone .demo-shot .px-coin { --l: -29; --t: 9; } html.in-phone .demo-shot .px-clock { --l: 18; --t: 26; } html.in-phone .demo-shot .px-lens { --l: -30; --t: 29; } html.in-phone .demo-shot .px-lock { --l: 16; --t: 38; } @media (max-width: 339px) { html.in-phone .demo-shot { --o: 46px; } html.in-phone .v3 .pcard:first-child .pk { left: 9px; font-size: 46px; } }
+html.in-phone .demo-more { position: relative; grid-column: 1 / -1; scroll-margin: 12px 0 84px; padding: 13px 14px 14px; background: #fff6df; } html.in-phone .demo-more::before { content: ""; position: absolute; left: calc(var(--at) - 12px); top: -12px; width: 24px; height: 12px; background: #fff6df; clip-path: polygon(37.5% 0, 62.5% 0, 62.5% 25%, 75% 25%, 75% 50%, 87.5% 50%, 87.5% 75%, 100% 75%, 100% 100%, 0 100%, 0 75%, 12.5% 75%, 12.5% 50%, 25% 50%, 25% 25%, 37.5% 25%); }
+html.in-phone .demo-more .pline { margin: 0; color: #16101c; font-weight: 600; font-size: 17px; line-height: 1.4; } html.in-phone .demo-more .demo-key { margin: 12px 0 0; background: #16101c; color: #fff6df; box-shadow: inset 0 6px 0 #5a4c80; padding: 4px 12px 0; } html.in-phone .demo-more .demo-key:focus-visible { outline: 3px solid #16101c; } html.in-phone .demo-more .demo-word { margin: 8px 0 0; color: #6a5a4a; }
+html.in-phone .demo-in { animation: demo-open 0.2s steps(5); } @keyframes demo-open { from { clip-path: inset(-12px 0 100%); } to { clip-path: inset(-12px 0 0); } } html.in-phone .demo-tune .demo-shot { animation: demo-tube 0.24s steps(6) calc(var(--n) * 70ms) backwards; } html.in-phone .demo-tile[aria-expanded="true"] .px { animation: demo-hop 0.3s steps(1); } @keyframes demo-hop { 0% { translate: 0 -9px; } 30% { translate: 0 -18px; } 65% { translate: 0 -9px; } }
+
+@media (prefers-reduced-motion: reduce) { html.in-phone :is(.demo-in, .demo-shot, .demo-tile .px, .demo-hit, .cells.demo-hit *, .demo-wait .cell::after, .demo-hit .state, .demo-hit .state *, .demo-struck .hero::before, .demo-struck::after, .demo-cut .mast) { animation: none; } }
+html.in-phone.rm :is(.demo-in, .demo-shot, .demo-tile .px, .demo-hit, .cells.demo-hit *, .demo-wait .cell::after, .demo-hit .state, .demo-hit .state *, .demo-struck .hero::before, .demo-struck::after, .demo-cut .mast) { animation: none; }

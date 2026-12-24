@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GRIMOIRE: an investing app that holds me to my own rules</title>
+<meta name="description" content="A private investing app that holds me to my own rules. No AI can place a trade. How it gets built, four things that went wrong, and what it can’t do.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03160d">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://swaglordprime.github.io/grimoire.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://swaglordprime.github.io/grimoire.html">
+<meta property="og:title" content="GRIMOIRE: an investing app that holds me to my own rules">
+<meta property="og:description" content="No AI can place a trade. Five rules, how it gets built, four things that went wrong, and what it can’t do.">
+<meta property="og:image" content="https://swaglordprime.github.io/images/card-grimoire.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grimoire in green blackletter. Under it: An investing app that holds me to my own rules. A law book in a judge’s wig holds up a gavel. On the card before him: Buy on a hot tip? REFUSED.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="grimoire.css">
+<script>/* one pixel of the art is a whole number of the screen's own. The stylesheet manages that on most screens, this on all of them (the same widths as there) */
+(() => { const root = document.documentElement, set = (k, v) => root.style.setProperty(k, `${v}px`), fit = () => { const w = innerWidth, h = innerHeight, r = devicePixelRatio || 1, want = w < 600 ? root.clientWidth / 125 : h <= 500 && w < 1200 ? 2 : w < 740 ? 3 : w < 900 ? 4 : w < 1200 ? 3 : w < 1500 ? 4 : 5, px = Math.max(1, Math.floor(want * r + 0.02)); set('--dot', px / r); set('--half', Math.max(1, Math.floor(px / 2)) / r); }; root.classList.add('js'); fit(); addEventListener('resize', fit); })();</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the full story</a>
+<header>
+  <div class="pic"><div class="in"><h1>GRIMOIRE</h1><div class="judge" role="img" aria-label="A law book in a judge’s wig, staring at you"><i></i><b></b></div></div></div>
+  <div class="strip"><div class="in"><p>An investing app that holds me to my own rules. No AI can place a trade.</p></div></div>
+  <p class="say">Ideas were never the hard part.</p>
+</header>
+
+<main id="main" class="page">
+
+<section aria-label="In short">
+  <p>The hard part is following my own rules. So this isn’t a trading bot. It slows me down on a bad day, keeps a record I can’t quietly edit, and gets in the way of decisions I’d regret.</p>
+  <dl class="who">
+    <div><dt>I set</dt><dd>The rules. I approve every plan.</dd></div>
+    <div><dt>Agents wrote</dt><dd>The code. A different agent tries to prove it wrong.</dd></div>
+    <div><dt>Status</dt><dd>Being built. Private, one user, on my home server since August&nbsp;2026.</dd></div>
+  </dl>
+</section>
+
+<section aria-labelledby="h-no">
+  <h2 id="h-no">What it refuses</h2>
+  <div>
+    <ul class="refuse">
+      <li><span>30<small>days</small></span><div><b>A review is late.</b> Every stock I hold gets one after 30&nbsp;days. One late review blocks every new plan, for any stock.</div></li>
+      <li><span>48<small>hours</small></span><div><b>A tip is fresh.</b> Anything I log from someone else has to wait.</div></li>
+      <li><span>?<small>source</small></span><div><b>A tip has no source.</b> Its 48&nbsp;hours never start.</div></li>
+    </ul>
+    <p>A refused plan isn’t saved. One that passes records the price I planned, the price right now, how it sits against my size limits, and my mood from 1&nbsp;to&nbsp;5. After the review, moods get lined up with grades.</p>
+  </div>
+  <figure><img src="images/grimoire-refused.webp" width="1134" height="793" loading="lazy" alt="Two pieces of one screen. A red bar says: refused, rule 2, the LANTERN 30-day review is 4 days overdue, no new Pre-Trade Brief for any ticker until the scoreboard is settled. Below it, where the form would be: the door is shut, nothing can be logged past the door."><figcaption>The real app, <span class="nb">made-up</span> companies, figures cut out. Its “rule&nbsp;2” is a trading rule, not one of the five below.</figcaption></figure>
+</section>
+
+<section aria-labelledby="h-rules">
+  <h2 id="h-rules">Five rules that never bend</h2>
+  <ol class="num">
+    <li><b>No AI trades or moves money.</b> Agents read, analyze and suggest price alerts.</li>
+    <li><b>I decide. Orders are mine.</b> Agents advise and argue.</li>
+    <li><b>Nothing trades on its own.</b> Scheduled jobs update prices, keep records and run practice desks with pretend money.</li>
+    <li><b>The record only grows.</b> Mistakes get corrected in the open, never rewritten.</li>
+    <li><b>Checking never gets cut.</b> When time or budget runs short, we drop polish first, then features.</li>
+  </ol>
+</section>
+
+<section id="try" aria-labelledby="h-try">
+  <h2 id="h-try">Try to break rule four</h2>
+  <div>
+    <p>The code is private, so most of this page is my word. This part you can check. The app keeps its record in SQLite, a database that is one file. Two small rules inside it, called triggers, and one setting refuse every edit. Here’s the same thing with <span class="nb">made-up</span> data, to paste into any SQLite&nbsp;shell.</p>
+    <div class="shell">
+      <ul>
+        <li><b>Edit it</b><span class="no">Refused</span></li>
+        <li><b>Delete it</b><span class="no">Refused</span></li>
+        <li><b>Swap it</b><span class="no">Refused</span></li>
+        <li><b>Add a correction</b><span class="yes">Saved</span></li>
+      </ul>
+      <div class="sql">
+        <details>
+          <summary><span>The SQL</span></summary>
+          <pre><code>PRAGMA recursive_triggers = ON;
+CREATE TABLE picks (
+  id INTEGER PRIMARY KEY,
+  day TEXT, stance TEXT, note TEXT);
+CREATE TRIGGER no_edit
+BEFORE UPDATE ON picks BEGIN
+  SELECT RAISE(ABORT, 'no edits');
+END;
+CREATE TRIGGER no_delete
+BEFORE DELETE ON picks BEGIN
+  SELECT RAISE(ABORT, 'no deletes');
+END;
+INSERT INTO picks (day, stance, note)
+VALUES ('2026-12-01', 'hold', 'first');
+
+-- edit it, delete it, swap it
+UPDATE picks SET stance = 'sell'
+WHERE id = 1;
+DELETE FROM picks WHERE id = 1;
+INSERT OR REPLACE INTO picks
+VALUES (1, '2026-12-01', 'sell', 'first');
+
+-- add a correction, read the record
+INSERT INTO picks (day, stance, note)
+VALUES ('2026-12-02', 'sell', 'corrects 1');
+SELECT * FROM picks;</code>
+<samp>1|2026-12-01|hold|first
+2|2026-12-02|sell|corrects 1</samp></pre>
+        </details>
+        <button class="key" type="button" data-copy hidden>Copy it</button>
+      </div>
+    </div>
+    <p>That stops a quiet edit, and a bug in the app’s own code. It doesn’t stop someone who has the file and takes a trigger out, or opens it with the setting&nbsp;off.</p>
+  </div>
+  <figure><img src="images/grimoire-corrected.webp" width="640" height="243" loading="lazy" alt="The app’s record in two pieces, the columns with figures cut out. The first LANTERN buy is still there, marked corrected. Two new rows, marked correction row, take it back and enter it again."><figcaption>The record after a wrong price was fixed, with <span class="nb">made-up</span> trades. Nothing was erased.</figcaption></figure>
+</section>
+
+<section aria-labelledby="h-loop">
+  <h2 id="h-loop">How it gets built</h2>
+  <div>
+    <ol class="num">
+      <li class="me"><b>Plan</b> Green is me. What ships, what doesn’t, every test by name, every rule that applies. An agent new to the chat must understand it. <span class="nb">No yes, no build.</span></li>
+      <li><b>Build</b> An agent does it, in Python and SQLite with the Claude API. One by default, three at most. The core first, looks last.</li>
+      <li><b>Check</b> A second agent, never a builder, doubts every claim. It reruns the tests, reads the code, then breaks things to see if the tests notice.</li>
+      <li class="me"><b>Decide</b> Me again. Nothing goes live or touches money until I say so.</li>
+    </ol>
+    <p>Cheaper models write the code. The strongest settle the money math in the plan and check the result, which has to match fixed examples exactly. Small local ones do bulk work a program can check, never a review. Notes are rewritten last, so the next session starts from what’s true.</p>
+  </div>
+</section>
+
+<section aria-labelledby="h-wrong">
+  <h2 id="h-wrong">Went wrong</h2>
+  <div class="cases" tabindex="0" role="group" aria-label="Four things that went wrong">
+    <article>
+      <p class="huge">7/9</p>
+      <h3>Tests that didn’t notice</h3>
+      <p>A second agent broke, in a copy, the exact thing each of nine new tests was there to guard. Seven still said ok.</p>
+      <p class="now">Now no test counts until someone has watched it fail.</p>
+    </article>
+    <article>
+      <p class="huge">+55%</p>
+      <h3>A deposit that looked like profit</h3>
+      <p>It was +5%: 1,000 on Monday, 500 paid in, 1,550 on Tuesday, in <span class="nb">made-up</span> numbers. Values had a time, deposits only a date, so they never matched. Easy test data let it pass.</p>
+      <p class="now">Now test data is shaped exactly like what the app writes.</p>
+    </article>
+    <article>
+      <p class="huge">0</p>
+      <h3>People who heard the alarm</h3>
+      <p>Real failures went into a daily digest that looked like the <span class="nb">all-clear,</span> or to a phone alert nobody had signed up for.</p>
+      <p class="now">Now a report only counts if it reaches someone.</p>
+    </article>
+    <article>
+      <p class="huge">8</p>
+      <h3>False findings in one week</h3>
+      <p>The checker needed checking: they were wrong or out of date. Looking again caught every one.</p>
+      <p class="now">Now a finding is a guess until it shows how it was measured.</p>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="h-limits">
+  <h2 id="h-limits">What it can’t do</h2>
+  <div>
+    <ul class="dots">
+      <li><b>Stop me trading somewhere else.</b></li>
+      <li><b>Stop every bad plan.</b> One over my size limits gets marked, a bad mood gets written down. Neither blocks it.</li>
+      <li><b>Show that it works.</b> That takes years of graded decisions, and I have months. The practice desks prove nothing.</li>
+    </ul>
+    <p>It’s built for me first. I’d share it, as open source or a paid tier, only after it has proven itself in real use.</p>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="pic"><div class="in"><div class="judge" aria-hidden="true"><i></i><b></b></div></div></div>
+  <div class="strip"><div class="in"><p>Need an AI tool built, or&nbsp;kept&nbsp;running? I work remotely.</p><div class="keys"><a class="key main" href="index.html#contact">Work with me</a><a class="key" href="index.html#live-translator">Next channel</a></div></div></div>
+  <p class="end"><a href="https://github.com/SwagLordPrime">SwagLordPrime</a>. Built with Claude Code, served by GitHub Pages. Published November&nbsp;30,&nbsp;2026, updated December&nbsp;23,&nbsp;2026.</p>
+</footer>
+<nav class="way" aria-label="Back to the site"><div class="in"><a href="index.html#grimoire"><i></i>Back to the site</a></div></nav>
+<script>
+// The page is whole without this. It gives the judge eyes that follow, seats the words on their keys, and copies the test.
+(() => {
+  const $$ = (s) => [...document.querySelectorAll(s)], root = document.documentElement, faces = $$('.judge i'), px = (v) => parseFloat(getComputedStyle(root).getPropertyValue(v));
+  let off = false; try { off = !!localStorage.getItem('primetime-still'); } catch { /* the reader's browser keeps nothing */ } const still = () => off || !matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  // his face, as in src/ch/grimoire/set.js: 0 to 8 look around, 9 is a blink, 10 looks down, 13 is halfway
+  const look = (f, n) => { if (f.now !== n) f.style.setProperty('--look', f.now = n); }, third = (v, k) => (v < -k ? 0 : v > k ? 2 : 1); let at = null, shut = 0;
+  const see = () => faces.forEach((f, i) => { const r = f.getBoundingClientRect(); if (shut) return look(f, shut); if (still() || !at) return look(f, i ? 10 : 4); look(f, third((at.y - r.top - r.height * 0.4) / r.height, 0.55) * 3 + third((at.x - r.left - r.width / 2) / r.width, 0.35)); });
+  addEventListener('pointermove', (e) => { at = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null; see(); }, { passive: true });
+  const blink = () => { if (!still() && !document.hidden) [[13, 0], [9, 90], [13, 360], [0, 520]].forEach(([n, t]) => setTimeout(() => { shut = n; see(); }, t)); setTimeout(blink, 3500 + Math.random() * 3500); }; setTimeout(blink, 2600); see();
+  // a key ends on the grid and its word starts on a pixel, as in src/engine.js
+  const seat = () => { const U = px('--dot'), P = px('--half'), keys = $$('.key').filter((k) => k.offsetParent); for (const k of keys) k.classList.add('bare'); const w = keys.map((k) => k.getBoundingClientRect().width);
+    for (const k of keys) { k.classList.remove('bare'); k.style.minWidth = ''; k.style.setProperty('--l', `${5 * U}px`); k.style.setProperty('--r', `${5 * U}px`); } const now = keys.map((k) => k.getBoundingClientRect().width);
+    keys.forEach((k, i) => { const wide = Math.ceil((now[i] - 0.05) / U) * U, free = wide - w[i], l = Math.max(0, Math.round(free / 2 / P) * P); if (wide - now[i] > 0.05) k.style.minWidth = `${wide}px`; k.style.setProperty('--l', `${l}px`); k.style.setProperty('--r', `${Math.max(0, free - l)}px`); }); };
+  const key = document.querySelector('[data-copy]'), word = key.textContent; key.hidden = false; key.setAttribute('aria-live', 'polite');
+  // the old way first: it answers at once, also inside another page. The new one can wait for a permission forever, so it gets half a second. If neither works, the text is there and marked
+  key.addEventListener('click', async () => {
+    const code = document.querySelector('#try code'), text = `${code.textContent}\n`, t = Object.assign(document.createElement('textarea'), { value: text, readOnly: true }); let ok = false;
+    t.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'; document.body.append(t); t.select(); t.setSelectionRange(0, text.length); try { ok = document.execCommand('copy'); } catch { /* not in this browser */ } t.remove(); key.focus({ preventScroll: true });
+    if (!ok) ok = await Promise.race([(async () => { await navigator.clipboard.writeText(text); return true; })().catch(() => false), new Promise((k) => setTimeout(k, 500, false))]);
+    if (!ok) { code.closest('details').open = true; getSelection().selectAllChildren(code); }
+    key.textContent = ok ? 'Copied' : 'Not copied'; seat(); clearTimeout(key.back); key.back = setTimeout(() => { key.textContent = word; seat(); }, 2200);
+  });
+  const row = document.querySelector('.cases'), fit = () => { seat(); row.tabIndex = row.scrollWidth > row.clientWidth + 1 ? 0 : -1; }; // the row of cards is a stop on the keyboard's way only where it moves
+  fit(); addEventListener('resize', fit); document.fonts?.ready.then(seat);
+})();
+</script>
+</body>
+</html>
