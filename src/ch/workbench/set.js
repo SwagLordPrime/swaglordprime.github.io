@@ -47,7 +47,7 @@ PT.set('workbench', (() => {
 
   // ── one field, for one size of screen. A long sum, so it can be had in steps ──
   function* field(canvas, W, H, edge) { // edge: where the title's drawing starts, from the left
-    const wide = W > 200, low = !wide && H < 165, [from, tw, th, tall] = PLAN[wide ? 2 : low ? 1 : 0], title = { x: edge, y: low ? 4 : 7, w: tw, h: th }, under = title.y + th; // the title stands in the sky
+    const wide = W > 200, low = !wide && H < 150, [from, tw, th, tall] = PLAN[wide ? 2 : low ? 1 : 0], title = { x: edge, y: low ? 6 : 7, w: tw, h: th }, under = title.y + th; // the title stands in the sky
     const hz = wide ? Math.max(48, Math.round(H * 0.3)) : Math.max(Math.round(H * 0.385), under + 40), deep = H - hz, z0 = wide ? 0.13 : Math.max(0.13, clamp((under + 48 - hz) / deep) ** (1 / 1.35)); // z0: how far away he starts, so that his horns are under the title
     const R = Math.round(clamp(deep / 7.4, 13, 20)), C = Math.ceil(W / CELL) + 1, N = R * C, off = Math.floor((C * CELL - W) / 2), mid = Math.round(W * (wide ? 0.58 : 0.5));
     const yOf = (d) => hz + deep * clamp(d) ** 1.35, rowAt = (y) => clamp(Math.floor(clamp((y - hz) / deep) ** (1 / 1.35) * R), 0, R - 1), colAt = (x) => clamp(Math.floor((x + off) / CELL), 0, C - 1);

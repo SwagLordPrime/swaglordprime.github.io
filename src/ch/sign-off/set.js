@@ -4,7 +4,7 @@
 PT.set('sign-off', (() => {
   const FLOOR = 71, KNOB = 32, CAT = [-10, -49], BED = -41; // in pixels of the art, from the middle of the glass: what a creature stands on, how far right it can go, the point between the cat's eyes, the place beside her
   const root = document.documentElement, tint = document.querySelector('meta[name=theme-color]'), wait = function* (s) { while (s > 0) s -= yield; };
-  const START = ['That was everything.', 'The red knob switches it off.'], DARK = ['The red knob switches it on.'], ALONE = ['You could draw it a friend.'], SHOWN = ['That’s the line you drew.'], FRIEND = ['The cat has a friend now.', 'The red knob switches it off.'];
+  const START = ['That was everything.', 'The red knob turns the TV off.'], DARK = ['The red knob turns the TV on.'], ALONE = ['You could draw it a friend.'], SHOWN = ['That’s the line you drew.'], FRIEND = ['The cat has a friend now.', 'The red knob turns the TV off.'];
 
   return {
     mount(el, pt) {

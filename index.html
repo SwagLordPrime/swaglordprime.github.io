@@ -30,7 +30,9 @@ let px = Math.max(1, Math.floor((wide ? Math.min(w / 320, reel && !low ? h / 189
 while (low && px > 1 && (144 + Math.max(24, whole(54, px / r)) + foot(px / r)) * px / r > h) px--;
 const dot = px / r, half = Math.max(1, Math.floor(px / 2)) / r, col = wide ? 284 : 111, high = Math.max(wide ? 13 : 16, whole(44, dot)), mid = Math.floor((high - 9) / 2), m = Math.max(3, Math.floor((w / dot - col) / 2)) * dot;
 set('--dot', dot); set('--half', half); set('--m', m); set('--e', Math.max(3 * dot, w - m - col * dot)); set('--high', high * dot); set('--mid', mid * dot); set('--out', (high - 9 - mid) * dot); set('--dial', foot(dot) * dot);
-root.classList.toggle('reel', reel); root.classList.toggle('low', low); return { w, h, dot, half, wide, reel };
+root.classList.toggle('reel', reel); root.classList.toggle('low', low);
+const type = Math.min(18, Math.max(15, 5 * dot)), lead = Math.max(24, 9 * dot) * (col * dot < 290 ? 2 : 1), lines = (pic, air) => Math.floor((h - (foot(dot) + high + pic + air) * dot - lead) / (type * 1.4) + 0.01), tight = !wide && reel && lines(152, 18.5) < 4;
+const fits = (pic, n) => wide || !reel || lines(pic, tight ? 11.5 : 18.5) * Math.floor(col * dot / type / 0.475) > n; root.classList.toggle('tight', tight); root.dataset.say = low ? 0 : fits(144, 155) ? 3 : fits(136, 118) ? 2 : fits(136, 74) ? 1 : 0; return { w, h, dot, half, wide, reel };
 };
 if (plain) { root.classList.add('plain'); return PTfit(); } root.classList.add('js'); PTfit();
 const there = location.hash.length > 1; root.classList.add(there ? 'there' : 'front');
@@ -76,7 +78,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       <p class="said pxb"><span class="tip" aria-hidden="true" hidden>Tap to attack</span><span class="news" role="status">Warkiln against Voltwraith.</span></p>
     </div>
     <div class="third">
-      <p class="line">A monster-collecting game you can play right here.</p>
+      <p class="line">A monster-collecting browser game.</p><p class="why">Grass burns and water carries lightning, so the ground matters. <span class="all">In tests, a computer player won 57 fights in 100. Using the ground, it won 82.</span></p>
       <div class="keys"><a class="key main" href="scoria/">Play it</a><button class="key" type="button" data-more>More</button></div>
     </div>
   </div>
@@ -94,7 +96,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
           <p>You’re a fighter for hire in the ruins after a war. Collect monsters, fight for pay, try not to go broke. Fights run in real time, on ground that burns, floods and carries lightning.</p>
           <dl class="who">
             <div><dt>I set</dt><dd>The world, the creatures, and that the ground has to&nbsp;matter.</dd></div>
-            <div><dt>Agents wrote</dt><dd>29,000 lines of game, and 15,000&nbsp;to test it. Bots that ignore the ground win 57&nbsp;in&nbsp;100. Bots that use it win&nbsp;82.</dd></div>
+            <div><dt>Agents wrote</dt><dd>29,000 lines of game, and 15,000&nbsp;to test it. The 82 and the 57 come from there: bots that play one even fight after&nbsp;another.</dd></div>
             <div><dt>Went wrong</dt><dd>Winning a duel paid nothing. Every test passed. Playing it caught&nbsp;it.</dd></div>
             <div><dt>Status</dt><dd>Playable, and still being built. Its code is private for&nbsp;now.</dd></div>
             <div><dt>Source</dt><dd>The first version: finished, with fights in&nbsp;turns.</dd></div>
@@ -119,7 +121,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       <p class="sr" role="status"></p>
     </div>
     <div class="third">
-      <p class="line"><span>What I’m making now.</span> <span>This is a SCORIA test fight.</span></p>
+      <p class="line">What I’m building now.</p><p class="why">More SCORIA comes first: a second region and more story. <span class="two">Party games and a D&amp;D map already work, in private.</span> <span class="all">Still on paper: a portable console.</span></p>
       <div class="keys"><button class="key main" type="button" data-more>What else I’m making</button></div>
     </div>
   </div>
@@ -153,19 +155,19 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
         <p class="ask">Draw one line</p>
         <p class="end"></p>
         <p class="hit" aria-hidden="true">Strike 1</p>
-        <picture><source media="(min-aspect-ratio: 9/10)" srcset="images/critter-still-wide.png"><source media="(min-aspect-ratio: 10/17) and (max-width: 500px)" srcset="images/critter-still-low.png"><img loading="lazy" class="still" src="images/critter-still.png" alt="One drawn line, and what became of it: a small blue creature that stands on four legs."></picture>
+        <picture><source media="(min-aspect-ratio: 9/10)" srcset="images/critter-still-wide.png"><source media="(min-aspect-ratio: 7/12) and (max-width: 500px)" srcset="images/critter-still-low.png"><img loading="lazy" class="still" src="images/critter-still.png" alt="One drawn line, and what became of it: a small blue creature that stands on four legs."></picture>
       </div>
       <div class="desk">
         <p class="say"></p>
         <div class="keys" hidden><button class="key main yes" type="button" hidden>Make it live</button><button class="key again" type="button" hidden>Again</button></div>
       </div>
       <p class="sr told" role="status"></p>
-      <ol class="how"><li>1 You draw one line.</li><li>2 One AI builds it.</li><li>3 Another AI tests it.</li><li>4 You make it live.</li></ol>
+      <ol class="how"><li>1 Draw a line.</li><li>2 One AI builds.</li><li>3 Another tests.</li><li>4 You approve.</li></ol>
       <i class="tag builder" aria-hidden="true">Builder</i><i class="tag checker" aria-hidden="true">Checker</i>
       <canvas class="air" aria-hidden="true"></canvas>
       <p class="band" data-n="0" aria-hidden="true"><i>L</i><i>I</i><i>V</i><i>E</i></p>
     </div>
-    <div class="third"><p class="line">AI agents pick up jobs. A different agent has to check them.</p>
+    <div class="third"><p class="line">A shared to-do list for AI agents.</p><p class="why">AI says “done” too easily, so here no agent can approve its own work. <span class="two">A second agent has to check it.</span> <span class="all">Its own later upgrades were built this way.</span></p>
       <div class="keys"><button class="key" type="button" data-more>How it works</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="common-room-m">
@@ -192,7 +194,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
             <div><dt>I set</dt><dd>Who may do what, and what always comes to me. A failed check is a strike, and two strikes stop a job until I restart it.</dd></div>
             <div><dt>Agents wrote</dt><dd>About 18,000&nbsp;lines of Python and 31,600&nbsp;lines of tests. <a href="https://github.com/SwagLordPrime/common-room-showcase/blob/main/common_room/store.py#L712">One line</a> says: “The builder cannot accept its own work.”</dd></div>
             <div><dt>Went wrong</dt><dd>The checking got bigger than the work. Now anything that can be undone gets one test run and one review.</dd></div>
-            <div><dt>Status</dt><dd>Off for now. It ran from September to early December&nbsp;2026, with breaks.</dd></div>
+            <div><dt>Status</dt><dd>It has run on my own PC since September&nbsp;2026, with&nbsp;breaks.</dd></div>
           </dl>
           <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/common-room-showcase">Source</a><a class="key" href="https://github.com/SwagLordPrime/common-room-showcase/blob/main/CASE_STUDY.md">The full story</a></div>
         </div>
@@ -219,8 +221,8 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
         <p class="sr" role="status"></p>
       </div>
     </div>
-    <div class="third"><p class="line"><span>An investing app that holds me to my own rules.</span> <span>No AI can place a trade.</span></p>
-      <div class="keys"><a class="key main" href="grimoire.html">The full story</a><button class="key" type="button" data-more>More</button></div></div>
+    <div class="third"><p class="line">An investing app that can tell me no.</p><p class="why">A hot tip has to wait two days. One late review blocks every new plan. <span class="two">AI can argue with me, but it can’t trade.</span> <span class="all">One user: me.</span></p>
+      <div class="keys"><a class="key main" href="grimoire.html">Case study</a><button class="key" type="button" data-more>More</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="grimoire-m"><header><h3 class="mark" id="grimoire-m" style="--w:111;--h:26;--art:url(images/grimoire-name.png)">GRIMOIRE</h3></header><div>
     <div class="two">
@@ -235,7 +237,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
           <div><dt>Went wrong</dt><dd>A second agent broke nine things on purpose, in a copy. Seven of the nine tests for them still said&nbsp;ok.</dd></div>
           <div><dt>Status</dt><dd>Being built. Private, one user, on my home server since August&nbsp;2026.</dd></div>
         </dl>
-        <div class="keys"><a class="key main" href="grimoire.html">The full story</a></div>
+        <div class="keys"><a class="key main" href="grimoire.html">Case study</a></div>
       </div>
     </div>
   </div></dialog>
@@ -256,7 +258,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       </div>
       <p class="sr" role="status"></p>
     </div>
-    <div class="third"><p class="line">An iPhone widget that starts a live translation.</p>
+    <div class="third"><p class="line">An iPhone widget for live translation.</p><p class="why">Pick a language, and Claude opens ready to interpret. <span class="two">Widgets can’t be shared, so mine is a message.</span> <span class="all">Paste it into Claude to get your own.</span></p>
       <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/live-translator-widget">Get it</a><button class="key" type="button" data-more>More</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="live-translator-m"><header><h3 class="mark" id="live-translator-m" style="--w:111;--h:26;--art:url(images/translator-title.png)">Live Translator</h3></header><div>
@@ -264,7 +266,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       <div>
         <figure><div class="hold" role="img" aria-label="A hand holds an iPhone. The widget is on the screen in two sizes, saying hello in Spanish and in Japanese, and the thumb is on Translate."><i></i><img src="images/translator-widget.webp" width="820" height="830" alt="" loading="lazy"><i></i></div>
           <figcaption><span>The widget is drawn by its own code.</span> <span>The phone is only a&nbsp;picture.</span></figcaption></figure>
-        <div><p>It’s a widget for Claude, the AI app. Pick a language, tap Translate, and Claude starts interpreting between you and the person in front of&nbsp;you.</p>
+        <div><p>It’s a widget for Claude, the AI app. Tap Translate, and Claude opens ready to&nbsp;interpret.</p>
           <p>Claude can make you a widget, but it can’t share one. So this is the whole widget as one message. Copy it, paste it into your own Claude, and you get your own private&nbsp;copy.</p></div>
       </div>
       <div>
@@ -299,11 +301,11 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
         <button class="key" type="button" aria-pressed="false" aria-label="How long do backups stay?">Backups</button>
       </div>
     </div>
-    <div class="third"><p class="line"><span>One memory for my AI tools.</span> <span>It names the file it read.</span></p>
+    <div class="third"><p class="line">A shared memory for my AI tools.</p><p class="why">Every new AI chat started from zero. So I built one place they can ask. <span class="two">Each answer names the note it came from.</span> <span class="all">It can’t change my notes.</span></p>
       <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/estate-memory">The code</a><button class="key" type="button" data-more>More</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="estate-memory-m"><header><h3 class="mark" id="estate-memory-m" style="--w:150;--h:20;--art:url(images/memory-title-sheet.png)">Estate Memory</h3></header><div>
-    <p>Every new chat forgot what we decided. So I built one place my AI tools can&nbsp;ask.</p>
+    <p>How a question finds the right&nbsp;note:</p>
     <div class="two">
       <ol>
         <li><i class="see cut" aria-hidden="true"><i></i></i>Every note is cut into short passages. Each one keeps its&nbsp;headings.</li>
@@ -332,7 +334,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       <p class="sr" role="status"></p>
     </div>
     <div class="third">
-      <p class="line"><span>The home server my apps run on.</span> <span>Strangers stay out.</span></p>
+      <p class="line">The home server my apps run on.</p><p class="why">This old PC runs 26 programs, plus backups. Strangers stay out. <span class="two">From outside, only a private connection works.</span></p>
       <div class="keys"><button class="key main try" type="button">Open it</button><button class="key" type="button" data-more>More</button></div>
     </div>
   </div>
@@ -345,7 +347,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
           <li>The apps I use at home, GRIMOIRE among them</li>
           <li>The search behind Estate Memory</li>
           <li>Backups, file sync, and an app that watches the&nbsp;others</li>
-          <li>26&nbsp;programs in all, counted December&nbsp;2,&nbsp;2026. Some apps need several.</li>
+          <li>26&nbsp;programs, counted December&nbsp;2,&nbsp;2026. Some apps need several. GRIMOIRE and the backups come on&nbsp;top.</li>
         </ul></div>
       </div>
       <div>
@@ -380,7 +382,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       </div>
     </div>
     <div class="third">
-      <p class="line">A home screen that admits what it doesn’t know.</p>
+      <p class="line">A status screen for my home apps.</p><p class="why">It’s built to show which ones work, and when each was last checked. <span class="two">After a day, an OK turns into “no reading.”</span> <span class="all">An old OK proves nothing.</span></p>
       <div class="keys"><a class="key main" href="hub/">Try it</a><button class="key" type="button" data-more>More</button></div>
     </div>
   </div>
@@ -391,7 +393,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
         <figure><img src="images/mylife-gym.webp" width="975" height="1080" loading="lazy" alt="The gym page of the real app. State: none. Last check: never. Link: none."><figcaption>The real gym page. The big word is&nbsp;“training”.</figcaption></figure>
       </div>
       <div>
-        <p>A phone home screen for the apps I use at home. One rule: no OK without the time of the check, and after a day it goes out. A green light you can’t trust teaches you to ignore&nbsp;it.</p>
+        <p>It’s one page on my phone for the apps I use at home. Every screen of it keeps the same rule: no OK without the time of the&nbsp;check.</p>
         <dl class="who">
           <div><dt>I set</dt><dd>The screens, the look, and what the hub may and may not&nbsp;claim.</dd></div>
           <div><dt>Agents wrote</dt><dd>All of it. All 35&nbsp;tests passed on December&nbsp;23,&nbsp;2026.</dd></div>
@@ -415,12 +417,12 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
         <li><a href="#proof-hub" aria-label="MyLife Hub: 35 of 35 tests passed. The command"><b>MyLife Hub</b><span class="flaps" aria-hidden="true"><i style="--n:10"></i><i style="--n:10"></i><i style="--n:2"></i><i style="--n:4"></i></span><em><span>of 35</span> <span>passed</span></em><s>0 failed</s></a><p class="back"><span>node --test</span> <span>None failed.</span></p></li>
       </ol>
     </div>
-    <div class="third"><p class="line"><span>How many tests pass.</span> <span>Any programmer can run them.</span></p>
+    <div class="third"><p class="line">Four projects whose tests you can run.</p><p class="why">AI wrote the code, so don’t take my word for it. <span class="two">1,741&nbsp;of&nbsp;1,871 tests pass.</span> <span class="all">The other 130 need files I left out, or my own setup.</span></p>
       <div class="keys"><button class="key" type="button" data-more>The commands</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="proof-m"><header><h3 class="mark" id="proof-m">Proof</h3></header>
     <div>
-      <p>A test is a small program that checks one thing. If it fails, that thing is broken, or something it needs is&nbsp;missing.</p>
+      <p>A test is a small program. If it fails, the thing it checks is broken, or something it needs is&nbsp;missing.</p>
       <p>All four were last run on December&nbsp;23, 2026, on Linux. To run them yourself you need three free programs: Git, Node and Python. Nothing else gets installed. On Windows, use Git&nbsp;Bash. A run takes about a minute, Common Room’s about&nbsp;15.</p>
       <section id="proof-scoria" aria-labelledby="proof-scoria-h">
         <h4 id="proof-scoria-h">SCORIA <span>10 of 10</span></h4>
@@ -479,7 +481,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       </div>
       <p class="sr" role="status"></p>
     </div>
-    <div class="third"><p class="line">How a build runs, and which steps are mine.</p>
+    <div class="third"><p class="line">My rules for building with AI.</p><p class="why">One AI builds, another checks, and I decide. <span class="all">The checker once broke the code nine ways, to test nine tests. Seven noticed nothing.</span></p>
       <div class="keys"><button class="key main" type="button" data-more>The rules</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="rules-m"><header><h3 class="mark" id="rules-m">House rules</h3></header>
@@ -511,8 +513,8 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       <h2 id="infomercial-t"><span class="sr">39 questions</span><picture><source media="(min-aspect-ratio: 9/10)" srcset="images/questions-title-wide.png"><img loading="lazy" class="art title" src="images/questions-title.png" alt=""></picture></h2>
       <div class="lamps"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i></div>
       <div class="board">
-        <p class="model">The one I picked</p>
-        <p class="date">June’s&nbsp;version</p>
+        <p class="model">The AI I picked</p>
+        <p class="date">June&nbsp;2026</p>
         <p class="quiz" aria-hidden="true"><span></span><span></span></p>
         <p class="got" aria-hidden="true"><i></i><b></b></p>
         <p class="none"><span class="sr">0 wrong</span><i class="count"></i><i class="word"></i></p>
@@ -520,15 +522,15 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
         <p class="sr said" role="status"></p>
       </div>
     </div>
-    <div class="third"><p class="line"><span>I quizzed an AI on long documents.</span> <span>I knew the answers.</span></p>
+    <div class="third"><p class="line">How I chose an AI for a document tool.</p><p class="why">Two AIs, 39 questions I knew the answers to. <span class="two">The cheaper one: 34 right, 3 partly, 2 wrong with full confidence.</span> <span class="all">My pick: 31 right, 8 partly, 0 wrong.</span></p>
       <div class="keys"><button class="key main other" type="button">The cheaper AI</button><button class="key" type="button" data-more>More</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="infomercial-m"><header><h3 class="mark" id="infomercial-m">39 questions</h3></header>
     <div>
       <div class="two">
         <div>
-          <section class="race"><h4>The one I picked</h4><p class="bar" aria-hidden="true"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i></p><p>31 right, 8 partly right, <b>0&nbsp;wrong</b></p></section>
-          <section class="race"><h4>The cheaper AI</h4><p class="bar" aria-hidden="true"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="bad"></i><i class="bad"></i></p><p>34 right, 3 partly right, <b>2&nbsp;wrong</b></p></section>
+          <section class="race"><h4>The AI I picked: Claude Opus&nbsp;4.8</h4><p class="bar" aria-hidden="true"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="half"></i></p><p>31 right, 8 partly right, <b>0&nbsp;wrong</b></p></section>
+          <section class="race"><h4>The cheaper AI: Claude&nbsp;Haiku</h4><p class="bar" aria-hidden="true"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="bad"></i><i class="bad"></i></p><p>34 right, 3 partly right, <b>2&nbsp;wrong</b></p></section>
           <section><h4>The two it got wrong</h4>
             <ul><li>“I replaced my garage door. Do I still need approval?” The answer is yes. It got that&nbsp;wrong.</li>
               <li>“Can I put a doorbell camera by my front door?” The documents don’t say. It got that wrong&nbsp;too.</li></ul>
@@ -563,7 +565,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
       </form>
       <i class="arm"></i><i class="air"></i>
     </div>
-    <div class="third"><p class="line" role="status">Need an AI tool built, or&nbsp;kept&nbsp;running? I work remotely.</p>
+    <div class="third"><p class="line" role="status">Need an AI tool built or kept running?</p><p class="why" role="status">I can build a small tool or an assistant that answers from your documents. <span class="two">I work remotely and reply on GitHub.</span> <span class="all">Posts there are public.</span></p>
       <div class="keys"><a class="key main" href="https://github.com/SwagLordPrime/SwagLordPrime/issues/new" target="_blank" rel="noopener">Write to me</a><button class="key" type="button" data-more>What I do</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="contact-m"><header><h3 id="contact-m">What I do</h3></header>
@@ -596,7 +598,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
         <button class="n-knob" type="button" aria-label="Switch the television off"></button>
       </div>
     </div>
-    <div class="third"><p class="line"><span>That was everything.</span> <span>The red knob switches it off.</span></p>
+    <div class="third"><p class="line"><span>That was everything.</span> <span>The red knob turns the TV off.</span></p>
       <div class="keys"><a class="key main" href="#card">Back to the start</a><button class="key" type="button" data-more="sign-off-keep" hidden>Keep it</button><button class="key" type="button" data-more>Credits</button></div></div>
   </div>
   <dialog class="sheet wide" aria-labelledby="sign-off-m"><header><h3 id="sign-off-m">Credits</h3></header><div><div class="two">
@@ -640,7 +642,7 @@ if (!calm && !there && !args.has('still') && !back && root.classList.contains('r
 <p id="name" aria-hidden="true"><b></b></p>
 <dialog id="guide" aria-labelledby="guide-t">
   <div class="top"><h2 id="guide-t">All channels</h2><button id="shut" class="x" type="button" aria-label="Close"></button></div>
-  <ol class="listing"><li><a href="#scoria" style="--c:#ff5a1f;--i:#140a08"><i aria-hidden="true">S</i><b>SCORIA</b><span>A monster game<em>Playable</em></span></a></li><li><a href="#workbench" style="--c:#ffcc00;--i:#221100"><i aria-hidden="true">W</i><b>Up next</b><span>What I’m making now<em>Being built</em></span></a></li><li><a href="#common-room" style="--c:#33ccff;--i:#0a1838"><i aria-hidden="true">A</i><b>Common Room</b><span>Agents check agents<em>Draw a line</em></span></a></li><li><a href="#grimoire" style="--c:#00bb66;--i:#03160d"><i aria-hidden="true">G</i><b>GRIMOIRE</b><span>An investing app<em>Being built</em></span></a></li><li><a href="#live-translator" style="--c:#ff3388;--i:#fff6df"><i aria-hidden="true">L</i><b>Live Translator</b><span>An iPhone widget<em>Free to copy</em></span></a></li><li><a href="#estate-memory" style="--c:#ff9955;--i:#221155"><i aria-hidden="true">O</i><b>Estate Memory</b><span>A memory for AI tools<em>Built</em></span></a></li><li><a href="#vault" style="--c:#1128d6;--i:#ffffff"><i aria-hidden="true">R</i><b>The Vault</b><span>My home server<em>Private</em></span></a></li><li><a href="#mylife" style="--c:#f2382c;--i:#140303"><i aria-hidden="true">D</i><b>MyLife Hub</b><span>A home screen for my apps<em>Try it</em></span></a></li><li><a href="#proof" style="--c:#eeeedd;--i:#111111"><i aria-hidden="true">P</i><b>Proof</b><span>Tests you can run<em>Check it</em></span></a></li><li><a href="#rules" style="--c:#cc1111;--i:#fff6df"><i aria-hidden="true">R</i><b>House rules</b><span>Which steps are mine<em>Always on</em></span></a></li><li><a href="#infomercial" style="--c:#ffaa00;--i:#1b0f04"><i aria-hidden="true">I</i><b>39 questions</b><span>A test for an AI<em>June 2026</em></span></a></li><li><a href="#contact" style="--c:#88ddcc;--i:#16101c"><i aria-hidden="true">M</i><b>Mail</b><span>Work with me<em>Open</em></span></a></li><li><a href="#sign-off" style="--c:#8866ff;--i:#0e0626"><i aria-hidden="true">E</i><b>Good night</b><span>Credits, and the switch<em>The end</em></span></a></li></ol>
+  <ol class="listing"><li><a href="#scoria" style="--c:#ff5a1f;--i:#140a08"><i aria-hidden="true">S</i><b>SCORIA</b><span>A monster game<em>Playable</em></span></a></li><li><a href="#workbench" style="--c:#ffcc00;--i:#221100"><i aria-hidden="true">W</i><b>Up next</b><span>What I’m making now<em>Being built</em></span></a></li><li><a href="#common-room" style="--c:#33ccff;--i:#0a1838"><i aria-hidden="true">A</i><b>Common Room</b><span>Agents check agents<em>Draw a line</em></span></a></li><li><a href="#grimoire" style="--c:#00bb66;--i:#03160d"><i aria-hidden="true">G</i><b>GRIMOIRE</b><span>An investing app<em>Being built</em></span></a></li><li><a href="#live-translator" style="--c:#ff3388;--i:#fff6df"><i aria-hidden="true">L</i><b>Live Translator</b><span>An iPhone widget<em>Free to copy</em></span></a></li><li><a href="#estate-memory" style="--c:#ff9955;--i:#221155"><i aria-hidden="true">O</i><b>Estate Memory</b><span>A memory for AI tools<em>Built</em></span></a></li><li><a href="#vault" style="--c:#1128d6;--i:#ffffff"><i aria-hidden="true">R</i><b>The Vault</b><span>My home server<em>Private</em></span></a></li><li><a href="#mylife" style="--c:#f2382c;--i:#140303"><i aria-hidden="true">D</i><b>MyLife Hub</b><span>A status screen<em>Try it</em></span></a></li><li><a href="#proof" style="--c:#eeeedd;--i:#111111"><i aria-hidden="true">P</i><b>Proof</b><span>Tests you can run<em>Check it</em></span></a></li><li><a href="#rules" style="--c:#cc1111;--i:#fff6df"><i aria-hidden="true">R</i><b>House rules</b><span>Which steps are mine<em>Always on</em></span></a></li><li><a href="#infomercial" style="--c:#ffaa00;--i:#1b0f04"><i aria-hidden="true">I</i><b>39 questions</b><span>A test for an AI<em>June 2026</em></span></a></li><li><a href="#contact" style="--c:#88ddcc;--i:#16101c"><i aria-hidden="true">M</i><b>Mail</b><span>Work with me<em>Open</em></span></a></li><li><a href="#sign-off" style="--c:#8866ff;--i:#0e0626"><i aria-hidden="true">E</i><b>Good night</b><span>Credits, and the switch<em>The end</em></span></a></li></ol>
   <div id="tv" aria-hidden="true"><i class="glass"></i><i class="cat"></i><i class="tail"></i></div>
   <p id="about" aria-hidden="true"><b></b> <span></span></p>
   <div class="keys"><button id="mute" class="key" type="button">Sound: off</button><button id="hold" class="key" type="button">Motion: on</button></div>

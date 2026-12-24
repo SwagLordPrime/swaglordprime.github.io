@@ -3,7 +3,7 @@
    without a script or without motion are drawn by still.mjs, from the same creature. */
 #common-room { --sky: #1fb4ea; --navy: #0a1838; }
 #common-room .scene { background: var(--bg) 0 0 / calc(16 * var(--dot)) calc(16 * var(--dot)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%231fb4ea' d='M0 0h16v1H0zM0 1h1v15H0z'/%3E%3C/svg%3E"); }
-#common-room .pic { display: grid; grid-template: auto auto minmax(calc(11 * var(--dot)), 1fr) minmax(0, calc(var(--pad, 76) * var(--dot))) auto / minmax(0, 1fr); padding: calc(7 * var(--dot)) var(--e) 0 var(--m); overflow: hidden; }
+#common-room .pic { display: grid; grid-template: auto auto minmax(calc(11 * var(--dot)), 1fr) minmax(0, calc(var(--pad, 60) * var(--dot))) auto / minmax(0, 1fr); padding: calc(7 * var(--dot)) var(--e) 0 var(--m); overflow: hidden; }
 html.plain #common-room .pic { display: block; } /* the page of words only: no room is kept for a card */
 #common-room h2 { grid-area: 1 / 1; width: calc(108 * var(--dot)); height: calc(36 * var(--dot)); background: url(images/common-room-title.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 #common-room .rail { grid-area: 2 / 1; height: calc(6 * var(--dot)); margin: calc(5 * var(--dot)) calc(-1 * var(--e)) 0 calc(-1 * var(--m)); background: linear-gradient(var(--navy) 0 0) 0 0 / 100% calc(2 * var(--dot)) no-repeat, linear-gradient(var(--navy) 0 0) 0 100% / 100% var(--dot) no-repeat, repeating-linear-gradient(90deg, var(--navy) 0 var(--dot), transparent 0 calc(6 * var(--dot))); }
@@ -11,7 +11,7 @@ html.plain #common-room .pic { display: block; } /* the page of words only: no r
 /* the two wagons: whose turn it is stays lit, the other one goes dark. When it is yours, both do */
 #common-room .tag { position: absolute; z-index: 5; left: var(--m); top: calc(53 * var(--dot)); height: calc(10 * var(--dot)); padding: 0 calc(3 * var(--dot)); border: var(--dot) solid var(--rim); font: 400 var(--label)/calc(8 * var(--dot)) var(--pixel); white-space: nowrap; pointer-events: none; }
 #common-room .tag::before { content: ""; position: absolute; left: calc(3 * var(--dot)); right: calc(3 * var(--dot)); bottom: calc(100% + var(--dot)); height: calc(4 * var(--dot)); background: linear-gradient(var(--rim) 0 0) 0 0 / calc(6 * var(--dot)) 100% no-repeat, linear-gradient(var(--rim) 0 0) 100% 0 / calc(6 * var(--dot)) 100% no-repeat; }
-#common-room .tight .tag { top: calc(47 * var(--dot)); } #common-room .tight .tag::before { display: none; } /* little room above the card: the signs ride on the rail, clear of the Demo tab */
+@media not all and (min-aspect-ratio: 9/10) { #common-room .pic:not(.roomy) .tag { top: calc(47 * var(--dot)); } #common-room .pic:not(.roomy) .tag::before { display: none; } } /* little room above the card: the signs ride on the rail, clear of the Demo tab */
 #common-room .builder { background: #ff6b4a; color: var(--rim); }
 #common-room .checker { background: var(--rim); color: var(--cream); } #common-room .checker:not([style*="left"]) { left: auto; right: var(--e); }
 #common-room [data-at]:not([data-at="builder"]) .builder, #common-room [data-at]:not([data-at="checker"]) .checker { background: var(--sky); color: var(--navy); }
@@ -38,11 +38,9 @@ html.plain #common-room .pic { display: block; } /* the page of words only: no r
 #common-room .band { z-index: 6; --band: #ff6b4a; }
 
 /* without a script or without motion: the line, what became of it, and the four steps in words */
-#common-room .how { display: contents; } #common-room .how li { z-index: 1; align-self: start; white-space: nowrap; pointer-events: none; } #common-room .how br { display: none; }
-#common-room .how li:nth-child(-n + 2) { grid-area: 4 / 1; margin: calc(5 * var(--dot)) 0 0 calc(6 * var(--dot)); color: var(--rim); } #common-room .how li:nth-child(2) { margin-top: calc(13 * var(--dot)); }
-#common-room .how li:nth-child(n + 3) { grid-area: 5 / 1; margin-top: calc(6 * var(--dot)); } #common-room .how li:nth-child(4) { margin-top: calc(14 * var(--dot)); }
+#common-room .how { grid-area: 5 / 1; z-index: 1; align-self: center; display: grid; grid-template-columns: auto auto; justify-content: space-between; pointer-events: none; } #common-room .how li { white-space: nowrap; } /* on the table, two and two: the paper is the drawing's */
 #common-room .on-air :is(.how, .still), #common-room .pic:not(.on-air) .say { display: none; }
-@media (min-aspect-ratio: 10/17) and (max-width: 500px) { #common-room .still { height: calc(28 * var(--dot)); } } /* a short phone */
+@media (min-aspect-ratio: 7/12) and (max-width: 500px) { #common-room .still { height: calc(28 * var(--dot)); } } /* a short phone */
 
 @media (min-aspect-ratio: 9/10) { /* words on the left on flat blue, the bench on the right on its paper */
   #common-room .scene { background-image: linear-gradient(var(--bg) 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%231fb4ea' d='M0 0h16v1H0zM0 1h1v15H0z'/%3E%3C/svg%3E"); background-size: calc(var(--m) + 139 * var(--dot)) 100%, calc(16 * var(--dot)) calc(16 * var(--dot)); background-position: 0 0, calc(var(--m) + 139 * var(--dot)) 0; background-repeat: no-repeat, repeat; }
@@ -53,7 +51,8 @@ html.plain #common-room .pic { display: block; } /* the page of words only: no r
   #common-room .pad { grid-area: 1 / 2 / 4 / 3; align-self: end; height: calc(var(--pad, 108) * var(--dot)); }
   #common-room .desk { grid-area: 3 / 1; height: auto; min-height: calc(58 * var(--dot)); margin: 0 0 calc(10 * var(--dot)); padding: 0; background: none; border: 0; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: calc(7 * var(--dot)); }
   #common-room :is(.say, .how) { font: 400 var(--big)/calc(15 * var(--dot)) var(--pixel); }
-  #common-room .how li:nth-child(n) { grid-area: 3 / 1; align-self: end; margin: 0 0 calc(10 * var(--dot)); color: var(--navy); } #common-room .how li:nth-child(3) { margin-bottom: calc(25 * var(--dot)); } #common-room .how li:nth-child(2) { margin-bottom: calc(40 * var(--dot)); } #common-room .how li:nth-child(1) { margin-bottom: calc(55 * var(--dot)); padding-left: calc(8 * var(--dot)); text-indent: calc(-8 * var(--dot)); } #common-room .how br { display: inline; }
+  #common-room .how { display: contents; } #common-room .how li { z-index: 1; }
+  #common-room .how li:nth-child(n) { grid-area: 3 / 1; align-self: end; margin: 0 0 calc(10 * var(--dot)); color: var(--navy); } #common-room .how li:nth-child(3) { margin-bottom: calc(25 * var(--dot)); } #common-room .how li:nth-child(2) { margin-bottom: calc(40 * var(--dot)); } #common-room .how li:nth-child(1) { margin-bottom: calc(55 * var(--dot)); }
   #common-room .still { left: calc(5 * var(--dot)); width: calc(121 * var(--dot)); height: calc(88 * var(--dot)); }
 }
 

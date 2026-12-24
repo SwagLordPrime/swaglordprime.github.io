@@ -78,13 +78,16 @@ img.art { background: linear-gradient(rgb(0 0 0 / 0) 0 0); } /* nothing to see. 
 /* the picture: all the room above the strip. Art may bleed off its edges */
 .pic { position: relative; flex: 1; min-height: calc(136 * var(--dot)); }
 @media (min-aspect-ratio: 9/10) { .pic { min-height: calc(144 * var(--dot)); } }
-/* the strip under it: one sentence and the keys, always the same size, always on flat colour */
-.third { position: relative; z-index: 5; flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: calc(4 * var(--dot)); min-height: calc(51 * var(--dot)); padding: calc(5 * var(--dot)) var(--e) calc(7 * var(--dot)) var(--m); background: var(--strip, var(--key)); color: var(--on, var(--rim)); border-top: var(--dot) solid var(--rim); }
-.third .line { font-weight: 560; text-wrap: balance; }
-.keys { display: flex; gap: calc(3 * var(--dot)); } .keys > * { flex: 1 1 0; min-width: 0; } .third .keys, .sheet .keys, #guide .keys { flex-wrap: wrap; }
+/* the strip under it: what this is in one line, then why it is there and what came of it, and the keys. Always on flat colour. How much of the reason
+   a small phone has room for, src/head.js counts: it knows the air in here */
+.third { position: relative; z-index: 5; flex: none; display: flex; flex-direction: column; gap: calc(4 * var(--dot)); min-height: calc(51 * var(--dot)); padding: calc(5 * var(--dot)) var(--e) calc(7 * var(--dot)) var(--m); background: var(--strip, var(--key)); color: var(--on, var(--rim)); border-top: var(--dot) solid var(--rim); }
+.third .line { font-weight: 640; text-wrap: balance; }
+.third .why { margin-top: calc(-2.5 * var(--dot)); font-size: clamp(15px, calc(5 * var(--dot)), 18px); line-height: 1.4; text-wrap: pretty; }
+.keys { display: flex; gap: calc(3 * var(--dot)); } .keys > * { flex: 1 1 0; min-width: 0; } .third .keys, .sheet .keys, #guide .keys { flex-wrap: wrap; } .third .keys { margin-top: auto; }
+html.tight .third { gap: calc(3 * var(--dot)); padding-block: calc(3.5 * var(--dot)) calc(4 * var(--dot)); } html[data-say="2"] .third .why .all, html[data-say="1"] .third .why span, html[data-say="0"] .third .why { display: none; }
 @media (min-aspect-ratio: 9/10) {
-  .third { flex-direction: row; align-items: center; gap: calc(8 * var(--dot)); min-height: calc(24 * var(--dot)); padding-block: calc(4 * var(--dot)); }
-  .third .line { flex: 1; font-size: max(16px, calc(6 * var(--dot))); line-height: max(21px, calc(8 * var(--dot))); } .third .keys > * { flex: none; }
+  .third { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 0 calc(8 * var(--dot)); min-height: calc(24 * var(--dot)); padding-block: calc(4 * var(--dot)); }
+  .third .line { font-size: max(16px, calc(6 * var(--dot))); line-height: max(21px, calc(8 * var(--dot))); } .third .why { grid-column: 1; margin-top: var(--dot); max-width: 92ch; } .third .keys { grid-area: 1 / 2 / span 2; margin: 0; } .third .keys > * { flex: none; }
 }
 html.low .third { padding-block: calc(2 * var(--dot)); } html:not(.js) .third { min-height: 0; }
 

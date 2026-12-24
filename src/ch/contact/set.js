@@ -4,12 +4,12 @@
 PT.set('contact', {
   mount(el, pt) {
     const $ = (s) => pt.$(s, el), pic = $('.pic'), form = $('.paper'), text = $('textarea'), link = $('.third .key[href]'), html = document.documentElement;
-    Object.assign(this, { el, pt, pic, form, text, link, box: $('.box'), note: $('.note'), paws: pt.$$('.paw', el), take: $('.take'), air: $('.air'), arm: $('.arm'), eye: $('.eye'), pupils: pt.$$('.eye i', el), line: $('.line'), where: form.action, said: $('.line').innerHTML, asked: $('.note').textContent, sign: $('.take').textContent, t: -1, back: -1, born: -1, no: -1, tap: null, idle: 0, wink: 3, roam: 0, heard: 0, gaze: [0, 0], dots: 0 });
+    Object.assign(this, { el, pt, pic, form, text, link, box: $('.box'), note: $('.note'), paws: pt.$$('.paw', el), take: $('.take'), air: $('.air'), arm: $('.arm'), eye: $('.eye'), pupils: pt.$$('.eye i', el), line: $('.line'), why: $('.why'), where: form.action, said: $('.line').innerHTML, reason: $('.why').innerHTML, asked: $('.note').textContent, sign: $('.take').textContent, t: -1, back: -1, born: -1, no: -1, tap: null, idle: 0, wink: 3, roam: 0, heard: 0, gaze: [0, 0], dots: 0 });
     // "Write to me" writes here instead of leaving for GitHub
     const here = (a) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: a.className, textContent: a.textContent }); a.before(b); a.hidden = true; b.addEventListener('click', () => { b.closest('dialog')?.close(); this.fresh(); this.write(); }); return b; };
     this.key = here(link); here($('.sheet .keys a')); link.addEventListener('click', () => { this.opened = true; });
     this.box.addEventListener('click', () => { if (this.mail) link.click(); else this.write(); });
-    const shut = () => { this.away(); this.still(); (this.key.hidden ? link : this.key).focus({ preventScroll: true }); };
+    const shut = this.shut = () => { this.away(); this.still(); (this.key.hidden ? link : this.key).focus({ preventScroll: true }); };
     $('.paper .x').addEventListener('click', shut);
     form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pic.classList.contains('open')) shut(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) this.send(e); });
     form.addEventListener('submit', (e) => this.send(e));
@@ -29,12 +29,12 @@ PT.set('contact', {
   still() { const up = this.mail || (this.small() && !this.pic.classList.contains('open')), slim = this.slim = this.small() && this.pic.offsetHeight < (this.pt.wide ? 134 : 147) * this.pt.dot; this.pic.classList.toggle('slim', slim); if (!this.mail) this.take.textContent = slim ? 'Write' : this.sign; this.is('in', false); this.put(up ? 0 : 7, up ? 0 : 7, up ? 0 : null); this.tall = Math.round(this.take.offsetHeight / this.pt.dot) - 9; }, // tall: how far it has to go up to clear the edge
   cue(a, b, list) { for (const [t, kind] of list) if (a < t && b >= t) this.pt.sfx(kind); },
 
-  write() { if (this.t >= 0 || this.back >= 0) return; this.fresh(); if (this.small() && !this.pic.classList.contains('open')) { this.pic.classList.add('open'); this.born = -1; this.is('dark', false); this.still(); this.tilt(); this.pt.sfx('pop'); } this.text.focus({ preventScroll: true }); },
-  away() { this.pic.classList.remove('open', 'gone', 'fresh'); this.form.style.clipPath = this.form.style.translate = ''; this.note.textContent = this.asked; },
+  write() { if (this.t >= 0 || this.back >= 0) return; this.fresh(); if (this.small() && !this.pic.classList.contains('open')) { this.pic.classList.add('open'); this.pt.cover(() => this.shut()); this.born = -1; this.is('dark', false); this.still(); this.tilt(); this.pt.sfx('pop'); } this.text.focus({ preventScroll: true }); },
+  away() { if (this.t < 0) this.pt.uncover(); this.pic.classList.remove('open', 'gone', 'fresh'); this.form.style.clipPath = this.form.style.translate = ''; this.note.textContent = this.asked; },
   tilt() { const u = this.pt.dot; this.pic.style.setProperty('--tilt', `${this.pt.wide ? 0 : Math.max(0, Math.ceil((this.form.offsetTop + this.form.offsetHeight - this.box.offsetTop) / u) - 21) * u}px`); }, // the mailbox goes down until its eyes are clear of the sheet
   fresh() { // the strip as it was, and no letter
     if (this.mail) { this.mail = false; this.is('mail', false); this.is('up', false); this.take.textContent = this.sign; this.pic.classList.remove('gone'); this.still(); } this.went = this.opened = false;
-    if (this.key.hidden) { this.line.innerHTML = this.said; this.key.hidden = false; this.link.hidden = true; this.pt.seat(this.key); }
+    if (this.key.hidden) { this.line.innerHTML = this.said; this.why.innerHTML = this.reason; this.why.style.minHeight = ''; this.key.hidden = false; this.link.hidden = true; this.pt.seat(this.key); }
   },
 
   send(e) {
@@ -49,12 +49,12 @@ PT.set('contact', {
   },
   leaveFor() { // GitHub, in a new tab. If the browser won't, the envelope and the key under the picture are the same link
     let tab = null; try { tab = window.open(this.link.href, '_blank'); if (tab) tab.opener = null; } catch { /* not allowed to */ }
-    this.opened = !!tab; this.tell(tab ? 'Now post it on GitHub. Nothing is sent before you&nbsp;do.' : 'Your browser stopped the new tab. This key opens&nbsp;it.'); if (this.keyed) this.link.focus({ preventScroll: true });
+    this.opened = !!tab; this.tell(...(tab ? ['Now post it on GitHub.', 'Nothing is sent before you press the button there. Posts are&nbsp;public.'] : ['Your browser stopped the new tab.', 'This key opens GitHub with your words filled&nbsp;in.'])); if (this.keyed) this.link.focus({ preventScroll: true }); this.pt.uncover(); // only now: a phone that is stepping back may not open a tab
   },
-  tell(words) { this.line.innerHTML = words; this.link.textContent = 'Open GitHub'; this.link.hidden = false; this.key.hidden = true; this.pt.seat(this.link); },
+  tell(words, more) { if (!this.key.hidden) this.why.style.minHeight = `${this.why.offsetHeight}px`; /* the strip keeps its height, or the picture would jump */ this.line.innerHTML = words; this.why.innerHTML = more; this.link.textContent = 'Open GitHub'; this.link.hidden = false; this.key.hidden = true; this.pt.seat(this.link); },
   caught() { this.away(); this.air.style.visibility = ''; this.is('catch', false); this.mail = true; this.is('mail', true); this.take.textContent = 'Post it'; this.pic.classList.add('gone'); this.text.value = ''; this.still(); this.idle = 0; },
   taken() { if (this.pt.calm()) { this.done(); this.still(); } else this.back = 0; },
-  done() { const had = document.activeElement === this.link; this.fresh(); this.tell('I answer on GitHub. Not posted yet? This key opens it&nbsp;again.'); if (had) this.link.focus({ preventScroll: true }); },
+  done() { const had = document.activeElement === this.link; this.fresh(); this.tell('I answer on GitHub.', 'Not posted yet? This key opens it again, words and&nbsp;all.'); if (had) this.link.focus({ preventScroll: true }); },
   poke() { this.tap = { t: 0 }; },
 
   // from the sheet to the paws: it folds, hangs for a moment, and falls

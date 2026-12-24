@@ -40,7 +40,7 @@ PT.set('mylife', (() => {
   function check(q, done) { put(q, 'ask'); [1, 2, 3].forEach((n) => (n < 2 ? q.el.style.setProperty('--n', n) : wait(n * 0.14 - 0.14, () => q.el.style.setProperty('--n', n)))); wait(0.46, () => { q.made = day; flap(q, q.says, 'ding'); done?.(); }); }
   function ask(q) {
     if (q.is === 'ask' || q.is === 'blank' || q.el.dataset.f) return; pt.sfx('tick'); clearTimeout(q.end); if (guest?.q === q) shoo();
-    if (pt.calm()) { q.made = day; put(q, q.says); tell('Checked just now.'); q.end = setTimeout(() => tell('A check lasts one day.'), 5000); return; }
+    if (pt.calm()) { q.made = day; put(q, q.says); tell('Checked just now.'); q.end = setTimeout(() => tell('An OK lasts one day.'), 5000); return; }
     again = Infinity; hold = 1.6; check(q, () => { tell('Checked just now.'); again = t + 6; wait(1.1, visit); });
   }
   const pass = () => { shoo(); going = true; again = Infinity; beat = hold = 0; tell('A day goes by.'); };
@@ -66,7 +66,7 @@ PT.set('mylife', (() => {
   function on() { // ten minutes pass
     day += STEP; let k = 0;
     for (const q of tiles) if (alive(q)) {
-      if (day - q.made < DAY) { age(q); continue; } const at = 0.08 * k++; q.is = 'going'; q.el.style.setProperty('--left', 0); hold = 0.45 + at; tell('A check lasts one day.'); // its day is over: it starts, it goes, and the clock waits
+      if (day - q.made < DAY) { age(q); continue; } const at = 0.08 * k++; q.is = 'going'; q.el.style.setProperty('--left', 0); hold = 0.45 + at; tell('An OK lasts one day.'); // its day is over: it starts, it goes, and the clock waits
       wait(at, () => pose(q, 'l')); wait(at + 0.045, () => pose(q, 'r')); wait(at + 0.09, () => flap(q, 'nil', 'gulp', 0.034));
     }
     if (day < DAY) return; going = false; day = 0; if (again < Infinity) again = t + 7.5; for (const q of tiles) q.made -= DAY; // a check made on the way has its own day to last

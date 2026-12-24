@@ -42,4 +42,5 @@
   #grimoire .arm { left: calc(var(--m) + 89 * var(--dot)); bottom: min(calc(-3 * var(--dot)), calc(100% - 156 * var(--dot))); background-image: url(images/grimoire-gavel-wide.png); } #grimoire :is([data-arm="2"], [data-arm="3"], [data-arm="4"], [data-arm="5"]) .arm { left: calc(var(--m) + 90 * var(--dot)); bottom: calc(15 * var(--dot)); }
   #grimoire .third .line { font-size: max(16px, calc(5.6 * var(--dot))); } /* the longest sentence of all, and it stays on one line */
 }
+@media (max-width: 269px) { #grimoire .ask > :first-child { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); } } /* a phone zoomed to double: the paper has room for the ruling, not for the question too */
 html.low #grimoire .paper { --high-up: 60; } html.low #grimoire .ask { line-height: calc(10 * var(--dot)); } html.low #grimoire .line span { display: block; }

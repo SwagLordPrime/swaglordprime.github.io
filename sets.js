@@ -227,7 +227,7 @@ PT.set('workbench', (() => {
     });
   }
   function* field(canvas, W, H, edge) { // edge: where the title's drawing starts, from the left
-    const wide = W > 200, low = !wide && H < 165, [from, tw, th, tall] = PLAN[wide ? 2 : low ? 1 : 0], title = { x: edge, y: low ? 4 : 7, w: tw, h: th }, under = title.y + th; // the title stands in the sky
+    const wide = W > 200, low = !wide && H < 150, [from, tw, th, tall] = PLAN[wide ? 2 : low ? 1 : 0], title = { x: edge, y: low ? 6 : 7, w: tw, h: th }, under = title.y + th; // the title stands in the sky
     const hz = wide ? Math.max(48, Math.round(H * 0.3)) : Math.max(Math.round(H * 0.385), under + 40), deep = H - hz, z0 = wide ? 0.13 : Math.max(0.13, clamp((under + 48 - hz) / deep) ** (1 / 1.35)); // z0: how far away he starts, so that his horns are under the title
     const R = Math.round(clamp(deep / 7.4, 13, 20)), C = Math.ceil(W / CELL) + 1, N = R * C, off = Math.floor((C * CELL - W) / 2), mid = Math.round(W * (wide ? 0.58 : 0.5));
     const yOf = (d) => hz + deep * clamp(d) ** 1.35, rowAt = (y) => clamp(Math.floor(clamp((y - hz) / deep) ** (1 / 1.35) * R), 0, R - 1), colAt = (x) => clamp(Math.floor((x + off) / CELL), 0, C - 1);
@@ -611,7 +611,7 @@ PT.set('common-room', (() => {
   const path = (...p) => { const o = []; for (let i = 1; i < p.length; i++) { const [a, b] = [p[i - 1], p[i]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]))); for (let k = 0; k < n; k++) o.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } o.push(p[p.length - 1]); return o; };
   const ROUND = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n)); // examples, 44 wide and 32 high, for whoever doesn't draw or can't
   const EXAMPLES = [path([5, 32], [8, 20], [1, 2], [14, 9], [29, 9], [42, 0], [38, 18], [41, 32]), ROUND(70, (t) => [22 + (3 + 16 * t) * Math.cos(T * 2.6 * t), 17 + (3 + 14 * t) * Math.sin(T * 2.6 * t)]), ROUND(60, (t) => [1 + 42 * t, 16 + 12 * Math.sin(T * 2 * t)]), path([22, 0], [28, 11], [42, 11], [30, 19], [35, 32], [22, 24], [9, 32], [14, 19], [2, 11], [16, 11], [22, 0])];
-  const COUNT = ['no legs', 'one leg', 'two legs', 'three legs', 'four legs'], OPEN = 'It becomes a creature. Then the checker drops it.', AWAY = ['It’s live. It walks on ahead.', 'It’s live. It’s on its way to the cat.'];
+  const COUNT = ['no legs', 'one leg', 'two legs', 'three legs', 'four legs'], OPEN = 'One AI builds a creature from it. A second one tests if it stands.', AWAY = ['It’s live. It walks on ahead.', 'It’s live. It’s on its way to the cat.'];
   const wait = function* (s) { while (s > 0) s -= yield; }, over = function* (s, fn) { let t = 0; while (t < s) { t += yield; fn(Math.min(1, t / s)); } }, soft = (k) => k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k;
   const some = (g) => { const t = performance.now(); let r; do r = g.next(); while (!r.done && performance.now() - t < 4); return r; }; // as much of a long sum as fits between two pictures
   const found = ({ stands, path: p }) => { const a = p[p.length - 1][2], way = a < 0 ? 'left' : 'right', far = Math.abs(a); return stands ? 'it stands' : far > 2.4 ? 'it lands on its head' : far > 0.5 ? `it falls to the ${way}` : `it tips to the ${way}`; }; // what the drop really did
@@ -620,7 +620,7 @@ PT.set('common-room', (() => {
     mount(el, pt) {
       const $ = (s) => pt.$(s, el); Object.assign(this, { pt, pic: $('.pic'), pad: $('.pad'), ink: $('.ask'), rule: $('.end'), hit: $('.hit'), rail: $('.rail'), desk: $('.desk'), words: $('.say'), told: $('.told'), keys: $('.desk .keys'), yes: $('.yes'), again: $('.again'), air: $('.air'), band: $('.band'), tags: [$('.builder'), $('.checker')], sheets: [$('.sheet'), document.querySelector('#guide')], turn: 0 });
       for (const [k, v] of [['role', 'button'], ['tabindex', 0], ['aria-label', 'Drawing pad. Draw one line with a finger or the mouse, or press Enter for one that is already drawn.']]) this.pad.setAttribute(k, v); // without this script it is only a picture
-      this.cx = this.air.getContext('2d'); this.small = CRITTER.body(EXAMPLES[0], 34, 24, 24); this.reset();
+      this.cx = this.air.getContext('2d'); this.reset();
       const at = (e) => { const r = this.pic.getBoundingClientRect(), d = pt.dot, b = this.box; return [Math.min(b.x + b.w - 3, Math.max(b.x + 2, (e.clientX - r.left) / d)), Math.min(b.y + b.h - 3, Math.max(b.y + 2, (e.clientY - r.top) / d))]; };
       const begin = (p) => { this.reset(); this.mine = true; this.pic.classList.add('on-air'); this.mode = 'drawing'; this.line = [p]; this.tell('One line. Let go when it’s done.'); pt.sfx('tick'); this.paint(); };
       this.pad.addEventListener('pointerdown', (e) => { if (e.button || !this.here || this.held !== undefined) return; e.preventDefault(); this.pad.focus({ preventScroll: true }); this.pad.classList.add('by-hand'); this.size(); const p = at(e); this.from = [e.clientX, e.clientY, e.timeStamp]; if (this.mode === 'stands' && !pt.calm()) this.poke = p; else begin(p); this.held = e.pointerId; try { this.pad.setPointerCapture(e.pointerId); } catch { /* already lifted */ } });
@@ -637,8 +637,9 @@ PT.set('common-room', (() => {
       const { dot: d, wide } = this.pt, p = this.pic, H = Math.round(p.clientHeight / d), W = Math.ceil(p.clientWidth / d - 0.01); if (!H) return; if (moved && W === this.W && H === this.H && d === this.d) return;
       const o = p.getBoundingClientRect(), r = (e) => { const q = e.getBoundingClientRect(); return { x: Math.round((q.left - o.left) / d), y: Math.round((q.top - o.top) / d), w: Math.round(q.width / d), h: Math.round(q.height / d) }; }, rail = r(this.rail), under = H - rail.y - rail.h; for (const t of this.tags) t.style.left = '';
       p.style.setProperty('--pad', wide ? Math.min(136, under - 23) : Math.min(Math.floor(H * 0.45), under - r(this.desk).h - 13)); // the Demo tab stands clear of the sign above it
-      this.d = d; this.W = W; this.H = H; this.box = r(this.pad); this.floor = this.box.y + this.box.h - 6; p.classList.toggle('low', this.box.h < 76); p.classList.toggle('tight', !wide && this.box.y - rail.y < 29); this.air.width = W; this.air.height = H; this.air.style.width = `${W * d}px`; this.air.style.height = `${H * d}px`; this.img = this.cx.createImageData(W, H); this.px = new Uint32Array(this.img.data.buffer);
-      const b = this.box, [B, C] = this.tags.map(r); this.top = B.y + B.h; this.wagon = [B.w, C.w]; this.home = [[B.x + (B.w >> 1), this.top + 2], [C.x + (C.w >> 1), this.top + (p.classList.contains('tight') ? 0 : 3)]]; this.title = wide ? 58 : 44; this.park();
+      this.d = d; this.W = W; this.H = H; this.box = r(this.pad); this.floor = this.box.y + this.box.h - 6; p.classList.toggle('low', this.box.h < 76); p.classList.toggle('roomy', !wide && this.box.y - rail.y >= 29); this.air.width = W; this.air.height = H; this.air.style.width = `${W * d}px`; this.air.style.height = `${H * d}px`; this.img = this.cx.createImageData(W, H); this.px = new Uint32Array(this.img.data.buffer);
+      const b = this.box, [B, C] = this.tags.map(r); this.top = B.y + B.h; this.wagon = [B.w, C.w]; this.home = [[B.x + (B.w >> 1), this.top + 2], [C.x + (C.w >> 1), this.top + (wide || p.classList.contains('roomy') ? 3 : 0)]]; this.title = wide ? 58 : 44; this.park();
+      const high = Math.max(14, Math.min(24, wide ? 24 : b.h - 30)); if (this.small?.for !== high) this.small = Object.assign(CRITTER.body(EXAMPLES[0], 34, high, 24), { for: high }); // on a low card it stays under the headline
       if (moved && this.raw && /build|stands/.test(this.mode)) { const done = this.mode === 'stands', l = this.raw.map((q) => [q[0] + b.x, q[1] + b.y]); this.reset(); this.line = l; if (done) this.finish(); else this.go(); } else if (moved && /ask|drawing/.test(this.mode)) { this.reset(); this.ask(); } else if (moved && this.mode === 'live') { this.trace = this.fit(this.raw); this.after(); } else this.paint(); // turned: the same line again
     },
     fit(l) { // an old line on a card of another size: in the middle, and smaller if it has to be
@@ -661,7 +662,7 @@ PT.set('common-room', (() => {
     example(n, top = 9) { const l = EXAMPLES[n % EXAMPLES.length], b = this.box, room = b.h - 10 - top, k = Math.min(1.5, room / 32), x = b.x + Math.round((b.w - 44 * k) / 2), y = b.y + top + Math.round((room - 32 * k) / 2); return l.map((p) => [x + p[0] * k, y + p[1] * k]); }, // top: how much of the card the headline needs
     someone() { const B = this.small, b = this.box; return { B, long: 5, legs: [[0.1, -1], [0.36, 0], [0.64, 0], [0.9, 1]], x: b.x + b.w - 9 - B.w + Math.round(B.cx), y: this.floor - 5 - B.h + B.cy, a: 0, look: { mood: 'calm', x: -1, y: 0 }, blink: 2 }; }, // what a line can become: it stands at the foot of the empty card, and looks on
     head() { // what it asks for, and the same in the four steps, which are all that stands there when nothing may move
-      const f = this.friend, li = this.pic.querySelectorAll('.how li'), br = () => document.createElement('br'); this.ink.replaceChildren(...(f ? ['Draw the cat', br(), 'a friend'] : ['Draw one line'])); li[0].replaceChildren(...(f ? ['1 Draw the cat', br(), ' a friend.'] : ['1 You draw one line.'])); li[3].textContent = f ? '4 You send it over.' : '4 You make it live.';
+      const f = this.friend, li = this.pic.querySelectorAll('.how li'), br = () => document.createElement('br'); this.ink.replaceChildren(...(f ? ['Draw the cat', br(), 'a friend'] : ['Draw one line'])); li[0].textContent = f ? '1 Draw a friend.' : '1 Draw a line.'; li[3].textContent = f ? '4 You send it.' : '4 You approve.';
     },
     ask(it, only = this.friend, rise) { // nobody has drawn yet. it: the one that was just finished, and stays until the pencil moves. only: no example, the visitor is about to draw. rise: somebody else has to duck away first
       if (!rise) this.gone = null; this.head(); if (this.pt.calm()) { this.gone = null; this.pic.classList.remove('on-air'); this.tell(OPEN); return this.paint(); }
@@ -1046,7 +1047,7 @@ PT.set('mylife', (() => {
   function check(q, done) { put(q, 'ask'); [1, 2, 3].forEach((n) => (n < 2 ? q.el.style.setProperty('--n', n) : wait(n * 0.14 - 0.14, () => q.el.style.setProperty('--n', n)))); wait(0.46, () => { q.made = day; flap(q, q.says, 'ding'); done?.(); }); }
   function ask(q) {
     if (q.is === 'ask' || q.is === 'blank' || q.el.dataset.f) return; pt.sfx('tick'); clearTimeout(q.end); if (guest?.q === q) shoo();
-    if (pt.calm()) { q.made = day; put(q, q.says); tell('Checked just now.'); q.end = setTimeout(() => tell('A check lasts one day.'), 5000); return; }
+    if (pt.calm()) { q.made = day; put(q, q.says); tell('Checked just now.'); q.end = setTimeout(() => tell('An OK lasts one day.'), 5000); return; }
     again = Infinity; hold = 1.6; check(q, () => { tell('Checked just now.'); again = t + 6; wait(1.1, visit); });
   }
   const pass = () => { shoo(); going = true; again = Infinity; beat = hold = 0; tell('A day goes by.'); };
@@ -1071,7 +1072,7 @@ PT.set('mylife', (() => {
   function on() { // ten minutes pass
     day += STEP; let k = 0;
     for (const q of tiles) if (alive(q)) {
-      if (day - q.made < DAY) { age(q); continue; } const at = 0.08 * k++; q.is = 'going'; q.el.style.setProperty('--left', 0); hold = 0.45 + at; tell('A check lasts one day.'); // its day is over: it starts, it goes, and the clock waits
+      if (day - q.made < DAY) { age(q); continue; } const at = 0.08 * k++; q.is = 'going'; q.el.style.setProperty('--left', 0); hold = 0.45 + at; tell('An OK lasts one day.'); // its day is over: it starts, it goes, and the clock waits
       wait(at, () => pose(q, 'l')); wait(at + 0.045, () => pose(q, 'r')); wait(at + 0.09, () => flap(q, 'nil', 'gulp', 0.034));
     }
     if (day < DAY) return; going = false; day = 0; if (again < Infinity) again = t + 7.5; for (const q of tiles) q.made -= DAY; // a check made on the way has its own day to last
@@ -1098,7 +1099,7 @@ PT.set('mylife', (() => {
   };
 })());
 PT.set('proof', (() => {
-  const DIGITS = '1234567890 ', FACES = 11, BLANK = 10, FAST = 0.026, SLOW = 0.042, STOPS = [0.6, 0.95, 1.3, 1.65]; // seconds: one phase of a flap at full speed, one near the end, and when each row has stopped
+  const DIGITS = '1234567890 ', BLANK = 10, QUICK = [1, 3], LAST = [1, 2, 3, 4, 0], FAST = 0.026, SLOW = 0.042, STOPS = [0.45, 0.7, 0.95, 1.2]; // a flap tips over (1), is seen from its edge (2), comes down (3), bounces (4), lies flat (0). Seconds: one of these at full speed, one of the last turn, and when each row has stopped
   const WHY = [['130', 'didn’t', 'pass', 1.2], ['62', 'need my', 'files', 1.9, 'need files', 'I left out'], ['68', 'need my', 'setup', 2.1, 'need my', 'own setup']], REST = 7; // the amber row: what it turns to, what it says beside its name on a phone, for how long, and what it says where there is room for two lines. REST: seconds without a move
   const half = (t) => t < 13 ? t - 1 : t - 2; // art.py: how high half a digit is on a flap of t dots
   let board = null, rows = [], busy = [], quiet = 0, amber = null, plan = [], rests = 0; // plan: what comes next, [seconds of stillness before it, what]
@@ -1112,23 +1113,27 @@ PT.set('proof', (() => {
   }
   const snap = ({ em }, pt) => { em.style.width = ''; if (!pt.wide) em.style.width = `calc(${Math.ceil(em.getBoundingClientRect().width / pt.dot - 0.02)} * var(--dot))`; }; // so that its first letter stands on a whole dot
   const put = (c, a, b, f) => { if (c.a !== a) c.el.style.setProperty('--a', c.a = a); if (c.b !== b) c.el.style.setProperty('--b', c.b = b); if (c.f !== f) { c.f = f; if (f) c.el.dataset.f = f; else delete c.el.dataset.f; if (c.lead) c.lead.dataset.w = f % 4; } }; // lead: the empty flaps beside the board turn with the row's first
-  function spin(row, stop, all = true) { row.li.classList.add('turns'); row.cells.filter((c) => all || c.to !== c.a).forEach((c, i) => { c.left = Math.max(3, Math.round((stop + i * 0.07 - 8 * SLOW) / (2 * FAST)) + 2); c.on = 0; c.wait = 0; if (!busy.includes(c)) busy.push(c); }); }
-  function turn(c) { // one phase further: it tips over (1), is seen from its edge (2), comes down (3), bounces (4), lies flat (0)
-    const slow = c.left <= 2, order = slow ? [1, 2, 3, 4, 0] : [1, 3], f = order[c.on], next = (((c.to - c.left + 1) % FACES) + FACES) % FACES;
-    if (c.on === 0) c.was = c.b; put(c, next, f === 4 || f === 0 ? next : c.was, f); c.wait += slow ? SLOW : FAST;
-    if (++c.on < order.length) return false; c.on = 0; c.left--; if (!slow) c.b = c.a; c.el.style.setProperty('--b', c.b); return true;
+  function count(row, secs) {
+    const end = Number(row.text), n = Math.min(end, Math.round((secs - LAST.length * SLOW) / (QUICK.length * FAST))), at = new Set();
+    for (let i = 1; i <= n; i++) at.add(n === end ? i : Math.round(end * (1 - (1 - i / n) ** 2))); turnTo(row, [...at].map((v) => String(v).padStart(4)));
+  }
+  function turnTo(row, texts) { row.li.classList.add('turns'); row.next = texts; row.now = null; row.wait = 0; if (!busy.includes(row)) busy.push(row); }
+  function turn(row) { // one phase further, for all its flaps that change
+    if (!row.now) { const text = row.next.shift(); row.step = 0; row.now = row.cells.filter((c, i) => { c.to = DIGITS.indexOf(text[i]); if (c.f && c.to === c.a) put(c, c.a, c.a, 0); return c.to !== c.a; }); }
+    const order = row.next.length ? QUICK : LAST, f = order[row.step]; for (const c of row.now) put(c, c.to, f === 4 || f === 0 ? c.to : c.b, f); row.wait += order === LAST ? SLOW : FAST;
+    if (++row.step < order.length) return 0; for (const c of row.now) put(c, c.to, c.to, c.f); const n = row.now.length; row.now = null; return n;
   }
   const say = (row, words, pt) => { row.says.forEach((e, i) => { e.textContent = words[i]; }); snap(row, pt); }, plate = (row, yes) => { row.li.classList.toggle('open', yes); row.a.setAttribute('aria-expanded', yes); };
   function show(row, why, pt) {
-    const { classList } = row.li, text = why ? why[0].padStart(4) : row.text; if (!why) { classList.remove('told'); say(row, row.words, pt); } classList.add('tells'); row.cells.forEach((c, i) => { c.to = DIGITS.indexOf(text[i]); }); spin(row, 0.45, false);
+    const { classList } = row.li; if (!why) { classList.remove('told'); say(row, row.words, pt); } classList.add('tells'); turnTo(row, [why ? why[0].padStart(4) : row.text]);
     row.then = () => { classList.toggle('tells', !!why); classList.toggle('told', !!why && why !== WHY[0]); say(row, !why ? row.words : pt.wide && why[4] ? why.slice(4) : why.slice(1), pt); };
   }
   const tell = (pt) => { plan = [...WHY, null].map((why, i) => [i ? WHY[i - 1][3] : 0.45, () => show(amber, why, pt)]); rest(pt); };
-  const rest = (pt) => plan.push([REST, () => { if (++rests % 3) { spin(rows[rests % 3 === 1 ? 3 : 0], 0.5); rest(pt); } else tell(pt); }]);
-  function still(pt) { busy = []; plan = []; for (const r of rows) { r.li.classList.remove('turns', 'tells', 'told'); r.then = null; say(r, r.words, pt); r.cells.forEach((c, i) => { c.left = 0; c.to = DIGITS.indexOf(r.text[i]); put(c, c.to, c.to, 0); }); } }
+  const rest = (pt) => plan.push([REST, () => { if (++rests % 3) { count(rows[rests % 3 === 1 ? 3 : 0], 0.6); rest(pt); } else tell(pt); }]);
+  function still(pt) { busy = []; plan = []; for (const r of rows) { r.li.classList.remove('turns', 'tells', 'told'); r.then = r.now = null; r.next = []; say(r, r.words, pt); r.cells.forEach((c, i) => { c.to = DIGITS.indexOf(r.text[i]); put(c, c.to, c.to, 0); }); } }
   function tap(row, pt) {
     const yes = !row.li.classList.contains('open'); if (amber.li.classList.contains('tells')) still(pt); plan = []; for (const r of rows) if (r !== row) plate(r, false);
-    plate(row, yes); pt.sfx(yes ? 'thud' : 'tick'); if (pt.calm()) return; if (!yes) spin(row, 0.55); rest(pt);
+    plate(row, yes); pt.sfx(yes ? 'thud' : 'tick'); if (pt.calm()) return; if (!yes) count(row, 0.6); rest(pt);
   }
   async function copy(b, pt) {
     const pre = b.closest('section').querySelector('pre'), word = (t) => { b.textContent = t; pt.seat(b); }, said = (t) => { word(t); clearTimeout(b.wait); b.wait = setTimeout(word, 1800, 'Copy'); };
@@ -1137,7 +1142,7 @@ PT.set('proof', (() => {
   }
   return {
     mount(el, pt) {
-      board = pt.$('.board', el); rows = pt.$$('.board li', el).map((li) => ({ li, a: pt.$('a', li), back: pt.$('.back', li), em: pt.$('em', li), says: pt.$$('em span', li), then: null, cells: pt.$$('.flaps i', li).map((e, i) => { const n = Number(e.style.getPropertyValue('--n')); e.append(document.createElement('u')); return { el: e, lead: i ? null : li, to: n, a: n, b: n, f: 0, left: 0, on: 0, wait: 0 }; }) }));
+      board = pt.$('.board', el); rows = pt.$$('.board li', el).map((li) => ({ li, a: pt.$('a', li), back: pt.$('.back', li), em: pt.$('em', li), says: pt.$$('em span', li), then: null, now: null, next: [], step: 0, wait: 0, cells: pt.$$('.flaps i', li).map((e, i) => { const n = Number(e.style.getPropertyValue('--n')); e.append(document.createElement('u')); return { el: e, lead: i ? null : li, to: n, a: n, b: n, f: 0 }; }) }));
       for (const r of rows) { r.text = r.cells.map((c) => DIGITS[c.to]).join(''); r.words = r.says.map((e) => e.textContent); } amber = rows.find((r) => r.li.classList.contains('short'));
       fit(pt); new ResizeObserver(() => fit(pt)).observe(board.parentElement);
       for (const row of rows) {
@@ -1147,12 +1152,14 @@ PT.set('proof', (() => {
       for (const b of pt.$$('[data-copy]', el)) b.addEventListener('click', () => copy(b, pt));
     },
     show(el, pt) { still(pt); if (!pt.calm()) for (const r of rows) for (const c of r.cells) put(c, BLANK, BLANK, 0); },
-    land(el, pt) { if (pt.calm()) return; rests = 0; rows.forEach((r, i) => spin(r, STOPS[i])); tell(pt); },
+    land(el, pt) { if (pt.calm()) return; rests = 0; rows.forEach((r, i) => count(r, STOPS[i])); tell(pt); },
     frame(el, pt, { dt }) {
       if (!busy.length) { if (plan.length && !rows.some((r) => r.li.classList.contains('open')) && !pt.$('dialog[open]', el) && (plan[0][0] -= Math.min(dt, 0.1)) <= 0) plan.shift()[1](); return; }
       let ticks = 0; quiet -= dt;
-      for (const c of busy) { c.wait -= Math.min(dt, 0.1); while (c.wait <= 0 && c.left > 0) ticks += turn(c); }
-      for (const r of rows) if (r.cells.some((c) => busy.includes(c)) && r.cells.every((c) => c.left <= 0)) { busy = busy.filter((c) => !r.cells.includes(c)); r.li.classList.remove('turns'); if (r.then) r.then(); r.then = null; pt.sfx('thud'); }
+      for (const r of [...busy]) {
+        r.wait -= Math.min(dt, 0.1); while (r.wait <= 0 && (r.now || r.next.length)) ticks += turn(r); if (r.now || r.next.length) continue;
+        busy = busy.filter((o) => o !== r); r.li.classList.remove('turns'); if (r.then) r.then(); r.then = null; pt.sfx('thud');
+      }
       if (ticks && quiet <= 0) { quiet = 0.045; pt.sfx('tick'); }
     },
     leave(el, pt) { still(pt); for (const r of rows) plate(r, false); },
@@ -1247,7 +1254,7 @@ PT.set('rules', (() => {
 PT.set('infomercial', {
   mount(el, pt) {
     const { $, $$, clamp } = pt, q = (s) => $(s, el), field = q('.lamps'), lamps = $$('i', field);
-    this.asked = `What are the/pool hours?;Can I repaint/my balcony?;Are Airbnb stays/allowed?;Can they fine me,/and how much?;Can I put up/an awning?;What is the/shortest lease?;Who repairs the/mailbox?;Can I just swap/my front door?;When is the/annual meeting?;My fence rotted./Can I replace it?;The pool: how/many guests?;Can I drill into/the outside wall?;Mine to fix. Is it/mine to change?;Are the fees/paid monthly?;It’s my window./Can I restyle it?;Can they pick/my door color?|RPR;Can I add a/screen door?;How long is/a board term?;Can I enclose/my balcony?;Who looks after/garage doors?;I tend the patio./Can I replant it?;When does the/fiscal year end?;Are storm doors/allowed?;How many people/sit on the board?;I’m paying for it./Must I still ask?;Who owns patios/and balconies?;Is cumulative/voting allowed?;How much notice/for a meeting?;My door, my job./Can I swap it?;What does the/secretary do?;How many must/be at a meeting?;
+    this.asked = `What are the/pool hours?;Can I repaint/my balcony?;Are Airbnb stays/allowed?;Can they fine me,/and how much?;Can I put up/an awning?;What is the/shortest lease?;Who repairs the/mailbox?;Can I just swap/my front door?;When is the/annual meeting?;My fence rotted./Can I replace it?;The pool: how/many guests?;Can I drill into/the outside wall?;Mine to fix. Is it/mine to change?;Are the fees/paid monthly?;It’s my window./Can I restyle it?;Can they pick/my door color?|RPR;Can I add a/screen door?;How long is/a board term?;Can I enclose/my balcony?;Who looks after/garage doors?;I tend the patio./Can I replant it?;When does the/fiscal year end?;Are storm doors/allowed?;How many people/sit on the board?;Can I change my/garage door?;Who owns patios/and balconies?;Is cumulative/voting allowed?;How much notice/for a meeting?;My door, my job./Can I swap it?;What does the/secretary do?;How many must/be at a meeting?;
 Is a doorbell/camera allowed?|PRP;Can they make/me take it down?|PPX;My door is in. Do/I need approval?|PRP;Anything about/EV chargers?|PPP;Who owns the/clubhouse?|PPP;Who approves a/one-time fee?|PRP;Who approves/work outside?|PPP;How many votes/make a quorum?|PPP`.split(';').map((l) => { const [words, tries = 'RRR'] = l.trim().split('|'); return { words: words.split('/'), tries }; });
     Object.assign(this, { el, pt, field, lamps, pic: q('.pic'), board: q('.board'), ask: $$('.quiz span', el), got: q('.got'), none: q('.none'), wrong: q('.none .sr'), model: q('.model'), said: q('.said'), sum: $$('.some b', el), key: q('.other'), on: 0, run: null, cheap: false, idle: 0, peeks: 0 });
     this.names = [this.model.textContent, this.key.textContent]; this.results = [lamps.map((l) => l.className), lamps.map((l, i) => (i < 34 ? 'full' : i < 37 ? 'half' : 'bad'))]; this.now = [...this.results[0]];
@@ -1317,11 +1324,11 @@ Is a doorbell/camera allowed?|PRP;Can they make/me take it down?|PPX;My door is 
 PT.set('contact', {
   mount(el, pt) {
     const $ = (s) => pt.$(s, el), pic = $('.pic'), form = $('.paper'), text = $('textarea'), link = $('.third .key[href]'), html = document.documentElement;
-    Object.assign(this, { el, pt, pic, form, text, link, box: $('.box'), note: $('.note'), paws: pt.$$('.paw', el), take: $('.take'), air: $('.air'), arm: $('.arm'), eye: $('.eye'), pupils: pt.$$('.eye i', el), line: $('.line'), where: form.action, said: $('.line').innerHTML, asked: $('.note').textContent, sign: $('.take').textContent, t: -1, back: -1, born: -1, no: -1, tap: null, idle: 0, wink: 3, roam: 0, heard: 0, gaze: [0, 0], dots: 0 });
+    Object.assign(this, { el, pt, pic, form, text, link, box: $('.box'), note: $('.note'), paws: pt.$$('.paw', el), take: $('.take'), air: $('.air'), arm: $('.arm'), eye: $('.eye'), pupils: pt.$$('.eye i', el), line: $('.line'), why: $('.why'), where: form.action, said: $('.line').innerHTML, reason: $('.why').innerHTML, asked: $('.note').textContent, sign: $('.take').textContent, t: -1, back: -1, born: -1, no: -1, tap: null, idle: 0, wink: 3, roam: 0, heard: 0, gaze: [0, 0], dots: 0 });
     const here = (a) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: a.className, textContent: a.textContent }); a.before(b); a.hidden = true; b.addEventListener('click', () => { b.closest('dialog')?.close(); this.fresh(); this.write(); }); return b; };
     this.key = here(link); here($('.sheet .keys a')); link.addEventListener('click', () => { this.opened = true; });
     this.box.addEventListener('click', () => { if (this.mail) link.click(); else this.write(); });
-    const shut = () => { this.away(); this.still(); (this.key.hidden ? link : this.key).focus({ preventScroll: true }); };
+    const shut = this.shut = () => { this.away(); this.still(); (this.key.hidden ? link : this.key).focus({ preventScroll: true }); };
     $('.paper .x').addEventListener('click', shut);
     form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pic.classList.contains('open')) shut(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) this.send(e); });
     form.addEventListener('submit', (e) => this.send(e));
@@ -1339,12 +1346,12 @@ PT.set('contact', {
   put(left, right = left, held = left) { [...this.paws, this.take].forEach((e, i) => { const y = [left, right, held][i]; e.style.visibility = y === null ? 'hidden' : 'visible'; if (y !== null) this.move(e, 0, y); }); }, // both paws and what they hold, in dots below where they hold it. null: out of sight
   still() { const up = this.mail || (this.small() && !this.pic.classList.contains('open')), slim = this.slim = this.small() && this.pic.offsetHeight < (this.pt.wide ? 134 : 147) * this.pt.dot; this.pic.classList.toggle('slim', slim); if (!this.mail) this.take.textContent = slim ? 'Write' : this.sign; this.is('in', false); this.put(up ? 0 : 7, up ? 0 : 7, up ? 0 : null); this.tall = Math.round(this.take.offsetHeight / this.pt.dot) - 9; }, // tall: how far it has to go up to clear the edge
   cue(a, b, list) { for (const [t, kind] of list) if (a < t && b >= t) this.pt.sfx(kind); },
-  write() { if (this.t >= 0 || this.back >= 0) return; this.fresh(); if (this.small() && !this.pic.classList.contains('open')) { this.pic.classList.add('open'); this.born = -1; this.is('dark', false); this.still(); this.tilt(); this.pt.sfx('pop'); } this.text.focus({ preventScroll: true }); },
-  away() { this.pic.classList.remove('open', 'gone', 'fresh'); this.form.style.clipPath = this.form.style.translate = ''; this.note.textContent = this.asked; },
+  write() { if (this.t >= 0 || this.back >= 0) return; this.fresh(); if (this.small() && !this.pic.classList.contains('open')) { this.pic.classList.add('open'); this.pt.cover(() => this.shut()); this.born = -1; this.is('dark', false); this.still(); this.tilt(); this.pt.sfx('pop'); } this.text.focus({ preventScroll: true }); },
+  away() { if (this.t < 0) this.pt.uncover(); this.pic.classList.remove('open', 'gone', 'fresh'); this.form.style.clipPath = this.form.style.translate = ''; this.note.textContent = this.asked; },
   tilt() { const u = this.pt.dot; this.pic.style.setProperty('--tilt', `${this.pt.wide ? 0 : Math.max(0, Math.ceil((this.form.offsetTop + this.form.offsetHeight - this.box.offsetTop) / u) - 21) * u}px`); }, // the mailbox goes down until its eyes are clear of the sheet
   fresh() { // the strip as it was, and no letter
     if (this.mail) { this.mail = false; this.is('mail', false); this.is('up', false); this.take.textContent = this.sign; this.pic.classList.remove('gone'); this.still(); } this.went = this.opened = false;
-    if (this.key.hidden) { this.line.innerHTML = this.said; this.key.hidden = false; this.link.hidden = true; this.pt.seat(this.key); }
+    if (this.key.hidden) { this.line.innerHTML = this.said; this.why.innerHTML = this.reason; this.why.style.minHeight = ''; this.key.hidden = false; this.link.hidden = true; this.pt.seat(this.key); }
   },
   send(e) {
     e.preventDefault(); if (this.t >= 0) return; const body = this.text.value.trim(), first = body.split('\n')[0];
@@ -1358,12 +1365,12 @@ PT.set('contact', {
   },
   leaveFor() { // GitHub, in a new tab. If the browser won't, the envelope and the key under the picture are the same link
     let tab = null; try { tab = window.open(this.link.href, '_blank'); if (tab) tab.opener = null; } catch { /* not allowed to */ }
-    this.opened = !!tab; this.tell(tab ? 'Now post it on GitHub. Nothing is sent before you&nbsp;do.' : 'Your browser stopped the new tab. This key opens&nbsp;it.'); if (this.keyed) this.link.focus({ preventScroll: true });
+    this.opened = !!tab; this.tell(...(tab ? ['Now post it on GitHub.', 'Nothing is sent before you press the button there. Posts are&nbsp;public.'] : ['Your browser stopped the new tab.', 'This key opens GitHub with your words filled&nbsp;in.'])); if (this.keyed) this.link.focus({ preventScroll: true }); this.pt.uncover(); // only now: a phone that is stepping back may not open a tab
   },
-  tell(words) { this.line.innerHTML = words; this.link.textContent = 'Open GitHub'; this.link.hidden = false; this.key.hidden = true; this.pt.seat(this.link); },
+  tell(words, more) { if (!this.key.hidden) this.why.style.minHeight = `${this.why.offsetHeight}px`; /* the strip keeps its height, or the picture would jump */ this.line.innerHTML = words; this.why.innerHTML = more; this.link.textContent = 'Open GitHub'; this.link.hidden = false; this.key.hidden = true; this.pt.seat(this.link); },
   caught() { this.away(); this.air.style.visibility = ''; this.is('catch', false); this.mail = true; this.is('mail', true); this.take.textContent = 'Post it'; this.pic.classList.add('gone'); this.text.value = ''; this.still(); this.idle = 0; },
   taken() { if (this.pt.calm()) { this.done(); this.still(); } else this.back = 0; },
-  done() { const had = document.activeElement === this.link; this.fresh(); this.tell('I answer on GitHub. Not posted yet? This key opens it&nbsp;again.'); if (had) this.link.focus({ preventScroll: true }); },
+  done() { const had = document.activeElement === this.link; this.fresh(); this.tell('I answer on GitHub.', 'Not posted yet? This key opens it again, words and&nbsp;all.'); if (had) this.link.focus({ preventScroll: true }); },
   poke() { this.tap = { t: 0 }; },
   play(dt) {
     const a = this.t, t = this.t += dt, { path: p } = this, k = this.pt.clamp((t - 0.2) / 0.18, 0, 1); this.cue(a, t, [[0.001, 'snow'], [0.38, 'thud'], [0.56, 'tick']]);
@@ -1419,7 +1426,7 @@ PT.set('contact', {
 PT.set('sign-off', (() => {
   const FLOOR = 71, KNOB = 32, CAT = [-10, -49], BED = -41; // in pixels of the art, from the middle of the glass: what a creature stands on, how far right it can go, the point between the cat's eyes, the place beside her
   const root = document.documentElement, tint = document.querySelector('meta[name=theme-color]'), wait = function* (s) { while (s > 0) s -= yield; };
-  const START = ['That was everything.', 'The red knob switches it off.'], DARK = ['The red knob switches it on.'], ALONE = ['You could draw it a friend.'], SHOWN = ['That’s the line you drew.'], FRIEND = ['The cat has a friend now.', 'The red knob switches it off.'];
+  const START = ['That was everything.', 'The red knob turns the TV off.'], DARK = ['The red knob turns the TV on.'], ALONE = ['You could draw it a friend.'], SHOWN = ['That’s the line you drew.'], FRIEND = ['The cat has a friend now.', 'The red knob turns the TV off.'];
   return {
     mount(el, pt) {
       const $ = (s) => pt.$(s, el); Object.assign(this, { pt, el, room: $('.n-room'), knob: $('.n-knob'), eyes: $('.n-eyes'), glass: $('.n-show'), said: $('.third .line'), way: $('.third .main'), keep: $('.third [data-more="sign-off-keep"]'), photo: $('#sign-off-keep figure'), guest: null, story: null, off: false, seen: false });

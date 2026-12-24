@@ -29,24 +29,28 @@
   const back = [DEMO.from.startsWith('home') ? 'Back<span class="more"> to the hub</span>' : 'Back', DEMO.from], see = (name, channel) => [`<span class="more">See </span>${name}`, `../#${channel}`];
 
   const APPS = {
-    /* ── three sets, a bar, and a pair of plates for each of them ── */
-    '01': { name: 'Gym', line: 'Mine has my real workouts. Log these three.', ground: '#ffcc00', ink: '#221100',
-      picture: `<b class="load" aria-hidden="true">45</b><div class="rack" aria-hidden="true"><i class="post"></i><i class="post"></i><div class="lift"><i class="rod"></i>${times(3, (i) => `<i class="plate p${i}"></i><i class="plate p${i} right"></i>`)}</div></div>`,
+    /* ── three moves and a coach, who does the one you tap (app-gym.js draws him). The number on the wall counts along ── */
+    '01': { name: 'Gym', line: 'Mine has my real workouts. Tap one and he shows you.', ground: '#ffcc00', ink: '#221100',
+      picture: `<b class="load" aria-hidden="true"></b><canvas class="him" aria-hidden="true"></canvas>`,
       under: `<div class="sets" role="group" aria-label="Today’s workout, made up">${[['Squats', '3 × 5'], ['Rows', '3 × 8'], ['Plank', '1 min']].map(([a, b]) => `<button type="button" role="checkbox" aria-checked="false"><i></i><span>${a}</span><em>${b}</em></button>`).join('')}</div>`,
       run() {
-        const sets = $$('.sets button'), ticked = (b) => b.getAttribute('aria-checked') === 'true', tick = (b, on) => { b.setAttribute('aria-checked', on); for (const p of $$(`.p${sets.indexOf(b)}`)) p.classList.toggle('on', on); $('.load').textContent = 45 + sets.reduce((n, s, i) => n + (ticked(s) ? [90, 50, 20][i] : 0), 0); again($('.load'), 'jump'); }; // pounds: the bar, and a pair of plates for each set
-        const some = (n) => `${['None', 'One', 'Two'][n]} of three`;
+        const MOVE = ['squat', 'row', 'plank'], HOW = ['Feet flat. Sit back and down, then stand.', 'Back flat. Pull the bar to your belly.', 'One straight line. Hold it.'];
+        const sets = $$('.sets button'), ticked = (b) => b.getAttribute('aria-checked') === 'true', tick = (b, on) => b.setAttribute('aria-checked', on), wall = (n) => { $('.load').textContent = n; if (n) again($('.load'), 'jump'); };
+        const him = Coach($('.him'), { calm, count: wall }), some = (n) => `${['None', 'One', 'Two'][n]} of three`;
         if (did.gym) { // what was logged today, and nothing else
-          const was = did.sets || [1, 1, 1], n = was.filter(Boolean).length; sets.forEach((b, i) => { if (was[i]) tick(b, true); b.disabled = true; }); app.classList.add('still');
+          const was = did.sets || [1, 1, 1], n = was.filter(Boolean).length; sets.forEach((b, i) => { if (was[i]) tick(b, true); b.disabled = true; }); him.pose('win');
           stamp(`Logged at ${time(did.gym)}`); say(n < 3 ? `${some(n)} today.` : 'That was today’s workout.'); return keys(back);
         }
-        let busy = false;
-        const log = async () => {                                                // only what is ticked, the way the hub only believes a check. Then the bar goes up once, and the phone goes back to the hub, which has seen it
+        let busy = false; him.rest();
+        const log = async () => {                                                // only what is ticked, the way the hub only believes a check. Then his arms go up, and the phone goes back to the hub, which has seen it
           const n = sets.filter(ticked).length; if (busy) return; if (!n) { say('Nothing is ticked yet. Tap what you did.'); return again($('.sets'), 'ask'); }
           busy = true; if (n < 3) say(`${some(n)}. Only what you ticked.`); did.sets = sets.map(ticked);
-          await wait(180); $('.lift').classList.add('up'); await wait(calm ? 0 : 620); stamp('Logged'); app.classList.add('over'); DEMO.done('gym'); DEMO.tell('done'); await wait(n < 3 ? 1700 : 1300); location.href = 'home.html';
+          wall(''); him.win(); await wait(calm ? 180 : 500); stamp('Logged'); app.classList.add('over'); DEMO.done('gym'); DEMO.tell('done'); await wait(n < 3 ? 1700 : 1300); location.href = 'home.html';
         };
-        for (const b of sets) b.addEventListener('click', () => { if (busy) return; tick(b, !ticked(b)); if (sets.every(ticked)) log(); });
+        sets.forEach((b, i) => b.addEventListener('click', async () => {         // a tick, and he does the move once through. Tap another and he changes over
+          if (busy) return; wall(''); tick(b, !ticked(b)); if (!ticked(b)) { say(APPS['01'].line); return him.rest(); }
+          say(HOW[i]); if (!(await him.show(MOVE[i])) || busy) return; if (sets.every(ticked)) return log(); if (!calm) { wall(''); him.rest(); }
+        }));
         keys(['Log it', log], back);
       } },
 

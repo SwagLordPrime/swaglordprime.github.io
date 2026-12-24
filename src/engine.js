@@ -245,7 +245,13 @@ const PT = window.PT = (() => {
     }
     const near = !tv; origin = null; for (const d of open) away(d); tune(id, { quiet: !near && bound() === c });
   }
+  // What a channel lays over its own picture (the sheet of paper on Mail) is a step like that too: cover(shut) when it comes, uncover() when it goes, and Back calls shut().
+  // It waits a moment, because the key that brings it may have closed a sheet, and that takes its own step back first
+  let lid = null;
+  function cover(shut) { const mine = lid = { shut, at: here.id, step: false }, free = () => lid === mine && !extra; if (!testing) setTimeout(() => { if (free()) after(() => { if (!free()) return; address(mine.at); mine.step = extra = note('pushState', mine.at, { open: '' }); }); }, 60); }
+  function uncover() { const was = lid; lid = null; if (!was?.step || !extra || $('dialog[open]')) return; extra = false; if (bound().id === was.at) { leaving = performance.now(); history.back(); } } // gone because you went on to another channel: then the step becomes that one
   function visit() { // Back, Forward, or somebody has changed the address
+    if (lid?.step) { const was = lid; lid = null; was.shut(); }
     leaving = -1e9; const id = location.hash.slice(1) || 'card', open = history.state?.open, d = open && document.getElementById(open); extra = !!d; for (const o of $$('dialog[open]')) if (o !== d) o.close();
     if (all.some((c) => c.id === id) && bound().id !== id) tune(id); if (d && !d.open) show(d);
   }
@@ -269,7 +275,7 @@ const PT = window.PT = (() => {
     if (!d.matches('.sheet')) return; d.classList.remove('full'); d.style.bottom = ''; const c = all.find((c) => c.el.contains(d)), t = c && $('h2', c.scene), r = d.getBoundingClientRect(), top = H - r.height, D = devicePixelRatio || 1; if (r.width < W - 1 || top <= 0) return;
     if (reel && t && top < t.getBoundingClientRect().bottom + 5 * U) d.classList.add('full'); else d.style.bottom = `${(top - Math.ceil(top * D - 0.02) / D).toFixed(3)}px`; // text has any height it likes: the sheet still begins on a whole pixel of the screen, and so does all that is drawn in it
   }
-  for (const d of $$('dialog')) { d.id ||= d.closest('.ch').id + '-sheet'; d.addEventListener('close', () => { setTimeout(() => { if (!d.open) d.classList.remove('came'); }, 200); if (extra && !$('dialog[open]')) { extra = false; leaving = performance.now(); history.back(); } }); }
+  for (const d of $$('dialog')) { d.id ||= d.closest('.ch').id + '-sheet'; d.addEventListener('close', () => { setTimeout(() => { if (!d.open) d.classList.remove('came'); }, 200); if (extra && !$('dialog[open]') && !lid?.step) { extra = false; leaving = performance.now(); history.back(); } }); }
   for (const d of $$('dialog')) { // a tap beside it closes it (Safari only tells the sheet itself), and a finger or a wheel beside it, or on one with nothing to scroll, leaves the channel behind it alone
     const beside = (p) => { const r = d.getBoundingClientRect(); return p.clientX < r.left || p.clientX > r.right || p.clientY < r.top || p.clientY > r.bottom; }, stuck = (e, p) => beside(p) || (d.scrollHeight <= d.clientHeight && !e.target.closest('pre')); let loose = false, pull = null;
     d.addEventListener('click', (e) => { if (e.target === d && beside(e)) d.close(); });
@@ -356,7 +362,7 @@ const PT = window.PT = (() => {
   //   land   the reader has stopped here             leave         and has gone again
   //   frame  every picture while it is on, unless motion is off: { t, dt, f } with f 1 when it fills the screen
   const sets = {}, state = {}, guests = []; // guests: PT.watch(fn) is told whenever any channel lands, leaves or draws: fn(what, channel, api, more)
-  const api = { $, $$, clamp, sfx, flip, open, seat, hash, calm: () => calm.matches, point, get width() { return W; }, get height() { return H; }, get dot() { return U; }, get half() { return P; }, get wide() { return wide; } };
+  const api = { $, $$, clamp, sfx, flip, open, cover, uncover, seat, hash, calm: () => calm.matches, point, get width() { return W; }, get height() { return H; }, get dot() { return U; }, get half() { return P; }, get wide() { return wide; } };
   function set(id, s) { const c = all.find((x) => x.id === id); if (!c) return; sets[id] = Object.assign(s, { c }); if (c.on) { call(c, 'show'); if (c.live) call(c, 'land'); if (c === here) root.classList.remove('there'); } else if (s.early) spare(() => mount(id), 200); } // on a slow line the reader can be there before the script is
   function call(c, what, ...more) { if (what === 'land' || what === 'leave' || what === 'frame') for (const g of guests) try { g(what, c, api, ...more); } catch (e) { console.error('watch', e); guests.splice(guests.indexOf(g), 1); }
     const s = sets[c.id]; if (!s) return; if (!(state[c.id] ??= {}).up) { if (what === 'hide' || what === 'leave') return; mount(c.id); } try { s[what]?.(c.el, api, ...more); } catch (e) { console.error('set', c.id, e); delete sets[c.id]; } }
