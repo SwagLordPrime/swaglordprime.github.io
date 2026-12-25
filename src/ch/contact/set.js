@@ -1,13 +1,15 @@
-// Mail. The cat in the mailbox holds up a sign. You write on a sheet, the sheet comes back to it as an envelope, the flag goes up, and GitHub opens with your words filled in.
-// Nothing is sent before you post it there, so the envelope waits in its paws, marked "Post it", until you have been to GitHub. Then the cat takes it in.
-// Without this script the sheet is a plain form on a wide screen, and the key is a link to GitHub's empty one.
+// Mail. The cat in the mailbox holds up a sign. You write on a sheet, the sheet comes back to it as an envelope, the flag goes up, and your email app opens with your words in it.
+// Nothing is sent before you press send there, so the envelope waits in its paws, marked "Send it", until you have been to your email. Then the cat takes it in.
+// A page can't find out whether an email app opened. So the strip also says where to write, and has a key that copies the letter.
+// Without this script there is no sheet, and the key is a link to an empty email.
 PT.set('contact', {
   mount(el, pt) {
     const $ = (s) => pt.$(s, el), pic = $('.pic'), form = $('.paper'), text = $('textarea'), link = $('.third .key[href]'), html = document.documentElement;
-    Object.assign(this, { el, pt, pic, form, text, link, box: $('.box'), note: $('.note'), paws: pt.$$('.paw', el), take: $('.take'), air: $('.air'), arm: $('.arm'), eye: $('.eye'), pupils: pt.$$('.eye i', el), line: $('.line'), why: $('.why'), where: form.action, said: $('.line').innerHTML, reason: $('.why').innerHTML, asked: $('.note').textContent, sign: $('.take').textContent, t: -1, back: -1, born: -1, no: -1, tap: null, idle: 0, wink: 3, roam: 0, heard: 0, gaze: [0, 0], dots: 0 });
-    // "Write to me" writes here instead of leaving for GitHub
+    Object.assign(this, { el, pt, pic, form, text, link, box: $('.box'), note: $('.note'), paws: pt.$$('.paw', el), take: $('.take'), air: $('.air'), arm: $('.arm'), eye: $('.eye'), pupils: pt.$$('.eye i', el), line: $('.line'), why: $('.why'), where: form.action, to: form.action.slice(7), letter: '', more: $('.third [data-more]'), said: $('.line').innerHTML, reason: $('.why').innerHTML, asked: $('.note').textContent, sign: $('.take').textContent, t: -1, back: -1, born: -1, no: -1, tap: null, idle: 0, wink: 3, roam: 0, heard: 0, gaze: [0, 0], dots: 0 });
+    // "Write to me" writes here instead of leaving for an empty email
     const here = (a) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: a.className, textContent: a.textContent }); a.before(b); a.hidden = true; b.addEventListener('click', () => { b.closest('dialog')?.close(); this.fresh(); this.write(); }); return b; };
     this.key = here(link); here($('.sheet .keys a')); link.addEventListener('click', () => { this.opened = true; });
+    this.copy = Object.assign(document.createElement('button'), { type: 'button', className: 'key', textContent: 'Copy letter', hidden: true }); this.more.after(this.copy); this.copy.addEventListener('click', () => this.keep());
     this.box.addEventListener('click', () => { if (this.mail) link.click(); else this.write(); });
     const shut = this.shut = () => { this.away(); this.still(); (this.key.hidden ? link : this.key).focus({ preventScroll: true }); };
     $('.paper .x').addEventListener('click', shut);
@@ -18,7 +20,7 @@ PT.set('contact', {
     pic.addEventListener('scroll', () => { pic.scrollLeft = pic.scrollTop = 0; }); // the picture never moves, not even in a browser that doesn't know overflow: clip
     for (const kind of ['pointermove', 'pointerdown']) el.addEventListener(kind, () => { this.heard = 3; }, { passive: true });
     addEventListener('resize', () => { if (this.t >= 0) this.play(9); this.still(); if (pic.classList.contains('open')) this.tilt(); });
-    // off to GitHub, and back again
+    // off to the email app, and back again
     const off = () => { if (this.mail && this.opened) this.went = true; }, on = () => { if (this.went && this.on && !document.hidden && this.back < 0) this.taken(); };
     document.addEventListener('visibilitychange', () => (document.hidden ? off() : on())); addEventListener('blur', off); addEventListener('focus', on);
     this.small = () => !pt.wide || html.classList.contains('low'); // no room for the sheet beside the mailbox: then it lies on top, and the cat holds up a sign
@@ -34,27 +36,34 @@ PT.set('contact', {
   tilt() { const u = this.pt.dot; this.pic.style.setProperty('--tilt', `${this.pt.wide ? 0 : Math.max(0, Math.ceil((this.form.offsetTop + this.form.offsetHeight - this.box.offsetTop) / u) - 21) * u}px`); }, // the mailbox goes down until its eyes are clear of the sheet
   fresh() { // the strip as it was, and no letter
     if (this.mail) { this.mail = false; this.is('mail', false); this.is('up', false); this.take.textContent = this.sign; this.pic.classList.remove('gone'); this.still(); } this.went = this.opened = false;
-    if (this.key.hidden) { this.line.innerHTML = this.said; this.why.innerHTML = this.reason; this.why.style.minHeight = ''; this.key.hidden = false; this.link.hidden = true; this.pt.seat(this.key); }
+    if (this.key.hidden) { this.line.innerHTML = this.said; this.why.innerHTML = this.reason; this.why.style.minHeight = ''; this.key.hidden = this.more.hidden = false; this.link.hidden = this.copy.hidden = true; this.pt.seat(this.key.parentElement); }
   },
 
   send(e) {
     e.preventDefault(); if (this.t >= 0) return; const body = this.text.value.trim(), first = body.split('\n')[0];
     if (!body) { this.note.textContent = 'It’s empty. Write a line first.'; this.text.focus({ preventScroll: true }); if (!this.pt.calm()) { this.pt.sfx('buzz'); if (this.small()) this.no = 0; else this.poke(); } return; }
-    this.link.href = `${this.where}?${new URLSearchParams({ title: first.length > 50 ? `${first.slice(0, 50).replace(/\s+\S*$/, '')}…` : first, body })}`;
+    this.letter = body;
+    this.link.href = `${this.where}?${String(new URLSearchParams({ subject: first.length > 50 ? `${first.slice(0, 50).replace(/\s+\S*$/, '')}…` : first, body: body.replace(/\r?\n/g, '\r\n') })).replaceAll('+', '%20')}`; // an email app shows a plus as a plus
     this.keyed = !document.documentElement.classList.contains('hand'); document.activeElement?.blur?.(); this.tap = null; this.arm.style.visibility = ''; this.no = -1;
-    if (this.pt.calm()) { this.caught(); this.is('up', true); this.leaveFor(); return; }
+    if (this.pt.calm()) { this.t = 0; this.caught(); this.t = -1; this.is('up', true); this.leaveFor(); return; }
     const u = this.pt.dot, d = (px) => Math.round(px / u), { form, box } = this, w = d(form.offsetWidth), h = d(form.offsetHeight), x = d(form.offsetLeft), y = d(form.offsetTop), top = (h - 36) >> 1, left = (w - 50) >> 1, cat = this.pt.wide ? [10, 79] : [5, 63]; if (this.slim) cat[1] -= 10; // where it will hold it
     this.path = { fold: [top, w - 50 - left, h - 36 - top, left], from: [x + left, y + top], to: [d(box.offsetLeft) + cat[0], d(box.offsetTop) + cat[1]] };
     this.t = 0; setTimeout(() => this.leaveFor(), 820); // in the same press, and within the second a phone allows for it
   },
-  leaveFor() { // GitHub, in a new tab. If the browser won't, the envelope and the key under the picture are the same link
-    let tab = null; try { tab = window.open(this.link.href, '_blank'); if (tab) tab.opener = null; } catch { /* not allowed to */ }
-    this.opened = !!tab; this.tell(...(tab ? ['Now post it on GitHub.', 'Nothing is sent before you press the button there. Posts are&nbsp;public.'] : ['Your browser stopped the new tab.', 'This key opens GitHub with your words filled&nbsp;in.'])); if (this.keyed) this.link.focus({ preventScroll: true }); this.pt.uncover(); // only now: a phone that is stepping back may not open a tab
+  leaveFor() { // the visitor's own email app. The envelope and the key under the picture are the same link
+    this.tell('Now press send in your email app.', `Nothing opened? Copy the letter and send it to <b>${this.to}</b>`); if (this.keyed) this.link.focus({ preventScroll: true }); this.link.click();
+    setTimeout(() => this.pt.uncover(), 1500); // not at once: where the email opens on a website, stepping back too soon would call it off
   },
-  tell(words, more) { if (!this.key.hidden) this.why.style.minHeight = `${this.why.offsetHeight}px`; /* the strip keeps its height, or the picture would jump */ this.line.innerHTML = words; this.why.innerHTML = more; this.link.textContent = 'Open GitHub'; this.link.hidden = false; this.key.hidden = true; this.pt.seat(this.link); },
-  caught() { this.away(); this.air.style.visibility = ''; this.is('catch', false); this.mail = true; this.is('mail', true); this.take.textContent = 'Post it'; this.pic.classList.add('gone'); this.text.value = ''; this.still(); this.idle = 0; },
+  async keep() { // no email app here? Then the address and the words, to paste into any mailbox
+    const all = `${this.to}\n\n${this.letter}`, word = (t) => { this.copy.textContent = t; this.pt.seat(this.copy); }; let done = false;
+    try { await navigator.clipboard.writeText(all); done = true; } catch { /* a page inside a frame may not be allowed to: the old way */
+      const t = Object.assign(document.createElement('textarea'), { value: all, className: 'sr' }); this.el.append(t); t.select(); try { done = document.execCommand('copy'); } catch { /* then by hand */ } t.remove(); this.copy.focus({ preventScroll: true }); }
+    word(done ? 'Copied' : 'Not copied'); clearTimeout(this.wait); this.wait = setTimeout(word, 1800, 'Copy letter');
+  },
+  tell(words, more) { if (!this.key.hidden) this.both = this.line.offsetHeight + this.why.offsetHeight; this.line.innerHTML = words; this.why.innerHTML = more; this.why.style.minHeight = `${this.both - this.line.offsetHeight}px`; /* the strip keeps its height, or the picture would jump */ this.link.textContent = 'Open email'; this.link.hidden = this.copy.hidden = false; this.key.hidden = this.more.hidden = true; this.pt.seat(this.link.parentElement); },
+  caught() { this.away(); this.air.style.visibility = ''; this.is('catch', false); this.mail = true; this.is('mail', true); this.take.textContent = 'Send it'; this.pic.classList.add('gone'); this.text.value = ''; this.still(); this.idle = 0; },
   taken() { if (this.pt.calm()) { this.done(); this.still(); } else this.back = 0; },
-  done() { const had = document.activeElement === this.link; this.fresh(); this.tell('I answer on GitHub.', 'Not posted yet? This key opens it again, words and&nbsp;all.'); if (had) this.link.focus({ preventScroll: true }); },
+  done() { const had = document.activeElement === this.link; this.fresh(); this.tell('I answer by email.', `Not sent yet? Open it again, or copy it and send it to <b>${this.to}</b>`); if (had) this.link.focus({ preventScroll: true }); },
   poke() { this.tap = { t: 0 }; },
 
   // from the sheet to the paws: it folds, hangs for a moment, and falls
@@ -65,7 +74,7 @@ PT.set('contact', {
     if (a < 0.38) this.caught(); this.put(t < 0.43 ? 3 : t < 0.47 ? -1 : 0); this.is('jolt', t < 0.43); this.is('half', t > 0.5 && t < 0.56); this.is('up', t >= 0.56); this.is('glad', t < 1.1);
     if (t >= 1.1) this.t = -1;
   },
-  // you have been to GitHub: up over the edge, down into the box, and the flag with it
+  // you have been to your email: up over the edge, down into the box, and the flag with it
   gulp(dt) {
     const a = this.back, t = this.back += dt, h = this.tall, at = (from, to) => this.pt.clamp((t - from) / (to - from), 0, 1); this.cue(a, t, [[0.6, 'pop'], [0.9, 'gulp'], [0.98, 'tick']]);
     if (t < 0.9) { this.is('in', t >= 0.74); this.put(t < 0.52 ? 0 : t < 0.6 ? 3 : t < 0.74 ? -h * at(0.6, 0.7) : -h + (h + 16) * at(0.74, 0.9) ** 2); return; }
@@ -90,7 +99,7 @@ PT.set('contact', {
   show() { this.on = true; this.reset(); if (!this.pt.calm() && !this.mail) { this.is('dark', true); this.put(null); } }, // nobody to be seen yet
   land() { if (this.pt.calm() || this.mail) return; this.born = 0; },
   leave() { this.on = false; if (this.form.contains(document.activeElement)) document.activeElement.blur(); this.reset(); },
-  reset() { // a letter nobody has taken to GitHub yet still waits when you come back
+  reset() { // a letter that has not been to an email app yet still waits when you come back
     this.t = this.back = this.born = this.no = -1; this.tap = null; this.idle = 0; this.away(); this.air.style.visibility = this.arm.style.visibility = ''; if (!this.mail || this.went) this.fresh(); this.box.className = this.mail ? 'box mail up' : 'box'; this.pic.classList.toggle('gone', !!this.mail); this.still();
   },
   frame(el, pt, { dt }) {

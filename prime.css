@@ -838,10 +838,11 @@ html:not(.js) #contact .take { display: none; } html:not(.js) #contact .paw { tr
   #contact .note { grid-column: 1; align-self: center; } #contact .paper .key { grid-column: 2; align-self: end; }
   html.low #contact { --rows: 4; } html.low #contact .paper { left: max(calc(8 * var(--dot)), env(safe-area-inset-left, 0px)); width: auto; right: calc(var(--e) + 149 * var(--dot)); }
 }
-#contact .paper .x { justify-self: end; } html:not(.js) #contact .paper .x { display: none; } @media (min-aspect-ratio: 9/10) and (max-height: 459px) { html:not(.js) #contact .paper { display: none; } } #contact .pic.gone .paper { visibility: hidden !important; }
+#contact .paper .x { justify-self: end; } html:not(.js) #contact .paper { display: none; }  #contact .pic.gone .paper { visibility: hidden !important; }
 #contact .do { gap: calc(5 * var(--dot)); } #contact .do li { min-height: calc(18 * var(--dot)); padding-left: calc(24 * var(--dot)); } #contact .do li::before { top: 0; width: calc(18 * var(--dot)); height: calc(18 * var(--dot)); background: url(images/mail-do.png) 0 0 / 300% 100% no-repeat; image-rendering: pixelated; }
 #contact .do li:nth-child(2)::before { background-position-x: 50%; } #contact .do li:nth-child(3)::before { background-position-x: 100%; }
 #contact .sheet li a { font-weight: 560; white-space: nowrap; }
+#contact .why :is(a, b) { font-weight: 640; white-space: nowrap; } #contact .why b { user-select: all; -webkit-user-select: all; } 
 #sign-off .n-show { background: #8866ff; }
 #sign-off .line span { display: inline-block; }
 #sign-off h2 { position: absolute; left: calc(8 * var(--d)); top: calc(6 * var(--d)); margin: 0; }
