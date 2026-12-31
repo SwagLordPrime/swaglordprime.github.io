@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Play SCORIA: What the War Left</title>
+<meta name="description" content="A monster-collecting game you can play right here. Set the ground on fire, meet 22 creatures and one very large skeleton king. No install, no sign-in, keyboard or phone.">
+<meta name="theme-color" content="#140a08">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://swaglordprime.github.io/scoria/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://swaglordprime.github.io/scoria/">
+<meta property="og:title" content="Play SCORIA: What the War Left">
+<meta property="og:description" content="A monster-collecting game you can play right here. No install, no sign-in.">
+<meta property="og:image" content="https://swaglordprime.github.io/images/card-scoria.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SCORIA in letters of pale stone and lava. Below them Warkiln, a brick creature with two chimneys, spits fire at Voltwraith, a purple wolf, in front of burning ruins.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/jersey10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="play.css">
+<script>
+// How big everything is, before anything is drawn. --dot is one pixel of the art, always whole pixels of the screen.
+//   desk   a keyboard: SCORIA's channel on the left, the game beside it; under it (tall) in a window where that leaves the game more room
+//   touch  a finger: the channel first, over everything; then the game, which brings its own buttons, and two or three keys of this page
+window.fit = () => {
+  const root = document.documentElement, set = (k, v) => root.style.setProperty(k, `${v}px`), on = (k, v) => root.classList.toggle(k, v), r = devicePixelRatio || 1, whole = (v) => Math.max(1, Math.floor(v * r + 0.02)) / r;
+  const w = root.clientWidth || innerWidth, h = innerHeight, touch = root.classList.contains('touch'), up = h > w; on('desk', !touch); on('up', up);
+  if (touch) { set('--say', whole(Math.min(2, (up ? w : w * 0.6) / 170))); set('--way', whole(Math.min(1.5, w / 230))); const card = whole(up ? Math.min(w / 125, h / 246) : Math.min(w / 292, h / 140)); set('--card', card); set('--dot', card); set('--half', card / 2); return; }
+  // the strip under the channel's picture, as high as its words make it, and the largest dot with which the picture still fits above it
+  const strip = (d) => 125 * d + 4.5 * Math.max(16, 5 * d) + 2 * Math.max(44, 16 * d), least = Math.ceil(1.6 * r - 0.02) / r, most = (wide, high, pic) => { let d = least; while (d + 1 / r <= wide && strip(d + 1 / r) + pic * (d + 1 / r) <= high) d += 1 / r; return d; };
+  const beside = Math.min(h * 4 / 3, w - 129 * least), under = Math.min(w, (h - strip(least)) * 4 / 3), tall = under > beside * 1.1;
+  // a dot of the game is a four-hundredth of its width: a size at which that is whole is worth being a little smaller for, or taking a few dots off the channel
+  let g = whole(tall ? under : beside); const even = Math.floor(((tall ? under : Math.min(h * 4 / 3, w - 120 * least)) * r) / 400 + 0.001) * 400 / r; if (even * r >= 1200 && even > g * 0.93) g = even;
+  const rest = h - g * 0.75, dot = tall ? most(w / 129, rest, 0) : Math.max(least, most((w - g) / 129, h, 142));
+  on('tall', tall); on('broad', tall && w / dot >= 250 && rest / dot >= 136); on('low', !tall && h - strip(dot) < 136 * dot); on('flat', !tall && h - strip(dot) < 36 * dot); on('roomy', dot * r === 3 && (tall ? w - (w / dot >= 250 ? 129 * dot : 0) : w - g) >= 150 * dot);
+  set('--g', g); set('--gh', Math.round(g * 0.75 * r) / r); set('--dot', dot); set('--half', whole(dot / 2));
+};
+if (matchMedia('(pointer: coarse)').matches) document.documentElement.classList.add('touch', 'before'); document.documentElement.classList.add('js'); fit();
+</script>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="screen" id="screen">
+    <div id="game" tabindex="0" role="application" aria-label="SCORIA, a game drawn on a canvas. It can’t be read by a screen reader."></div>
+    <p class="wait" id="wait">Loading the game</p>
+    <p class="say" id="say" aria-live="polite" hidden></p>
+    <noscript><p class="wait">The game needs JavaScript. You can read the rest of this site without it.</p></noscript>
+  </div>
+
+  <div class="tops" id="bar"><a class="key" href="../#scoria">Leave game</a><button class="key" type="button" data-sound hidden>Sound on</button><button class="key" type="button" data-full hidden>Full screen</button></div>
+
+  <div class="card" id="card">
+    <div class="pic">
+      <i class="ruins"></i><i class="land"></i><i class="foe"></i><i class="hero"></i>
+      <h1><i class="name" aria-hidden="true"></i><span class="sr">SCORIA: What the War Left</span></h1>
+    </div>
+    <div class="third">
+      <p class="first" id="first" aria-live="polite">Fire against lightning, on dry&nbsp;grass.</p>
+      <dl class="how fights">
+        <div data-did="move"><dt>Walk</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+        <div data-did="strike"><dt>Strike</dt><dd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dd></div>
+        <div data-did="dodge"><dt>Dodge</dt><dd><kbd>Space</kbd></dd></div>
+        <div data-did="pause"><dt>Pause</dt><dd><kbd>Esc</kbd></dd></div>
+      </dl>
+      <dl class="how story" hidden>
+        <div data-did="walk"><dt>Walk</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+        <div data-did="talk"><dt>Talk, take</dt><dd><kbd>Space</kbd></dd></div>
+        <div data-did="menu"><dt>Menu, save</dt><dd><kbd>Esc</kbd></dd></div>
+      </dl>
+      <div class="go"><button class="key main" type="button" data-go="fight">Fight now</button><button class="key main" type="button" data-go="story">Play the story</button><a class="key" href="../#scoria">Leave game</a></div>
+      <p class="small"><span id="keeps">Your save stays in this browser.</span> <a href="https://github.com/SwagLordPrime/scoria-game">First version’s code</a> <a href="LICENSES.txt">Licenses</a></p>
+      <div class="keys"><button class="key main" type="button" data-full hidden>Full screen</button><button class="key main" type="button" data-sound hidden>Sound on</button><a class="key" href="../#scoria">Leave game</a></div>
+    </div>
+  </div>
+</main>
+<script src="play.js" type="module" onerror="const w=document.getElementById('wait');w.classList.add('bad');w.textContent='The game didn’t load. Check the connection and reload the page.'"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+/* The Vault: a blue wall, one steel door, two eyes in its slot. All of it is drawn by art.py, one pixel to a dot.
+   Red light: .scene.no. Every picture that changes with it holds both lights side by side, so nothing has to load at that moment. */
+#vault { --bg: #1128d6; --slot-w: 89; --slot-h: 36; --slot-x: 11; --apart: 21; --r: 9; --door-w: 111; --door-h: 660; --wheel: 47; --no-w: 97; --no-h: 49; }
+#vault .scene.no { --strip: #c4122a; }
+#vault .pic { overflow: hidden; background: url(images/vault-wall.png) calc(50% + 7 * var(--dot)) calc(2 * var(--dot)) / calc(48 * var(--dot)) calc(24 * var(--dot)), url(images/vault-wall-red.png) 0 0 / calc(48 * var(--dot)) calc(24 * var(--dot)); image-rendering: pixelated; }
+#vault .no .pic { background: url(images/vault-wall-red.png) calc(50% + 7 * var(--dot)) calc(2 * var(--dot)) / calc(48 * var(--dot)) calc(24 * var(--dot)); }
+#vault .name { position: absolute; left: var(--m); top: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: calc(26 * var(--dot)); background: url(images/vault-title.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+
+#vault .door { position: absolute; left: var(--m); top: calc(38 * var(--dot)); bottom: 0; width: calc(var(--door-w) * var(--dot)); padding: 0; border: 0; overflow: hidden; cursor: pointer; touch-action: manipulation; background: url(images/vault-door.png) 0 0 / calc(2 * var(--door-w) * var(--dot)) calc(var(--door-h) * var(--dot)) no-repeat; image-rendering: pixelated; }
+#vault .door i { position: absolute; display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+#vault .no .door { background-position-x: calc(-1 * var(--door-w) * var(--dot)); }
+#vault .door:focus-visible { outline: var(--dot) solid #ffffff; outline-offset: calc(-3 * var(--dot)); }
+
+/* the slot: white behind, two irises, and the lids over them with a hole for each eye. --mood is the picture of the lids: open, half, dark, wide, cross */
+#vault .slot { position: absolute; left: calc(var(--slot-x) * var(--dot)); top: calc(13 * var(--dot)); width: calc(var(--slot-w) * var(--dot)); height: calc(var(--slot-h) * var(--dot)); overflow: hidden; background: #ffffff; }
+#vault .iris { --at: calc((var(--slot-w) - 1) / 2 - var(--apart) - var(--r)); left: calc(var(--at) * var(--dot)); top: calc((var(--slot-h) / 2 - var(--r)) * var(--dot)); width: calc((2 * var(--r) + 1) * var(--dot)); height: calc((2 * var(--r) + 1) * var(--dot)); background-image: url(images/vault-iris.png); background-size: 100% 100%; translate: calc(var(--x, 3) * var(--dot)) calc(var(--y, 1) * var(--dot)); }
+#vault .iris.two { --at: calc((var(--slot-w) - 1) / 2 + var(--apart) - var(--r)); }
+#vault .lids { inset: 0; background-image: url(images/vault-lids.png); background-size: 500% 100%; background-position-x: calc(var(--mood, 0) * -1 * var(--slot-w) * var(--dot)); }
+#vault .lid { inset: 0; background-image: url(images/vault-lid.png); background-size: 200% 100%; translate: 0 -101%; transition: translate 0.32s steps(4); } #vault .no .lid { background-position-x: calc(-1 * var(--slot-w) * var(--dot)); }
+#vault .shut .lid { translate: 0 0; }
+
+#vault .wheel { left: calc((var(--door-w) - var(--wheel)) / 2 * var(--dot)); top: calc((18 + var(--slot-h)) * var(--dot)); width: calc(var(--wheel) * var(--dot)); height: calc(var(--wheel) * var(--dot)); background-image: url(images/vault-wheel.png); background-size: 600% 100%; background-position-x: calc(var(--turn, 0) * -1 * var(--wheel) * var(--dot)); touch-action: none; cursor: grab; }
+#vault :is(.door:active, .push) .wheel { translate: 0 var(--dot); } #vault .door:active .wheel { cursor: grabbing; }
+#vault .door .no { left: calc((var(--door-w) - var(--no-w)) / 2 * var(--dot)); top: calc((16 + var(--slot-h)) * var(--dot)); width: calc(var(--no-w) * var(--dot)); height: calc(var(--no-h) * var(--dot)); background-image: url(images/vault-no.png); background-size: 100% 100%; visibility: hidden; }
+#vault .scene.no .door .no { visibility: visible; animation: vault-no 0.16s steps(4) both; } @keyframes vault-no { from { translate: 0 calc(8 * var(--dot)); } }
+#vault .scene.no .door { animation: vault-jolt 0.24s step-end; } @keyframes vault-jolt { 0% { translate: calc(-2 * var(--dot)) 0; } 33% { translate: calc(2 * var(--dot)) 0; } 66% { translate: calc(-1 * var(--dot)) 0; } }
+
+#vault .line span { display: inline-block; } /* the line breaks between its two sentences, not inside one */
+#vault .try { --l: calc(4 * var(--dot)); } html:not(.js) #vault .try { display: none; }
+/* in the sheet: two pictures of the same corner side by side, looking and shut. A phone shows 111 of its 136 dots, from the 11th on */
+#vault .old { --skip: 11; display: block; width: 100%; max-width: calc(136 * var(--dot)); height: calc(66 * var(--dot)); background: url(images/vault-old.png) calc(-1 * var(--skip) * var(--dot)) 0 / calc(272 * var(--dot)) calc(66 * var(--dot)) no-repeat; image-rendering: pixelated; animation: vault-old 4.4s step-end infinite; }
+@keyframes vault-old { 94% { background-position-x: calc((-136 - var(--skip)) * var(--dot)); } 97% { background-position-x: calc(-1 * var(--skip) * var(--dot)); } }
+
+/* a long phone: the name gets its own two lines */
+@media (max-aspect-ratio: 1/2) { #vault .name { height: calc(52 * var(--dot)); background-image: url(images/vault-title-tall.png); } #vault .door { top: calc(65 * var(--dot)); } }
+
+@media (min-aspect-ratio: 9/10) {
+  #vault { --slot-w: 130; --slot-h: 48; --slot-x: 12; --apart: 30; --r: 13; --door-w: 154; --door-h: 560; --wheel: 59; --no-w: 130; --no-h: 61; }
+  #vault .name { top: calc(9 * var(--dot)); width: calc(120 * var(--dot)); height: calc(120 * var(--dot)); background-image: url(images/vault-title-wide.png); }
+  #vault .door { left: auto; right: var(--e); top: calc(9 * var(--dot)); background-image: url(images/vault-door-wide.png); }
+  #vault .iris { background-image: url(images/vault-iris-wide.png); } #vault .lids { background-image: url(images/vault-lids-wide.png); } #vault .lid { background-image: url(images/vault-lid-wide.png); }
+  #vault .old { --skip: 0; }
+  #vault .wheel { background-image: url(images/vault-wheel-wide.png); } #vault .door .no { background-image: url(images/vault-no-wide.png); }
+}

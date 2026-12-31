@@ -1,0 +1,45 @@
+/* L, LIVE TRANSLATOR. Two heads and one word: the left one says it, it turns round on the way over, the right one hears it and answers.
+   One pixel of images/translator-*.png is one dot (art.py draws them). As it stands here the picture is finished: both cards up, both mouths shut. */
+#live-translator .pic { --es: max(25 * var(--dot), var(--high)); --zh: max(29 * var(--dot), var(--high)); --ar: max(25 * var(--dot), var(--high)); --hi: max(27 * var(--dot), var(--high)); --all: calc(var(--es) + var(--zh) + var(--ar) + var(--hi) + 5 * var(--dot)); --tall: max(22 * var(--dot), var(--high) + 2 * var(--dot)); --up: calc(4 * var(--dot)); --at: var(--m); overflow: hidden; } /* a taller screen gives the words and the heads some of its room, in whole dots */
+#live-translator :is(h2, .skin, .card, .card i, .hellos i) { background-repeat: no-repeat; image-rendering: pixelated; }
+#live-translator h2 { position: absolute; left: var(--m); top: calc(7 * var(--dot)); width: calc(111 * var(--dot)); height: calc(26 * var(--dot)); background-image: url(images/translator-title.png); background-size: 100% 100%; }
+
+/* a head: --n is which of its six pictures. The eye is a hole in it: the white, and a pupil that follows the word by --x and --y dots, lie behind */
+#live-translator .head { --w: 106; --h: 150; position: absolute; left: calc(50% - 108 * var(--dot)); top: calc(58 * var(--dot)); top: calc(58 * var(--dot) + round(down, clamp(0px, (100% - 149 * var(--dot)) * 0.32, 24 * var(--dot)), var(--dot))); width: calc(var(--w) * var(--dot)); height: calc(var(--h) * var(--dot)); }
+#live-translator .head.b { left: calc(50% + 2 * var(--dot)); }
+#live-translator .skin { position: absolute; inset: 0; background-image: url(images/translator-a.png); background-size: 600% 100%; background-position: calc(-1 * var(--w) * var(--n, 0) * var(--dot)) 0; } #live-translator .b .skin { background-image: url(images/translator-b.png); }
+#live-translator .eye { position: absolute; left: calc(65 * var(--dot)); top: calc(25 * var(--dot)); width: calc(17 * var(--dot)); height: calc(19 * var(--dot)); background: var(--cream); } #live-translator .b .eye { left: calc(25 * var(--dot)); }
+#live-translator .eye i { --l: 8; --t: 7; position: absolute; left: calc((var(--l) + var(--x, 0)) * var(--dot)); top: calc((var(--t) + var(--y, 0)) * var(--dot)); width: calc(5 * var(--dot)); height: calc(6 * var(--dot)); background: linear-gradient(var(--cream) 0 0) var(--dot) var(--dot) / var(--dot) var(--dot) no-repeat, var(--rim); } #live-translator .b .eye i { --l: 3; }
+
+/* the cards: --c and --r pick the picture, --x and --y move it from where it rests */
+#live-translator .talk { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+#live-translator .card { --r: 0; position: absolute; left: var(--m); top: calc(34 * var(--dot)); top: calc(34 * var(--dot) + round(down, clamp(0px, (100% - 149 * var(--dot)) / 12, 7 * var(--dot)), var(--dot))); width: calc(54 * var(--dot)); height: calc(34 * var(--dot)); translate: calc(var(--x, 0) * var(--dot)) calc(var(--y, 0) * var(--dot)); background-image: url(images/translator-cards.png); background-size: calc(162 * var(--dot)) calc(280 * var(--dot)); background-position: calc(-54 * var(--c, 0) * var(--dot)) calc(-34 * var(--r) * var(--dot)); }
+#live-translator .card.b { --r: 4; left: calc(var(--m) + 57 * var(--dot)); }
+#live-translator .card i { position: absolute; left: calc(37 * var(--dot)); top: calc(30 * var(--dot)); width: calc(9 * var(--dot)); height: calc(8 * var(--dot)); background-image: inherit; background-size: inherit; background-position: calc(-9 * var(--t, 1) * var(--dot)) calc(-272 * var(--dot)); } #live-translator .card.b i { --t: 2; left: calc(8 * var(--dot)); }
+#live-translator .card.off, #live-translator .card.bare i { visibility: hidden; }
+
+/* the hellos to press: one strip of four, the one that is on is dark */
+#live-translator .hellos { position: absolute; z-index: 3; left: var(--at); bottom: var(--up); display: grid; grid-template-columns: var(--es) var(--zh) var(--ar) var(--hi); gap: var(--dot); height: var(--tall); padding: var(--dot); background: var(--rim); clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+#live-translator .hellos button { display: grid; justify-items: center; align-content: center; padding: 0 0 calc(2 * var(--dot)); border: 0; background: linear-gradient(#fff 0 0) 0 0 / 100% var(--dot) no-repeat, linear-gradient(#dcc7a0 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat, var(--cream); cursor: pointer; touch-action: pan-y; }
+#live-translator .hellos i { width: calc(25 * var(--dot)); height: calc(16 * var(--dot)); background-image: url(images/translator-keys.png); background-size: 200% 400%; background-position: calc(-25 * var(--lit, 0) * var(--dot)) calc(-16 * var(--n, 0) * var(--dot)); }
+#live-translator .hellos :nth-child(2) i { --n: 1; } #live-translator .hellos :nth-child(3) i { --n: 2; } #live-translator .hellos :nth-child(4) i { --n: 3; }
+#live-translator .hellos [aria-pressed="true"] { --lit: 1; background: var(--rim); } #live-translator .hellos :is([aria-pressed="true"], :active) i { translate: 0 var(--dot); }
+#live-translator .hellos button:focus-visible { outline: var(--dot) solid var(--rim); outline-offset: calc(-1 * var(--dot)); background-color: #ffd43b; } #live-translator .hellos [aria-pressed="true"]:focus-visible { outline-color: #ffd43b; background-color: var(--rim); }
+@media (hover: hover) { #live-translator .hellos [aria-pressed="false"]:hover { background-color: #ffd43b; } }
+#live-translator .demo { position: absolute; left: var(--at); bottom: calc(var(--up) + var(--tall)); }
+
+/* behind More: the widget as its own code draws it, on a drawn phone in the left one's hand. Three layers: the phone, the widget, the thumb and the fingers */
+#live-translator .hold { position: relative; height: calc(114 * var(--dot)); overflow: hidden; border-bottom: var(--dot) solid var(--rim); box-sizing: content-box; }
+#live-translator .hold > * { position: absolute; left: calc((100% - 106 * var(--dot)) / 2); left: round(down, (100% - 106 * var(--dot)) / 2, var(--dot)); top: 0; width: calc(106 * var(--dot)); height: calc(114 * var(--dot)); background: url(images/translator-phone.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+#live-translator .hold > img { width: calc(82 * var(--dot)); height: calc(83 * var(--dot)); margin: calc(18 * var(--dot)) 0 0 calc(12 * var(--dot)); background: none; image-rendering: auto; } #live-translator .hold > img + i { background-image: url(images/translator-hand.png); } #live-translator .hold + figcaption span { display: inline-block; }
+
+@media (min-aspect-ratio: 9/10) { /* the title stands between the heads, the word crosses between their mouths */
+  #live-translator .pic { --up: calc(6 * var(--dot)); --at: calc(50% - 55 * var(--dot)); --at: calc(50% - round(down, var(--all) / 2, var(--dot))); }
+  #live-translator h2 { left: calc(50% - 67 * var(--dot)); top: calc(7 * var(--dot)); top: calc(7 * var(--dot) + round(down, max(0px, (100% - 145 * var(--dot)) * 0.15), var(--dot))); width: calc(133 * var(--dot)); height: calc(33 * var(--dot)); background-image: url(images/translator-title-wide.png); }
+  #live-translator .head { --w: 170; --h: 240; left: calc(50% - 226 * var(--dot)); top: 0; top: round(down, (100% - 147 * var(--dot)) * 0.6, var(--dot)); } #live-translator .head.b { left: calc(50% + 56 * var(--dot)); }
+  #live-translator .skin { background-image: url(images/translator-a-wide.png); } #live-translator .b .skin { background-image: url(images/translator-b-wide.png); }
+  #live-translator .eye { left: calc(104 * var(--dot)); top: calc(40 * var(--dot)); width: calc(26 * var(--dot)); height: calc(29 * var(--dot)); } #live-translator .b .eye { left: calc(41 * var(--dot)); }
+  #live-translator .eye i { --l: 12; --t: 11; width: calc(7 * var(--dot)); height: calc(9 * var(--dot)); background-size: calc(2 * var(--dot)) calc(2 * var(--dot)), auto; } #live-translator .b .eye i { --l: 6; }
+  #live-translator .card { left: calc(50% - 55 * var(--dot)); top: calc(50 * var(--dot)); top: calc(50 * var(--dot) + round(down, (100% - 147 * var(--dot)) * 0.6, var(--dot))); } #live-translator .card.b { left: calc(50% + 2 * var(--dot)); }
+  #live-translator .card i { --t: 0; left: calc(6 * var(--dot)); } #live-translator .card.b i { --t: 3; left: calc(39 * var(--dot)); }
+}

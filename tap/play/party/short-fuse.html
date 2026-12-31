@@ -1,0 +1,5026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Short Fuse</title>
+<meta name="claude:search" content="A loud team party game for 4 to 14 people with one phone. The phone shows a word, you get your team to say it without saying it yourself, and pass the phone on while a cartoon firework's hidden fuse burns down. Whoever holds it at the bang loses the round. It looks like an old firework label, with a round-faced rocket. Like a word-guessing game crossed with hot potato.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1fada6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Ranchers&display=swap" media="print" id="letters">
+<style>
+/* Short Fuse: an old firework label come to life. Thick ink lines, flat colour, a lit cord round the edge of the screen. */
+:root {
+  --turq: #1fada6;
+  --turq-hi: #38beb6;
+  --teal: #0b5f66;
+  --red: #d0301a;
+  --red-hi: #dd4327;
+  --red-lo: #8f1f0f;
+  --gold: #ffc42e;
+  --gold-hi: #ffd45f;
+  --gold-lo: #c47f08;
+  --cream: #fff2d2;
+  --paper: #f6e2b5;
+  --ink: #1e1831;
+  --soft: #5c4f55;
+  --bg: var(--turq);
+  --ray: var(--turq-hi);
+  --fg: var(--ink);
+  --big: Ranchers, 'Arial Rounded MT Bold', Impact, 'Arial Black', sans-serif;
+  --plain: Nunito, ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  --left: max(16px, env(safe-area-inset-left, 0px));
+  --right: max(16px, env(safe-area-inset-right, 0px));
+  color-scheme: light;
+}
+/* whose turn it is fills the screen */
+[data-c='0'] {
+  --deep: #b92813;
+  --bg: var(--red);
+  --ray: var(--red-hi);
+  --fg: var(--cream);
+}
+[data-c='1'] {
+  --deep: #f3ae14;
+  --bg: var(--gold);
+  --ray: var(--gold-hi);
+  --fg: var(--ink);
+}
+[data-c='2'] {
+  --deep: #084a50;
+  --bg: var(--teal);
+  --ray: #13727a;
+  --fg: var(--cream);
+}
+[data-c='3'] {
+  --deep: #f98468;
+  --bg: #ff9c86;
+  --ray: #ffb19e;
+  --fg: var(--ink);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 700 17px/1.35 var(--plain);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: inherit;
+}
+h1,
+h2,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+svg {
+  display: block;
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+[data-c='0'] :focus-visible,
+[data-c='2'] :focus-visible {
+  outline-color: var(--cream);
+}
+.away {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#rays {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 142vmax;
+  height: 142vmax;
+  margin: -71vmax;
+  fill: var(--ray);
+  animation: turn 140s linear infinite;
+}
+@media (max-aspect-ratio: 7/10), (min-aspect-ratio: 10/7) {
+  #rays {
+    width: 123vmax;
+    height: 123vmax;
+    margin: -61.5vmax;
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#fuse,
+#lit {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+  overflow: visible;
+}
+#fuse > path,
+#lit > path {
+  fill: none;
+  stroke-linecap: round;
+}
+#fuse .a {
+  stroke: var(--ink);
+  stroke-width: 13;
+}
+#fuse .b {
+  stroke: var(--cream);
+  stroke-width: 7;
+}
+#fuse .c {
+  stroke: var(--gold-lo);
+  stroke-width: 7;
+  stroke-dasharray: 5 9;
+  stroke-linecap: butt;
+}
+[data-c='1'] #fuse .c,
+[data-c='3'] #fuse .c {
+  stroke: var(--red);
+}
+#lit .burnt {
+  stroke: var(--ink);
+  stroke-width: 11;
+}
+#lit .glow {
+  stroke: #ff7a1c;
+  stroke-width: 6;
+}
+#lit .off {
+  display: none;
+}
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--top) + 8px) var(--right) calc(var(--bottom) + 14px) var(--left);
+  z-index: 2;
+}
+.is-bang #app {
+  z-index: 10;
+  pointer-events: none;
+}
+.is-bang #app > * {
+  pointer-events: auto;
+}
+#show {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+}
+
+/* the lettering has very narrow spaces, so the words get a little more air */
+h1,
+h2,
+.mid,
+.pill,
+.big,
+.seg button,
+.lab,
+.lab2,
+.names > *,
+.seat,
+.chip,
+.tag,
+.call p,
+.call .name,
+.word,
+.wait p,
+.point,
+.peek b,
+.score span,
+.said .w,
+.lives div,
+.sky p,
+.wins b,
+.steps b,
+.menu button {
+  word-spacing: 0.1em;
+}
+.big small,
+.call .first,
+.sky .cast,
+.menu .state,
+.add .pill {
+  word-spacing: normal;
+}
+
+/* ---------- small parts ---------- */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  flex: none;
+}
+.bar .mid {
+  flex: 1;
+  font: 400 21px/1.05 var(--big);
+  letter-spacing: 0.01em;
+}
+.round {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3.5px solid var(--ink);
+}
+.ico {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.pill {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--cream);
+  color: var(--ink);
+  border: 3.5px solid var(--ink);
+  font: 400 19px/1 var(--big);
+  flex: none;
+}
+#slot {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+#slot:empty:not(.on) {
+  display: none;
+}
+.big {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px 18px;
+  border: 5px solid var(--ink);
+  border-radius: 20px;
+  background: var(--red);
+  color: var(--cream);
+  font: 400 33px/1 var(--big);
+  text-align: center;
+  box-shadow: 0 7px 0 var(--ink);
+  margin-bottom: 7px;
+  transition:
+    transform 0.07s,
+    box-shadow 0.07s;
+}
+.big small {
+  display: block;
+  font: 800 15px/1.2 var(--plain);
+  margin-top: 3px;
+}
+.big:active {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.big[disabled] {
+  background: #b9a98a;
+  color: var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  transform: none;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.shape {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+.shape path {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.s0 {
+  fill: var(--red);
+}
+.s1 {
+  fill: var(--gold);
+}
+.seg {
+  display: flex;
+  border: 4px solid var(--ink);
+  border-radius: 17px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.seg button {
+  flex: 1;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: 400 21px/1 var(--big);
+  border-left: 4px solid var(--ink);
+  padding: 0 4px;
+}
+.seg button:first-child {
+  border-left: 0;
+}
+.seg [aria-pressed='true'] {
+  background: var(--gold);
+}
+.seg .shape {
+  font-size: 18px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row > .lab {
+  flex: none;
+  font: 400 21px/1 var(--big);
+  width: 86px;
+}
+.row > .seg {
+  flex: 1;
+}
+
+/* ---------- the cover ---------- */
+.is-home #app {
+  padding: 0;
+}
+.cover {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  z-index: 4;
+  padding: calc(var(--top) + 8px) var(--right) 0 var(--left);
+  display: flex;
+  flex-direction: column;
+}
+.cover .bar {
+  position: relative;
+  z-index: 3;
+  justify-content: flex-end;
+}
+.cover .bar .gap {
+  flex: 1;
+}
+.title {
+  width: min(100%, 480px, 60vh);
+  margin: -16px auto 0;
+  overflow: visible;
+  position: relative;
+  z-index: 2;
+  flex: none;
+}
+.title text {
+  font: 400 83px var(--big);
+  text-anchor: middle;
+  stroke-linejoin: round;
+}
+.hero {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin: -34px 0 -7px;
+}
+.hero > svg {
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+}
+.trot {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: trot 0.9s ease-in-out infinite;
+}
+.tip {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: sizzle 0.9s ease-in-out infinite;
+}
+@keyframes trot {
+  0%,
+  to {
+    transform: rotate(-1.6deg);
+  }
+  25% {
+    transform: translateY(-7px);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+  75% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes sizzle {
+  0%,
+  to {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.16) rotate(20deg);
+  }
+  65% {
+    transform: scale(0.88) rotate(-14deg);
+  }
+}
+.panel {
+  flex: none;
+  background: var(--cream);
+  color: var(--ink);
+  border-top: 5px solid var(--ink);
+  padding: 14px var(--right) calc(var(--bottom) + 12px) var(--left);
+  display: grid;
+  gap: 11px;
+  position: relative;
+  z-index: 3;
+}
+.links {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+}
+.link {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: 800 16px/1 var(--plain);
+  white-space: nowrap;
+}
+.link .ico {
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- the seats ---------- */
+.is-seats h1 {
+  font: 400 34px/1 var(--big);
+  flex: 1;
+}
+.names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 6px;
+  flex: none;
+}
+.names > * {
+  min-height: 44px;
+  border: 4px solid var(--ink);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: 400 19px/1 var(--big);
+  padding: 3px 7px;
+  text-align: center;
+}
+.names .n0 {
+  background: var(--red);
+  color: var(--cream);
+}
+.names .n1 {
+  background: var(--gold);
+  color: var(--ink);
+}
+.names .shape {
+  font-size: 22px;
+  flex: none;
+}
+.n0 .shape {
+  fill: var(--gold);
+}
+.n1 .shape {
+  fill: var(--cream);
+}
+.ring {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 50px minmax(0, 1fr);
+  gap: 5px;
+  position: relative;
+}
+.ring .side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 3px;
+}
+.ring .l {
+  flex-direction: column-reverse;
+}
+.ring .table {
+  position: relative;
+}
+.ring .table svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.seat {
+  height: 44px;
+  border: 4px solid var(--ink);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 5px;
+  font: 400 21px/1 var(--big);
+  touch-action: none;
+  position: relative;
+  background: var(--cream);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.seat .shape {
+  font-size: 19px;
+}
+/* a name that is too long gets smaller letters; the padding keeps the tails of g, p and y */
+.tag .nm,
+.seg .nm {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.tag .nm,
+.seg .nm,
+.seat .nm,
+.chip .nm,
+.chair .nm,
+.lives .nm,
+.give .nm {
+  padding: 0.2em 0;
+  margin: -0.2em 0;
+}
+.seat .nm {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  line-height: 1.15;
+}
+.seat.t0 {
+  background: var(--red);
+  color: var(--cream);
+}
+.seat.t0 .shape {
+  fill: var(--gold);
+}
+.seat.t1 {
+  background: var(--gold);
+}
+.seat.t1 .shape {
+  fill: var(--cream);
+}
+.seat[aria-pressed='true'],
+.seat.held {
+  outline: 5px solid var(--cream);
+  outline-offset: 0;
+  z-index: 4;
+  box-shadow: 0 8px 0 rgba(30, 24, 49, 0.5);
+}
+.seat.over {
+  outline: 5px dashed var(--ink);
+}
+.tools {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 10px;
+  flex: none;
+  justify-content: center;
+}
+.tools .pill {
+  flex: 1;
+  justify-content: center;
+  max-width: 220px;
+}
+
+/* ---------- a turn ---------- */
+.is-turn,
+.is-bang {
+  touch-action: none;
+}
+.is-turn #app {
+  padding: calc(var(--top) + 27px) calc(var(--right) + 11px) calc(var(--bottom) + 29px) calc(var(--left) + 11px);
+}
+.ghost {
+  position: fixed;
+  left: 50%;
+  top: 41%;
+  width: min(112vw, 88vh);
+  height: min(112vw, 88vh);
+  transform: translate(-50%, -50%) rotate(-9deg);
+  fill: var(--deep);
+  z-index: 1;
+  pointer-events: none;
+}
+.pass,
+.play {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 400 22px/1.05 var(--big);
+  flex: 1;
+  text-align: center;
+}
+.pass .tag {
+  font-size: 20px;
+}
+.tag .shape {
+  font-size: 26px;
+}
+[data-c='0'] .tag .shape {
+  fill: var(--gold);
+}
+[data-c='1'] .tag .shape {
+  fill: var(--cream);
+}
+.call {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  overflow: hidden;
+}
+.call p {
+  font: 400 27px/1.1 var(--big);
+}
+.call .first {
+  font: 800 18px/1.3 var(--plain);
+  margin-top: 8px;
+  text-wrap: balance;
+}
+.call .name {
+  font-family: var(--big);
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  white-space: nowrap;
+  width: 100%;
+}
+.show {
+  min-height: 29vh;
+  font-size: 40px;
+  background: var(--cream);
+  color: var(--ink);
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 28px;
+}
+.art,
+.dazed svg {
+  overflow: visible;
+}
+.show .art {
+  height: min(13vh, 120px);
+  width: auto;
+}
+.card {
+  background: var(--cream);
+  color: var(--ink);
+  border: 5px solid var(--ink);
+  border-radius: 26px;
+  box-shadow:
+    inset 0 0 0 5px var(--cream),
+    inset 0 0 0 7.5px var(--ink),
+    0 7px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow: hidden;
+  padding: 10px;
+}
+.card {
+  position: relative;
+  will-change: transform;
+}
+.call .name {
+  will-change: transform;
+}
+.corner {
+  position: absolute;
+  width: 46px;
+  height: 35px;
+  overflow: visible;
+}
+.c1 {
+  left: 17px;
+  top: 17px;
+}
+.c2 {
+  right: 17px;
+  bottom: 17px;
+  transform: rotate(180deg);
+}
+.word {
+  letter-spacing: 0.02em;
+  position: relative;
+  font-family: var(--big);
+  line-height: 0.95;
+  white-space: nowrap;
+}
+.got {
+  min-height: 27vh;
+  font-size: min(20vw, 96px);
+  background: var(--turq-hi);
+  color: var(--ink);
+  border-radius: 28px;
+  margin-top: 6px;
+}
+.wait {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+.wait h1 {
+  font: 400 58px/1 var(--big);
+  margin-bottom: 12px;
+}
+.wait p {
+  font: 400 25px/1.15 var(--big);
+}
+.wait .art {
+  height: min(38vh, 330px);
+  margin: 0 auto;
+}
+
+/* ---------- our own words: all that is needed sits above the keyboard ---------- */
+.is-ours .bar .mid {
+  text-align: center;
+  font-size: 22px;
+}
+.give {
+  flex: none;
+  display: grid;
+  gap: 9px;
+  text-align: center;
+  padding-top: 7px;
+}
+.give .name {
+  font-family: var(--big);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  height: min(10vh, 76px);
+  display: grid;
+  align-items: center;
+}
+.give p {
+  font-size: 17px;
+  line-height: 1.3;
+}
+.give .nm {
+  display: block;
+  font: 400 23px/1.25 var(--big);
+  word-spacing: 0.1em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.allin {
+  flex: none;
+  text-align: center;
+  padding: 10px 0 4px;
+}
+.allin h1 {
+  font: 400 54px/1 var(--big);
+}
+.allin p {
+  font: 400 23px/1.2 var(--big);
+  word-spacing: 0.1em;
+  margin-top: 6px;
+  text-wrap: balance;
+}
+.is-ours .tools .pill {
+  flex: none;
+  max-width: none;
+}
+.give input {
+  min-height: 54px;
+  font-size: 21px;
+  text-align: center;
+}
+.give input:focus {
+  outline: 4px solid var(--gold);
+  outline-offset: 0;
+}
+.box {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-top: 14px;
+}
+.box > div {
+  position: relative;
+  height: 100%;
+  max-height: 330px;
+}
+.box > div > svg {
+  height: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+#count .heart {
+  position: absolute;
+  right: -34px;
+  top: 6%;
+  width: 74px;
+  height: 68px;
+  animation: pop2 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+@keyframes pop2 {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ---------- the bang ---------- */
+#flyer {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  width: 92px;
+  height: 200px;
+  margin-left: -46px;
+  z-index: 7;
+  display: none;
+  pointer-events: none;
+}
+#flyer svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fly #flyer {
+  display: block;
+  animation: shoot var(--w, 0.5s) cubic-bezier(0.5, 0.05, 0.8, 0.6) both;
+}
+@keyframes shoot {
+  from {
+    transform: translateY(100%) rotate(5deg);
+  }
+  30% {
+    transform: translateY(40%) rotate(-6deg);
+  }
+  60% {
+    transform: translateY(-60%) rotate(5deg);
+  }
+  to {
+    transform: translateY(-52vh) rotate(-3deg) scale(0.8);
+  }
+}
+#boom {
+  position: fixed;
+  inset: -14px;
+  z-index: 8;
+  overflow: hidden;
+  background: var(--b0);
+  animation: shake 0.5s linear;
+}
+@keyframes shake {
+  0%,
+  to {
+    transform: none;
+  }
+  12% {
+    transform: translate(-10px, 7px) rotate(-1.2deg);
+  }
+  26% {
+    transform: translate(9px, -8px) rotate(1deg);
+  }
+  42% {
+    transform: translate(-7px, -5px) rotate(-0.7deg);
+  }
+  60% {
+    transform: translate(6px, 4px) rotate(0.5deg);
+  }
+  80% {
+    transform: translate(-3px, 2px);
+  }
+}
+#boom > svg.burst {
+  position: absolute;
+  left: 50%;
+  top: var(--by, 50%);
+  width: 170vmax;
+  height: 170vmax;
+  transform: translate(-50%, -50%);
+}
+#boom .grow {
+  transform-origin: 0 0;
+  animation: grow 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+#boom .grow.late {
+  animation-delay: 0.07s;
+}
+#boom .grow.later {
+  animation-delay: 0.15s;
+}
+@keyframes grow {
+  from {
+    transform: scale(0.02) rotate(-25deg);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+#boom .shout {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--by, 50%);
+  transform: translateY(-50%);
+  animation: pop 0.4s 0.08s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+#boom .shout svg {
+  width: min(96vw, 640px);
+  margin: 0 auto;
+  overflow: visible;
+}
+@keyframes pop {
+  from {
+    transform: translateY(-50%) scale(0.05);
+  }
+  to {
+    transform: translateY(-50%) scale(1);
+  }
+}
+#boom.up {
+  --by: 17%;
+}
+#boom.up > svg.burst,
+#boom.up .shout {
+  transition: top 0.35s ease-out;
+}
+#boom.up .shout svg {
+  width: min(72vw, 430px);
+  transition: width 0.35s;
+}
+.result {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+}
+.result.new {
+  animation: rise 0.35s ease-out both;
+}
+.dazed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% - min(16.5vh, 165px));
+  height: min(32vh, 320px);
+}
+.new .dazed {
+  animation: peep 0.5s 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.dazed svg {
+  height: 100%;
+  margin: 0 auto;
+}
+@keyframes peep {
+  from {
+    transform: translateY(75%);
+  }
+  to {
+    transform: none;
+  }
+}
+.tell {
+  position: relative;
+  z-index: 1;
+  background: var(--cream);
+  color: var(--ink);
+  border-top: 5px solid var(--ink);
+  padding: 18px var(--right) calc(var(--bottom) + 14px) var(--left);
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.tell h1 {
+  font: 400 40px/1 var(--big);
+  text-wrap: balance;
+}
+.tell > * {
+  max-width: 560px;
+  width: 100%;
+  margin-inline: auto;
+}
+.tell p {
+  font-size: 18px;
+  text-wrap: balance;
+}
+.point {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  font: 400 25px/1.05 var(--big);
+  padding: 5px 12px;
+}
+.tell .point {
+  font-size: 23px;
+  text-wrap: balance;
+}
+.point .shape {
+  font-size: 32px;
+}
+.point.p0 {
+  background: var(--red);
+  color: var(--cream);
+}
+.point.p0 .shape {
+  fill: var(--gold);
+}
+.point.p1 {
+  background: var(--gold);
+}
+.point.p1 .shape {
+  fill: var(--cream);
+}
+.tell .big {
+  font-size: 26px;
+  min-height: 62px;
+}
+.tell .no {
+  background: var(--paper);
+  color: var(--ink);
+}
+.tell .yes {
+  background: var(--turq-hi);
+  color: var(--ink);
+}
+.peek {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: 800 17px/1.2 var(--plain);
+  touch-action: none;
+  border-radius: 12px;
+}
+.peek b {
+  font: 400 25px/1 var(--big);
+}
+
+/* ---------- after a round ---------- */
+.is-after #app {
+  padding: 0;
+  background: var(--cream);
+  color: var(--ink);
+}
+.is-after {
+  --bg: var(--turq);
+  --fg: var(--ink);
+}
+.score {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 5px solid var(--ink);
+}
+.score > div {
+  padding: calc(var(--top) + 56px) 10px 10px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 3px;
+  align-content: start;
+}
+.score .p0 {
+  background: var(--red);
+  color: var(--cream);
+  border-right: 5px solid var(--ink);
+}
+.score .p1 {
+  background: var(--gold);
+}
+.score b {
+  font: 400 88px/0.8 var(--big);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.score b .shape {
+  font-size: 38px;
+}
+.score .p0 .shape {
+  fill: var(--gold);
+}
+.score .p1 .shape {
+  fill: var(--cream);
+}
+.score span {
+  font: 400 20px/1.05 var(--big);
+  min-height: 21px;
+}
+.is-after .bar {
+  position: absolute;
+  left: var(--left);
+  right: var(--right);
+  top: calc(var(--top) + 8px);
+  z-index: 3;
+}
+.is-after .bar .mid {
+  text-align: center;
+}
+.is-after .bar .mid span {
+  background: var(--cream);
+  border: 3.5px solid var(--ink);
+  border-radius: 22px;
+  padding: 8px 14px;
+  display: inline-block;
+}
+.tale {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px var(--right) 8px var(--left);
+  -webkit-overflow-scrolling: touch;
+}
+.tale > * {
+  max-width: 620px;
+  margin-inline: auto;
+}
+.was {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 9px;
+  border-bottom: 4px solid var(--ink);
+}
+.was > div {
+  flex: 1;
+}
+.was h2 {
+  font: 400 30px/1 var(--big);
+  text-wrap: balance;
+}
+.was p {
+  margin-top: 3px;
+  font-size: 16.5px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.was .boomlet {
+  width: 46px;
+  height: 46px;
+  flex: none;
+}
+.said li {
+  border-bottom: 2px solid #d9c391;
+}
+.said button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 45px;
+  padding: 4px 0;
+}
+.said .w {
+  flex: 1;
+  font: 400 21px/1.05 var(--big);
+}
+.said .n {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  color: var(--soft);
+}
+.said .n .shape {
+  font-size: 18px;
+}
+.said .ico {
+  width: 21px;
+  height: 21px;
+}
+.said .off .w {
+  text-decoration: line-through;
+  color: var(--soft);
+}
+.foot {
+  flex: none;
+  padding: 10px var(--right) calc(var(--bottom) + 12px) var(--left);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  border-top: 4px solid var(--ink);
+  background: var(--paper);
+}
+.foot .side-btn {
+  width: 66px;
+  height: 66px;
+  border: 5px solid var(--ink);
+  border-radius: 20px;
+  background: var(--cream);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  box-shadow: 0 7px 0 var(--ink);
+}
+.foot .big {
+  font-size: 28px;
+  padding-inline: 8px;
+}
+.foot .side-btn {
+  color: var(--ink);
+}
+.foot .side-btn .ico {
+  width: 29px;
+  height: 29px;
+}
+.lives {
+  padding: calc(var(--top) + 60px) var(--right) 12px var(--left);
+  background: var(--turq);
+  border-bottom: 5px solid var(--ink);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  flex: none;
+}
+.lives.many {
+  gap: 3px 14px;
+}
+.lives div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 21px/1.05 var(--big);
+  min-height: 30px;
+}
+.lives .nm {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.lives.many div {
+  font-size: 18px;
+  min-height: 24px;
+}
+.lives .out .nm {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+.lit {
+  width: 25px;
+  height: 25px;
+  flex: none;
+}
+.lives.many .lit {
+  width: 21px;
+  height: 21px;
+}
+
+/* ---------- the end ---------- */
+.is-over #app {
+  padding: 0;
+  color: var(--cream);
+}
+.is-over #show {
+  z-index: 1;
+}
+.is-over {
+  --bg: #171232;
+  --ray: #1d1740;
+}
+.sky {
+  flex: 1 1 46%;
+  min-height: 200px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(var(--top) + 14px) var(--right) 66px var(--left);
+  overflow: hidden;
+}
+.sky .town {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 74px;
+}
+.sky p {
+  font: 400 25px/1.1 var(--big);
+  position: relative;
+  z-index: 10;
+  text-wrap: balance;
+}
+.sky h1 {
+  font-family: var(--big);
+  font-weight: 400;
+  line-height: 0.95;
+  position: relative;
+  z-index: 10;
+  color: var(--gold);
+  white-space: nowrap;
+  margin: 2px 0 8px;
+}
+.sky .cast {
+  font: 800 17px/1.35 var(--plain);
+  max-width: 36ch;
+}
+.sky .many {
+  font-size: 16px;
+  max-width: none;
+}
+.is-over .bar {
+  position: absolute;
+  left: var(--left);
+  right: var(--right);
+  top: calc(var(--top) + 8px);
+  z-index: 11;
+}
+.wins {
+  flex: 0 1 auto;
+  min-height: 64px;
+  max-height: 44%;
+  overflow-y: auto;
+  background: var(--cream);
+  color: var(--ink);
+  border-top: 5px solid var(--ink);
+  padding: 8px var(--right) 2px var(--left);
+  position: relative;
+  z-index: 10;
+}
+.wins li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 5px 0;
+  border-bottom: 2px solid #d9c391;
+  max-width: 620px;
+  margin-inline: auto;
+}
+.wins li:last-child {
+  border: 0;
+}
+.wins svg {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+.wins b {
+  font: 400 22px/1.05 var(--big);
+  display: block;
+}
+.wins span {
+  font-size: 16px;
+  line-height: 1.25;
+  display: block;
+  text-wrap: balance;
+}
+.is-over .foot {
+  position: relative;
+  z-index: 10;
+}
+.is-over .foot .pill {
+  justify-content: center;
+}
+.is-over .foot .big {
+  grid-column: 1/-1;
+}
+
+/* ---------- sheets ---------- */
+#sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: var(--cream);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--top) + 8px) 0 0;
+}
+#sheet .head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 max(var(--right), 50% - 280px) 8px max(var(--left), 50% - 280px);
+  border-bottom: 4px solid var(--ink);
+  flex: none;
+}
+#sheet h1 {
+  font: 400 32px/1.05 var(--big);
+  flex: 1;
+}
+#sheet .body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px var(--right) 14px var(--left);
+}
+#sheet .body > * {
+  max-width: 560px;
+  margin-inline: auto;
+}
+#sheet .foot2 {
+  flex: none;
+  border-top: 4px solid var(--ink);
+  padding: 10px var(--right) calc(var(--bottom) + 12px) var(--left);
+  background: var(--paper);
+}
+#sheet .foot2 > * {
+  max-width: 560px;
+  margin-inline: auto;
+}
+#sheet .foot2 .note {
+  margin: 0 auto 8px !important;
+  min-height: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+#sheet .foot2 .note:empty {
+  display: none;
+}
+.who {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.chip {
+  min-height: 48px;
+  border: 4px solid var(--ink);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  font: 400 21px/1 var(--big);
+  background: var(--gold);
+}
+.chip .nm {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+.chip .shape {
+  font-size: 19px;
+}
+.chip .ico {
+  width: 18px;
+  height: 18px;
+}
+.chip.t0 {
+  background: var(--red);
+  color: var(--cream);
+}
+.chip.t0 .shape {
+  fill: var(--gold);
+}
+.chip.t1 {
+  background: var(--gold);
+}
+.chip.t1 .shape {
+  fill: var(--cream);
+}
+.chip.no {
+  background: none;
+  border-style: dashed;
+  color: var(--soft);
+}
+.chip.sel {
+  background: var(--turq-hi);
+  color: var(--ink);
+}
+.add {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px !important;
+}
+input {
+  font: 700 18px/1 var(--plain);
+  color: var(--ink);
+  background: #fff;
+  border: 4px solid var(--ink);
+  border-radius: 15px;
+  min-height: 48px;
+  padding: 0 12px;
+  width: 100%;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.note {
+  margin-top: 10px !important;
+  font-size: 16.5px;
+  min-height: 23px;
+}
+.edit li {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 2px solid #d9c391;
+}
+.steps li:last-child {
+  border: 0;
+}
+.steps svg {
+  overflow: visible;
+  width: 62px;
+  height: 62px;
+}
+.steps b {
+  font: 400 24px/1.05 var(--big);
+  display: block;
+  margin-bottom: 2px;
+}
+.steps span {
+  text-wrap: pretty;
+  font-size: 16.5px;
+  line-height: 1.35;
+  display: block;
+}
+.mascot svg {
+  margin: 26px auto 0;
+  overflow: visible;
+}
+.menu {
+  display: grid;
+  gap: 9px;
+}
+.menu button {
+  width: 100%;
+  min-height: 58px;
+  border: 4px solid var(--ink);
+  border-radius: 17px;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+  font: 400 24px/1 var(--big);
+}
+.menu .ico {
+  width: 27px;
+  height: 27px;
+}
+.menu .state {
+  margin-left: auto;
+  font: 800 17px/1 var(--plain);
+}
+.menu .warn {
+  background: var(--red);
+  color: var(--cream);
+}
+.own {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px !important;
+  margin-bottom: 14px !important;
+}
+.own .heart {
+  width: 66px;
+  height: 61px;
+  flex: none;
+}
+.own h2 {
+  font: 400 26px/1.05 var(--big);
+}
+.own p {
+  font-size: 16.5px;
+  line-height: 1.3;
+  margin-top: 3px;
+}
+.link.out {
+  flex-direction: row;
+  width: 100%;
+  margin-top: 8px !important;
+}
+.link.out .ico {
+  width: 20px;
+  height: 20px;
+}
+/* who sits where, and a place to tap between every two */
+.ring.pick {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr);
+}
+.pick .side {
+  justify-content: space-between;
+  gap: 0;
+  padding: 22px 0;
+}
+.mid-side {
+  display: flex;
+  flex-direction: column;
+}
+.mid-side .table {
+  flex: 1;
+  min-height: 0;
+}
+.chair {
+  height: 31px;
+  flex: none;
+  border: 3.5px solid var(--ink);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  font: 400 19px/1 var(--big);
+  background: var(--paper);
+}
+.chair .nm {
+  flex: 1;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+.chair .shape {
+  font-size: 16px;
+}
+.chair.t0 {
+  background: var(--red);
+  color: var(--cream);
+}
+.chair.t0 .shape {
+  fill: var(--gold);
+}
+.chair.t1 {
+  background: var(--gold);
+}
+.chair.t1 .shape {
+  fill: var(--cream);
+}
+.gap {
+  width: 100%;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.gap .ico {
+  width: 36px;
+  height: 36px;
+  padding: 6px;
+  border: 3.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--turq-hi);
+  stroke-width: 3.6;
+}
+.gap:active .ico {
+  background: var(--gold);
+}
+.full .side {
+  padding: 6px 0;
+}
+.full .gap {
+  height: 44px;
+}
+.lab2 {
+  font: 400 23px/1.1 var(--big);
+  margin: 0 auto 8px !important;
+}
+* + .lab2 {
+  margin-top: 18px !important;
+}
+
+/* ---------- other shapes of screen ---------- */
+@media (max-height: 640px) {
+  .big:not(.show):not(.got) {
+    min-height: 62px;
+  }
+  .title {
+    margin-top: -24px;
+  }
+  .score b {
+    font-size: 76px;
+  }
+  .tell {
+    gap: 9px;
+    padding-top: 14px;
+  }
+  .tell h1 {
+    font-size: 35px;
+  }
+  .panel {
+    gap: 9px;
+    padding-top: 11px;
+  }
+}
+@media (min-width: 700px) {
+  .panel > *,
+  .names,
+  .ring,
+  .tools,
+  .is-seats .bar,
+  .is-seats .big,
+  .pass,
+  .play,
+  .foot > *,
+  .wait {
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .panel {
+    justify-items: center;
+  }
+  .foot {
+    grid-template-columns: auto minmax(0, 540px);
+    justify-content: center;
+  }
+  .foot > * {
+    margin: 0 0 7px;
+  }
+  .is-over .foot {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-inline: max(var(--left), 50% - 310px);
+  }
+  .is-ours #app > * {
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  .ring {
+    grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1fr);
+  }
+  .play,
+  .pass {
+    max-width: 860px;
+  }
+  .wins li {
+    max-width: 620px;
+  }
+  .got {
+    font-size: 96px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .is-home #app {
+    flex-direction: row;
+  }
+  .cover {
+    flex: 1.1;
+  }
+  .panel {
+    flex: 1;
+    align-content: center;
+    border-top: 0;
+    border-left: 5px solid var(--ink);
+  }
+  .play {
+    grid-template-columns: 1.5fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .play .bar {
+    grid-column: 1/-1;
+  }
+  .got {
+    min-height: 0;
+    height: calc(100% - 13px);
+  }
+  .pass {
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .pass .bar {
+    grid-column: 1/-1;
+  }
+  .show {
+    min-height: 0;
+    height: calc(100% - 7px);
+  }
+  .wait {
+    flex-direction: row;
+    align-items: center;
+    gap: 26px;
+    min-height: 0;
+  }
+  .wait .art {
+    height: min(46vh, 190px);
+    margin: 0;
+  }
+  .got {
+    font-size: min(10vw, 84px);
+  }
+  .is-seats #app {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    column-gap: 16px;
+  }
+  .is-seats .ring {
+    grid-area: 1/1/5/2;
+  }
+  .is-seats .names {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+  .is-seats .tools {
+    margin: 4px 0 8px;
+    gap: 6px;
+  }
+  .is-seats .tools .pill {
+    padding: 0 6px;
+    font-size: 17px;
+  }
+  .is-seats h1 {
+    font-size: 27px;
+  }
+  .is-seats .big {
+    font-size: 24px;
+  }
+  .seat {
+    height: min(44px, calc((100vh - 46px) / 7));
+  }
+  .score > div {
+    padding-top: calc(var(--top) + 8px);
+  }
+  .score b {
+    font-size: 48px;
+  }
+  .is-after .bar .mid {
+    visibility: hidden;
+  }
+  .tell {
+    left: auto;
+    width: 62vw;
+    top: 0;
+    align-content: center;
+    border-top: 0;
+    border-left: 5px solid var(--ink);
+  }
+  #boom.up {
+    --by: 50%;
+  }
+  #boom.up .shout {
+    right: 62vw;
+  }
+  #boom.up .shout svg {
+    width: 36vw;
+  }
+  .is-over #app {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sky {
+    flex: 1 1 50%;
+    height: calc(100% - 100px);
+  }
+  .wins {
+    flex: 1 1 40%;
+    max-height: calc(100% - 100px);
+    padding-right: calc(var(--right) + 58px);
+  }
+  .box {
+    visibility: hidden;
+  }
+  .is-over .foot {
+    flex: 1 0 100%;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .is-over .foot .big {
+    grid-column: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  #flyer {
+    display: none !important;
+  }
+}
+</style>
+</head>
+<body data-c="n">
+<svg id="rays" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+<i id="probe" style="position:fixed;top:env(safe-area-inset-top,0px);left:0;width:0;height:0"></i>
+<svg id="fuse" aria-hidden="true"><path class="a" data-cord/><path class="b" data-cord/><path class="c" data-cord/></svg>
+<svg id="lit" aria-hidden="true"><path class="burnt live" data-cord/><path class="glow live" data-cord/><g id="spark" class="live"></g></svg>
+<main id="app"></main>
+<div id="boom" hidden></div>
+<div id="flyer" aria-hidden="true"></div>
+<canvas id="show" aria-hidden="true"></canvas>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div>
+<p id="say" class="away" role="status" aria-live="polite"></p>
+<script id="words">
+/* The word pile. One word or saying between bars. "easy" holds what a ten-year-old and a grandparent both know at once: "Easy words" and Skip use nothing else.
+   The holiday words come in by themselves. */
+const WORDS = {
+  easy: `
+Pizza|Pancakes|Waffles|Tacos|Cheeseburger|Hot dog|Spaghetti|Fried chicken|Chicken nuggets|Cereal|Grilled cheese|French fries|Onion rings|Meatballs|Scrambled eggs
+Mac and cheese|Baked potato|Lobster|Steak|Donut|Bagel|Popcorn|Nachos|Ice cream|Milkshake|Potato chips|Pretzel|Brownies|Cupcake|Cotton candy|Gummy bears|Apple pie
+Bubble gum|Lollipop|Popsicle|Peanut butter|Coffee|Hot chocolate|Lemonade|Orange juice|Soda|Mashed potatoes|Dessert|Banana|Pineapple|Watermelon|Strawberry|Carrot
+Broccoli|Corn on the cob|Ketchup|Chocolate chip cookie|Honey|Egg|Cheese|Salad|Lemon|Pumpkin|Onion|Chicken soup|Penguin|Lion|Tiger|Dolphin|Shark|Owl|Frog|Horse|Donkey
+Bee|Raccoon|Giraffe|Octopus|Squirrel|Rabbit|Kangaroo|Wolf|Bear|Gorilla|Turtle|Snail|Elephant|Alligator|Hippo|Duck|Butterfly|Goat|Sheep|Hamster|Crab|Parrot|Mosquito
+Turkey|Sloth|Flamingo|Camel|Jellyfish|Skunk|Caterpillar|Ladybug|Polar bear|Panda|Koala|Cheetah|Zebra|Bat|Rooster|Goldfish|Puppy|Kitten|Cow|Pig|Whale|Starfish|Spider
+Snake|Ants|Beach|Lake|Airport|Library|Gym|Zoo|Aquarium|Movie theater|Bowling alley|Car wash|Farm|Museum|Post office|Playground|Water park|Elevator|Escalator
+Swimming pool|The dentist|Bus stop|Shopping mall|Jail|Igloo|Eiffel Tower|Statue of Liberty|The pyramids|Outer space|Island|Firefighter|Police officer|Chef|Pilot|Teacher
+Plumber|Lifeguard|Mail carrier|Farmer|Waiter|Magician|Clown|Astronaut|Bus driver|Painter|Cheerleader|Cowboy|Ninja|Race car driver|King|Princess|Ballerina|Couch|Toaster
+Microwave|Shower|Bathtub|Pillow|Blanket|Fridge|Vacuum|Broom|Alarm clock|Candle|Lamp|Mirror|Window|TV remote|Washing machine|Dishwasher|Doorbell|Trash can|Closet|Cactus
+Car keys|Toothbrush|Toilet paper|Ice cubes|Frying pan|Salt and pepper|Straw|Curtains|Hammer|Flashlight|Ladder|Lawn mower|Shovel|Phone charger|Laptop|Calculator|Camera
+Ruler|Cell phone|Scissors|Paintbrush|Shopping cart|Keyboard|Batteries|Bell|Newspaper|Whistle|Trophy|Credit card|Mailbox|Beach ball|Water slide|Sweater|Flip-flops
+Slippers|Cowboy hat|Gloves|Jeans|Wedding dress|Sunglasses|Necklace|Belt|Pajamas|Purse|Umbrella|High heels|Swimsuit|Socks|Sneakers|Wedding ring|Scarf|Zipper|Lipstick
+Teddy bear|Yo-yo|Kite|Balloon|Legos|Bubbles|Water gun|Sandcastle|Tooth fairy|Easter Bunny|Treehouse|Homework|Video games|Cartoons|Tricycle|Jump rope|Hula hoop
+Pillow fight|Piggy bank|Wallet|Paper airplane|Stuffed animal|Recess|Backpack|Lunchbox|Crayons|Swing set|Eraser|Math class|Basketball|Golf|Bowling|Chess|Football|Surfing
+Boxing|Wrestling|Baseball|Ping pong|Tennis|Hide and seek|Fishing|Ice skating|Skiing|Trampoline|Soccer|Hockey|Karate|Touchdown|Juggling|Push-ups|Frisbee|Bingo|Swimming
+Motorcycle|Bicycle|Helicopter|Airplane|Sailboat|Tractor|Taxi|School bus|Ice cream truck|Submarine|Scooter|Skateboard|Race car|Police car|Fire truck|Train
+Hot air balloon|Garbage truck|Roller coaster|Ferris wheel|Pirate ship|Parachute|Rocket ship|Traffic light|Stop sign|Drive-thru|Seat belt|Suitcase|Passport|Traffic jam
+Hotel|Gas station|Flat tire|Car horn|Road trip|Tornado|Volcano|Mountain|Rainbow|Sunset|Lightning|Fireworks|Forest|Cave|Waterfall|River|The moon|The sun|Campfire
+Fireplace|Desert|Sunscreen|Thunder|Earthquake|Puddle|Iceberg|Palm tree|Tent|Spiderweb|Seashell|Sunburn|Snowflake|Dragon|Dinosaur|Wizard|Witch|Vampire|Ghost|Zombie
+Castle|Haunted house|Unicorn|Mermaid|Sword|Crown|Alien|Robot|Pirate|Knight|Superhero|Mummy|Skeleton|Giant|Magic wand|Superman|Batman|Spider-Man|Mickey Mouse|Guitar
+Drums|Piano|Headphones|Radio|Microphone|Whistling|Birthday party|Halloween|Wedding|Barbecue|Birthday cake|Nap|Washing dishes|Weekend|High five|Brushing your teeth
+Washing your hands|Snoring|Sneezing|Yawning|Clapping|Laughing|Hugging|Waving goodbye|Blowing out candles|Tying your shoes|Climbing a tree|Dancing|Falling asleep
+Waking up|Walking the dog|Feeding the ducks|Riding a bike|Singing in the shower|Making the bed|Eating breakfast|Reading a book|Shaking hands|Taking out the trash
+Washing the car|Doing laundry|Telling a joke|Shaving|Holding hands|Grocery shopping|Blowing bubbles|Building a sandcastle|Whispering|Tickling|Screaming|Burrito|Muffin
+Cheesecake|Butter|Pickle|Mustard|Marshmallow|Coconut|Seal|Goose|Scorpion|Peacock|Moose|Beaver|Swan|Pigeon|Hawaii|Paris|Barn|Windmill|Scarecrow|Bakery|Stadium|Lighthouse
+Baker|Judge|Librarian|Grandma|Twins|Best friend|Basement|Attic|Rubber duck|Lightbulb|Bunk beds|Teapot|Rocking chair|Drill|Screwdriver|Rake|Garden hose|Printer|Magnet
+Password|Fountain|Costume|Wig|Cape|Comic book|Marbles|Dominoes|Kindergarten|Volleyball|Darts|Treadmill|Gold medal|Canoe|Subway|Hurricane|Jungle|Picnic basket|Fog|Acorn
+Sleeping bag|Fishing pole|Footprints|Full moon|Shadow|Fairy|Treasure chest|Throne|Genie|Time machine|Trumpet|Violin|Concert|Graduation|Parade|Folding laundry
+Getting lost|Raising your hand|Group hug|Winking|Shoveling snow|Getting married|Hiccups|Nightmare|Corn dog|Lasagna|Oatmeal|S'mores|Jelly beans|Cinnamon roll|Jello
+Box of chocolates|Root beer|Juice box|Pumpkin pie|Leftovers|Garlic bread|Whipped cream|Sprinkles|Cookie dough|Banana split|French toast|Breakfast in bed|Baby food
+Dog food|Chopsticks|Ostrich|Squid|Porcupine|Hedgehog|Chipmunk|Rhino|Guinea pig|Seahorse|Woodpecker|Firefly|Poodle|Dragonfly|Hummingbird|Seagull|Llama|Train station
+Skating rink|Lost and found|Waiting room|Crosswalk|Niagara Falls|Texas|Florida|New York City|Alaska|Australia|Mars|Disneyland|Candy store|Pet store|Wishing well
+Cornfield|Log cabin|Skyscraper|Summer camp|Grand Canyon|Principal|Barber|Weatherman|Zookeeper|Referee|Detective|Janitor|Truck driver|Photographer|Babysitter
+Tightrope walker|Lumberjack|Crossing guard|Beekeeper|Rock star|Next-door neighbor|Big brother|Hammock|Grandfather clock|Light switch|Can opener|Rolling pin|Oven mitts
+Cookie jar|Birdhouse|Mousetrap|Fly swatter|Bubble bath|Sewing machine|Night-light|High chair|Lantern|Binoculars|Tape measure|Walkie-talkie|Wheelbarrow|Microscope
+Telescope|Stopwatch|Diving board|Fire extinguisher|Fire hydrant|Park bench|Statue|Sidewalk chalk|Bookmark|Baseball cap|Reading glasses|Bathrobe|Cowboy boots|Bow tie
+Earmuffs|Fake mustache|Chef hat|Shoelaces|Hair dryer|Nail polish|Perfume|Top hat|Water balloon|Lemonade stand|Blanket fort|Bedtime story|Lullaby|Play-Doh|Coloring book
+Fortune cookie|Rocking horse|Merry-go-round|Food fight|Monster under the bed|Training wheels|Peekaboo|Hopscotch|Leapfrog|Musical chairs|Simon says|Rock, paper, scissors
+Staring contest|Thumb war|Piggyback ride|Cannonball|Handstand|Cartwheel|Knock-knock joke|Snow day|Show and tell|Jack-in-the-box|Jigsaw puzzle|Report card|Chalkboard
+Field trip|Seesaw|School picture|Pencil sharpener|Paper clip|Globe|Checkers|Monopoly|Tug of war|Arm wrestling|Home run|Roller skates|Unicycle|Pickup truck|Golf cart
+Cruise ship|Bumper cars|Postcard|Are we there yet?|Life jacket|Shooting star|Pine cone|Sunflower|Bird's nest|Beehive|Four-leaf clover|Message in a bottle|Icicle
+Pile of leaves|Pot of gold|Crystal ball|Poison apple|Flying carpet|Treasure map|Eye patch|Glass slipper|Three wishes|Big Bad Wolf|Cinderella|Robin Hood|Tarzan|Peter Pan
+Pinocchio|King Kong|Barbie|Scooby-Doo|Goldilocks|Little Red Riding Hood|Humpty Dumpty|Three little pigs|Movie star|Puppet show|Magic show|Slow motion|Tambourine
+Marching band|Harmonica|Xylophone|Ballet|The chicken dance|Drum roll|Fourth of July|Easter egg hunt|Valentine's Day|Sleepover|Surprise party|Wedding cake
+Balloon animals|Face painting|Mother's Day|Father's Day|Setting the table|Cousins|First day of school|Summer vacation|Losing your keys|Burning the toast
+Stepping on a Lego|Missing the bus|Getting a haircut|Changing a diaper|Flipping pancakes|Waiting in line|Sleepwalking|Counting sheep|Rolling your eyes
+Holding your breath|Thumbs up|Secret handshake|Blowing a kiss|Tiptoeing|Roasting marshmallows|Packing a suitcase|Catching a fish|Milking a cow|Raking leaves
+Watering the plants|Peeling potatoes|Cutting onions|Licking the spoon|Sneaking a cookie|Slipping on a banana peel|Love letter|Talking to yourself|Abracadabra
+Sweet dreams|Sandwich|Bacon|Bread|Apple|Peach|Grapes|Tomato|Birthday present|Monkey|Fox|Deer|Mouse|Eagle|Grandpa|Puppet|Dollhouse|Sandbox|Toy box|Circus|Bridge|Tunnel
+Rowboat|Bucket|Soap|Towel|Raincoat|Mittens|Flag|Losing a tooth|Baking cookies|Taking a picture|Watching TV|Combing your hair|Crying|Climbing the stairs|Calling Grandma
+Kicking a ball|Listening to music|Getting dressed|Digging a hole`,
+
+  medium: `
+Meatloaf|Tater tots|Shrimp|Breath mints|Beef jerky|Sunflower seeds|Guacamole|Slushie|Energy drink|Espresso|Milk carton|Apple cider|Piña colada|Stuffing|Cranberry sauce
+Gravy|Drumstick|Recipe|Grocery list|Avocado|Hot sauce|Croissant|Burnt popcorn|Cold pizza|Free samples|Spicy food|Picky eater|Ramen noodles|Possum|Chameleon|Wiener dog
+Golden retriever|Tarantula|Vulture|Casino|Arcade|Yoga class|Drive-in movie|Waffle House|Laundromat|Theme park|The DMV|Garage sale|Flea market|Food court|Roundabout
+Great Wall of China|Leaning Tower of Pisa|Mount Everest|Golden Gate Bridge|Big Ben|Las Vegas|Hollywood|Hardware store|Parking garage|Revolving door|Hair salon
+Flight attendant|Electrician|Dog groomer|Car salesman|Delivery driver|News anchor|Veterinarian|Lawyer|Bartender|Scuba diver|Cashier|Construction worker|Dog walker
+Wedding planner|Fortune teller|Mime|Tattoo artist|Personal trainer|Substitute teacher|Goalie|Movie director|Mad scientist|Street musician|Window washer|Opera singer
+Mother-in-law|Roommate|Party animal|Smoke detector|Game controller|Ceiling fan|Air conditioner|Air mattress|Houseplant|Clothes iron|Hair straightener|Shower curtain
+Plunger|Coat hanger|Laundry basket|Waterbed|Blender|Tupperware|Garden gnome|Beanbag chair|Bubble wrap|Lava lamp|Snooze button|Duct tape|Super glue|Leaf blower|Sprinkler
+Cash register|Selfie stick|Alexa|Hourglass|Blindfold|Snorkel|Pool noodle|Vending machine|Slot machine|Lottery ticket|Coupon|Wi-Fi|Emoji|Voicemail|Ringtone
+Security camera|Parking meter|Traffic cone|Hoodie|Suspenders|Fanny pack|Overalls|Tutu|Tie-dye shirt|Leather jacket|Slinky|Silly string|Bake sale|Allowance|Slime
+Magic 8 Ball|Imaginary friend|Pinky promise|Red light, green light|Duck, duck, goose|Belly flop|Whoopee cushion|Pop quiz|Group project|Fire drill|Locker|Detention
+Class reunion|Yearbook|Science fair|Spelling bee|Driver's license|Class clown|Teacher's pet|Encyclopedia|College|Stapler|Graduation cap|Sticky note|Rubber band
+Mini golf|Poker|Snowboarding|Bounce house|Pool table|Foosball|Horseshoes|Cornhole|Crossword puzzle|Dodgeball|Paintball|Rock climbing|Zip line|Skydiving|Bungee jumping
+Super Bowl|Archery|Sumo wrestling|High jump|Hurdles|Relay race|Slam dunk|Hole in one|Bull's-eye|Gutter ball|Jumping jacks|Gymnastics|Pogo stick|Boomerang|Escape room
+Trivia night|Scrabble|Twister|Jenga|Truth or dare|Rubik's Cube|Bulldozer|Go-kart|Food truck|Space shuttle|Monster truck|Minivan|RV|Blimp|Tow truck|Jet ski|Snowmobile
+Convertible|Forklift|Private jet|Horse and carriage|Dogsled|Life raft|Drone|Self-driving car|Speed bump|Pothole|Toll booth|Jumper cables|Parking ticket|Speeding ticket
+Boarding pass|Detour|Shortcut|License plate|Bumper sticker|Window seat|Backseat driver|Tour guide|Fridge magnet|Playlist|Audiobook|Baggage claim|Lost luggage
+Room service|Airport security|Car alarm|Windshield wipers|U-turn|Hitchhiker|Emergency exit|Fogged-up glasses|Bug spray|Cooler|UFO|Dandelion|Heat wave|Quicksand
+Avalanche|Tidal wave|Eclipse|Compass|Poison ivy|Swamp|Werewolf|Viking|Samurai|Fairy godmother|Secret agent|Bigfoot|Loch Ness Monster|Troll|Evil twin|Clone|Magic potion
+Leprechaun|Black cat|Broken mirror|Secret passage|Trap door|Walking the plank|Happily ever after|Once upon a time|Dracula|Frankenstein|Godzilla|Shrek|Yoda|Darth Vader
+Harry Potter|James Bond|Cupid|Jack and the Beanstalk|Horror movie|Murder mystery|Game show|Reality show|Soap opera|Romantic comedy|Western|Movie trailer|Sequel
+Subtitles|Oscar|Theme song|Weather report|VHS tape|Pop star|Villain|Sidekick|Spoiler|Gossip|Binge-watching|Channel surfing|Red carpet|Fashion show|3D glasses|Car chase
+Autograph|Banjo|Saxophone|DJ|Rapper|Country music|Choir|Record player|Jukebox|Podcast|Lip sync|Air guitar|National anthem|Kazoo|Wind chimes|Cassette tape|Orchestra
+Megaphone|Disco|Line dancing|Bagpipes|Tap dancing|Breakdancing|The Macarena|Slow dance|Disco ball|Humming|Baby shower|Prom|Scavenger hunt|Anniversary|Camping trip
+Talent show|Buffet|April Fools' Day|Piñata|Photo booth|St. Patrick's Day|Limbo|Invitation|Black Friday|Corn maze|Pumpkin patch|Kids' table|In-laws|Family reunion
+Last day of school|Monday morning|Power outage|Rush hour|Lunch break|First date|First kiss|Parallel parking|Losing the remote|Locking yourself out|Hitting snooze
+Running late|Changing a tire|Cutting in line|Holding the elevator|Tipping the waiter|Splitting the bill|Asking for directions|Forgetting a name|Dropping your phone
+Talking in your sleep|Crossing your fingers|Cracking your knuckles|Fist bump|Window shopping|Skipping stones|Putting up a tent|Painting your nails|Putting on makeup
+Ironing a shirt|Spilling coffee|Popping bubble wrap|Running a red light|Running out of gas|Learning to drive|Winning the lottery|Getting a tattoo|Blind date|Dad joke
+Ordering takeout|Self-checkout|Video call|Coffee break|Job interview|Working from home|Office party|Doing the splits|Playing dead|Walking a tightrope
+Riding a mechanical bull|Feeding a baby|Building a snow fort|Bobbing for apples|Playing the drums|Conducting an orchestra|Hold your horses|Piece of cake|Break a leg
+Raining cats and dogs|When pigs fly|Spill the beans|Couch potato|Night owl|Bookworm|Copycat|Busy bee|Ants in your pants|Go bananas|Butterfingers|Hot potato|Easy as pie
+Sweet tooth|Finders keepers|Monkey see, monkey do|Liar, liar, pants on fire|Ready, set, go|See you later, alligator|Easy peasy|Open sesame|Bon appétit|Five-second rule
+Practical joke|Tongue twister|Brain freeze|Goosebumps|Bad hair day|Golden ticket|Scaredy-cat|Know-it-all|Sushi|Selfie|Karaoke|Tuxedo|Limo|Smoothie|Marathon|Hot tub`,
+
+  hard: `
+Sloppy joe|Club sandwich|Wishbone|Fondue|Secret recipe|All-you-can-eat|Doggy bag|Sending food back|Potluck|Platypus|Praying mantis|Narwhal|Meerkat|Stick insect|Fire escape
+Ghost town|Spa day|Mount Rushmore|Stonehenge|Route 66|Area 51|Bermuda Triangle|Atlantis|Black hole|Stunt double|Bouncer|Ventriloquist|Sculptor|Blacksmith|Rodeo clown
+Auctioneer|Food critic|Umpire|Shepherd|Air traffic controller|Hypnotist|Backup dancer|Henchman|Junk drawer|Chandelier|Safety pin|Key under the mat|Tripod|Sundial
+Gumball machine|Claw machine|Pen pal|Hashtag|Screen time|Virtual reality|Manhole cover|Graffiti|Billboard|Weather vane|Wetsuit|Mismatched socks|Friendship bracelet|Velcro
+Monocle|Kilt|Poncho|Toga|Etch A Sketch|Pin the tail on the donkey|Summer school|Permission slip|Hall pass|Multiplication table|Valedictorian|World Series|Pole vault
+Photo finish|Synchronized swimming|Curling|Croquet|Solitaire|Covered wagon|Segway|Cement mixer|Tandem bike|Hang glider|Cruise control|Autopilot|Jet lag
+Continental breakfast|Layover|Turbulence|Blind spot|Carpool lane|Ice scraper|Drought|Big Dipper|Northern lights|Low tide|Wind chill|Echo|Static electricity|Tumbleweed|Oasis
+Geyser|Pegasus|Tarot cards|Teleporter|Invisible ink|Moat|Drawbridge|Sherlock Holmes|Indiana Jones|Mother Nature|Frog prince|End credits|Laugh track|Plot twist|Cliffhanger
+Documentary|Blooper reel|Paparazzi|Cello|Elevator music|Encore|Standing ovation|Accordion|Beatboxing|The moonwalk|Stage fright|Song stuck in your head|One-hit wonder
+Tailgate|Housewarming party|Mardi Gras|Conga line|Halftime show|Pumpkin spice|Spring cleaning|Sunday brunch|Front row seat|Nosebleed seats|Folding a fitted sheet
+Assembling furniture|Ignoring the instructions|Texting the wrong person|Forgetting an anniversary|Phone at one percent|Daydreaming|Jaywalking|Overpacking
+Killing a houseplant|Eating the last slice|Double-parking|Popping the question|Catching the bouquet|Meeting the parents|Pretending to listen|Pretending to work
+Laughing at your own joke|Arguing with the GPS|Waving at the wrong person|Blinking in a photo|Reply all|You're on mute|Casual Friday|Getting a raise|Elevator small talk
+Walking into a glass door|Faking a laugh|Cat got your tongue|Let the cat out of the bag|Cold feet|Costs an arm and a leg|Once in a blue moon|The early bird|Black sheep
+Big cheese|Smart cookie|Chickening out|Crying wolf|Wild goose chase|Elephant in the room|Bull in a china shop|Fish out of water|Snug as a bug in a rug|On cloud nine
+Head in the clouds|Tip of the iceberg|Break the ice|Skating on thin ice|Cool as a cucumber|Two peas in a pod|Bad apple|Sour grapes|Not my cup of tea|Cherry on top
+Icing on the cake|In a pickle|Walking on eggshells|Egg on your face|Grain of salt|Hit the hay|Hit the road|Over the moon|Third wheel|Rule of thumb|Green thumb|Cold shoulder
+Pulling your leg|Two left feet|Elbow grease|Heart of gold|Silver lining|Penny for your thoughts|Money doesn't grow on trees|Beat around the bush|Barking up the wrong tree
+Out of the blue|Caught red-handed|Green with envy|White lie|Red flag|Rain check|Saved by the bell|Throw in the towel|Down to the wire|Back to square one
+Don't count your chickens|Curiosity killed the cat|Long story short|Practice makes perfect|Beginner's luck|Better safe than sorry|Birds of a feather|Like father, like son
+Eeny, meeny, miny, moe|Last but not least|First come, first served|No pain, no gain|On the tip of your tongue|Lost in translation|Needle in a haystack|Bucket list
+Comfort zone|Guilty pleasure|Déjà vu|Common sense|Personal space|Peer pressure|Awkward silence|Inside joke|Optical illusion|Bed head|Dream come true|Mixed signals
+Poker face|Fashionably late|Plan B|Wishful thinking|Grass is always greener`,
+
+  xmas: {
+    easy: `
+Christmas tree|Santa|Elf|Reindeer|Candy cane|Christmas stocking|Wrapping paper|Snowman|Christmas lights|Christmas Eve|Christmas card|Snowball fight|Sledding|Chimney
+North Pole|Rudolph|Ho ho ho|Santa hat|Jingle bells|Christmas cookies|Ice skates|Opening presents|Christmas dinner|Santa's sleigh|Milk and cookies|Santa's beard|Wreath
+Ornament|Wrapping presents|Christmas movie|Snow globe|Tree farm|Red nose|Gingerbread house|Gingerbread man|Snow angel|The Grinch|Christmas morning|Letter to Santa
+Gift card|Santa's workshop|Frosty the Snowman|Naughty list|Mrs. Claus|Hiding the presents|Peeking at presents|Toy train|Toy soldier|Toy store|Waiting for Santa
+Photo with Santa|Bag of toys|Let it snow|Cookie cutter|Paper snowflake|Santa's helper|Fuzzy socks|Flying reindeer`,
+    medium: `
+Eggnog|The Nutcracker|Scrooge|Caroling|Ugly sweater|Matching pajamas|Secret Santa|Advent calendar|Elf on the Shelf|Fake tree|Last-minute shopping|Mistletoe|Mall Santa
+Lump of coal|Stocking stuffer|Untangling the lights|Home Alone|Tinsel|Returning a gift|White Christmas|Holiday traffic|Burnt cookies|Pine needles|Tree topper|Bad gift
+Christmas vacation`,
+    hard: `
+Fruitcake|A Christmas Carol|White elephant|Gift receipt|Batteries not included|Some assembly required|Regifting|Winter wonderland|Shaking the presents|Tree skirt
+Tree on the car roof|Partridge in a pear tree|Twelve days of Christmas|Christmas in July|The night before Christmas|Dashing through the snow|Pretending to love a gift
+Last piece of tape|Bah humbug|A carrot for Rudolph|Santa stuck in the chimney`
+  },
+
+  nye: {
+    easy: `
+Countdown|Midnight|Confetti|Sparkler|Party hat|Calendar|Happy New Year|New Year's Eve|Fireworks show|Dance party|Three, two, one|Giving a speech|Glitter|Streamers
+Making a wish|Balloon drop|Glow sticks|Noisemaker|Party popper|Midnight snack|Staying up all night|Sleeping in|Group photo|Board games|Last year|Next year
+Clinking glasses|Counting backward|Watching the clock|New Year's Day`,
+    medium: `
+Champagne|Times Square|Ball drop|New Year's resolution|Gym membership|Late-night pizza|Making a toast|Group text|House party|Plastic cup|Charades|Movie marathon
+Early bedtime|Midnight kiss|Popping the cork|Falling asleep early|Bad habit|Loud neighbors|Sparkly dress|One more song|Cab ride home|Drink more water
+Eat more vegetables|Saving money|Old friends`,
+    hard: `
+Sparkling cider|Black-eyed peas|Deviled eggs|Valet parking|Auld Lang Syne|Father Time|Baby New Year|Writing the wrong year|Losing your voice|Leap year|Time zones
+Fresh start|Breaking a resolution|Hugging strangers|Year in review|Time flies|Better late than never|Out with the old|Sweeping up confetti|Last song of the night
+Turning over a new leaf|Learning a new language`
+  }
+};
+</script>
+<script id="rules">
+/* The rules. Nothing in here touches the page, the clock or the sound, so the tests can run it by itself. */
+const MIN = 4,
+  MAX = 14,
+  OLDEST = 60;
+// Our own words: how many letters, how many others lie between two of them at least, and how likely one is after that (together about every sixth word).
+const OURS = { long: 28, gap: 2, chance: 0.25, most: 300 };
+const LEVELS = ['easy', 'medium', 'hard'],
+  split = s =>
+    s
+      .trim()
+      .split(/[|\n]/)
+      .map(w => w.trim())
+      .filter(Boolean);
+// A word that has been on the screen is remembered as five letters, so the list stays right when words are added or taken out later.
+function mark(w) {
+  let h = 2166136261;
+  for (const c of w.toLowerCase()) h = Math.imul(h ^ c.codePointAt(0), 16777619);
+  return ((h >>> 0) % 60466176).toString(36).padStart(5, '0');
+}
+const bare = w => w.toLowerCase().replace(/^the |[^a-z]/g, '');
+const PILE = LEVELS.flatMap(lv =>
+  ['', 'xmas', 'nye'].flatMap(s => split(s ? WORDS[s][lv] : WORDS[lv]).map(w => ({ w, lv, s, k: mark(w), b: bare(w) })))
+);
+
+// Christmas words from December 1 to 26, New Year's words from December 26 to January 2.
+const seasons = d => {
+  const m = d.getMonth() + 1,
+    day = d.getDate();
+  return [...(m === 12 && day <= 26 ? ['xmas'] : []), ...((m === 12 && day >= 26) || (m === 1 && day <= 2) ? ['nye'] : [])];
+};
+
+// luck that can be repeated: the same seed always gives the same row of numbers
+function dice(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const pick = (list, rnd) => list[Math.floor(rnd() * list.length)];
+function shuffled(list, rnd) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* ---------- words ---------- */
+// used: the marks of all words so far, oldest first. mix: what this round has had. No word comes back until the whole pile is gone.
+// easy: an easy one now, if there is any (after Skip). only: nothing but easy ones, all evening ("Easy words").
+function drawWord(used, mix, date, rnd, teams = [], easy = false, only = false) {
+  const on = seasons(date),
+    close = teams.map(bare),
+    mine = PILE.filter(
+      x => (!only || x.lv === 'easy') && (!x.s || on.includes(x.s)) && !close.some(n => n.startsWith(x.b) && n.length - x.b.length < 3)
+    ); // no "Cold feet" on the evening of the Cold Feet
+  let gone = new Set(used),
+    left = mine.filter(x => !gone.has(x.k));
+  if (!left.length) {
+    // used up: it starts again, all but the last sixty. The easy pile does that by itself and leaves the rest as it was.
+    const late = new Set(used.slice(-OLDEST)),
+      pile = only ? new Set(mine.map(x => x.k)) : null;
+    used.splice(0, used.length, ...used.filter(k => late.has(k) || (pile && !pile.has(k))));
+    gone = new Set(used);
+    left = mine.filter(x => !gone.has(x.k));
+  }
+  // mostly easy and medium; a hard one only after at least three others, so never first
+  const easier = left.filter(x => x.lv !== 'hard'),
+    simple = easy ? left.filter(x => x.lv === 'easy') : [],
+    can = simple.length ? simple : mix.sinceHard >= 3 || !easier.length ? left : easier,
+    plain = can.filter(x => !x.s),
+    feast = can.filter(x => x.s);
+  const from = feast.length && (!plain.length || (!mix.feast && rnd() < 0.34)) ? feast : plain; // about one word in four is a holiday word, never two in a row
+  const calm = from.filter(x => x.lv !== 'hard'),
+    hard = from.filter(x => x.lv === 'hard');
+  const got = pick(hard.length && (!calm.length || rnd() < Math.min(0.6, (hard.length / from.length) * 2.4)) ? hard : calm, rnd);
+  mix.feast = !!got.s;
+  mix.sinceHard = got.lv === 'hard' ? 0 : mix.sinceHard + 1;
+  used.push(got.k);
+  return got;
+}
+
+/* ---------- our own words ---------- */
+// What people typed in about this group: { w, by: who wrote it, out: it has been played }. Each one comes once.
+function tidyWord(text) {
+  const w = Array.from(
+    String(text ?? '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  )
+    .slice(0, OURS.long)
+    .join('')
+    .trim();
+  return /[\p{L}\p{N}]/u.test(w) ? w.charAt(0).toUpperCase() + w.slice(1) : '';
+}
+const waiting = s => (s.own || []).filter(o => !o.out);
+function addOurs(s, id, text) {
+  const w = tidyWord(text);
+  if (!w) return null;
+  let o = s.own.find(x => mark(x.w) === mark(w));
+  if (!o) s.own.push((o = { w, by: [], out: false }));
+  else if (o.out) Object.assign(o, { by: [], out: false });
+  if (!o.by.includes(id)) o.by.push(id); // two people had the same idea: then it belongs to both
+  if (s.own.length > OURS.most)
+    s.own.splice(
+      Math.max(
+        0,
+        s.own.findIndex(x => x.out)
+      ),
+      1
+    );
+  return o;
+}
+// Nobody guesses what they wrote themselves: it goes to the one who wrote it, or to the other team. Without teams everybody guesses, so there it may go to anyone.
+function ourWord(s, rnd) {
+  const g = s.game,
+    up = person(s, g.up),
+    left = waiting(s);
+  if (!left.length) return null;
+  g.since = (g.since || 0) + 1;
+  if (g.since <= OURS.gap || rnd() >= OURS.chance) return null;
+  const mate = id => {
+    const p = person(s, id);
+    return !!p && p.here && p !== up && p.team === up.team;
+  };
+  const can = left.filter(o => g.mode === 'solo' || o.by.includes(up.id) || !o.by.some(mate));
+  if (!can.length) return null;
+  const o = pick(can, rnd);
+  o.out = true;
+  g.since = 0;
+  g.r.mix.sinceHard++;
+  g.r.mix.feast = false;
+  if (!s.used.includes(mark(o.w))) s.used.push(mark(o.w)); // and the same word does not come out of the big pile either
+  return { w: o.w, lv: 'ours', s: 'ours' };
+}
+
+/* ---------- the fuse ---------- */
+const SHORTEST = 40000,
+  LONGEST = 80000;
+const makeFuse = rnd => ({ ms: Math.round(SHORTEST + rnd() * (LONGEST - SHORTEST)), seed: Math.floor(rnd() * 2147483647) });
+// How fast it ticks at every moment. It is made from the seed alone and always runs on well past the longest fuse: it does not know when the end comes, so it cannot give it away.
+const STEP = 50;
+function pacing(seed) {
+  const r = dice(seed),
+    n = (LONGEST + 15000) / STEP,
+    rate = new Float32Array(n),
+    ticks = new Float32Array(n + 1),
+    slow = 1.5 + r() * 0.7,
+    climb = 0.5 + r() * 1.1,
+    scares = [];
+  for (let t = 3 + r() * 9; t < 100; ) {
+    const out = r() < 0.24,
+      up = out ? 0.4 : 1.5 + r() * 3.4,
+      hold = out ? 0.7 + r() * 0.8 : 0.4 + r() * 2.6,
+      down = out ? 0.3 : 0.5 + r() * 1.3; // now and then it almost goes out
+    scares.push({ t, up, hold, down, high: out ? 0.1 : 1.7 + r() * 1.2 });
+    t += up + hold + down + 1.8 + r() * 8.5;
+  }
+  for (let i = 0; i < n; i++) {
+    const t = (i * STEP) / 1000;
+    let k = 1;
+    for (const s of scares) {
+      const x = t - s.t;
+      if (x > 0 && x < s.up + s.hold + s.down)
+        k = 1 + (s.high - 1) * (x < s.up ? x / s.up : x < s.up + s.hold ? 1 : 1 - (x - s.up - s.hold) / s.down);
+    }
+    rate[i] = Math.min(8, (slow + climb * Math.min(1, t / 80)) * k);
+    ticks[i + 1] = ticks[i] + (rate[i] * STEP) / 1000;
+  }
+  return {
+    rate,
+    ticks,
+    at: ms => {
+      const i = Math.min(n - 1, Math.max(0, ms / STEP)),
+        k = Math.floor(i);
+      return ticks[k] + (ticks[k + 1] - ticks[k]) * (i - k);
+    },
+    speed: ms => rate[Math.min(n - 1, Math.max(0, Math.floor(ms / STEP)))]
+  };
+}
+
+/* ---------- people and teams ---------- */
+const here = s => s.people.filter(p => p.here),
+  person = (s, id) => s.people.find(p => p.id === id),
+  side = (s, t) => here(s).filter(p => p.team === t);
+const tidy = n =>
+    Array.from(
+      String(n ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    )
+      .slice(0, 18)
+      .join('')
+      .trim(),
+  same = (a, b) => a.toLowerCase() === b.toLowerCase();
+function freeName(s, name, but) {
+  let n = name,
+    i = 2;
+  while (s.people.some(p => p.id !== but && same(p.name, n))) n = `${name} ${i++}`;
+  return n;
+}
+// every other seat; people who are not here have no team
+const seatTeams = s => {
+  here(s).forEach((p, i) => {
+    p.team = i % 2;
+  });
+  for (const p of s.people) if (!p.here) p.team = null;
+};
+function swapSeats(s, a, b) {
+  const i = s.people.findIndex(p => p.id === a),
+    j = s.people.findIndex(p => p.id === b);
+  if (i < 0 || j < 0) return;
+  [s.people[i], s.people[j]] = [s.people[j], s.people[i]];
+  seatTeams(s);
+}
+function shuffleSeats(s, rnd) {
+  const h = shuffled(here(s), rnd);
+  s.people = [...h, ...s.people.filter(p => !p.here)];
+  seatTeams(s);
+}
+// one more or one less is fine; two is not: then somebody changes sides (the one who sits next to the most people of their own team)
+function evenOut(s) {
+  const moved = [];
+  for (;;) {
+    const [a, b] = [side(s, 0), side(s, 1)],
+      big = a.length > b.length ? a : b,
+      h = here(s);
+    if (Math.abs(a.length - b.length) < 2) return moved;
+    const crowd = p => {
+      const i = h.indexOf(p),
+        n = h.length;
+      return (h[(i + 1) % n].team === p.team) + (h[(i + n - 1) % n].team === p.team);
+    };
+    const who = big.slice().sort((x, y) => crowd(y) - crowd(x) || h.indexOf(y) - h.indexOf(x))[0];
+    who.team = 1 - who.team;
+    moved.push(who.id);
+  }
+}
+const running = s => !!s.game && !s.game.over;
+// Coming and going. Between games the seats make the teams; in the middle of one, people keep their team.
+function setHere(s, id, yes) {
+  const p = person(s, id),
+    g = s.game;
+  if (!p || p.here === yes) return [];
+  if (yes && here(s).length >= MAX) return [];
+  p.here = yes;
+  if (!running(s)) {
+    seatTeams(s);
+    return [];
+  }
+  if (g.mode === 'solo') {
+    // somebody new to this game gets as many sparks as the best of the others has left, somebody who is back without any as many as the last of them
+    const left = here(s)
+        .filter(x => x.id !== id && lives(s, x.id) > 0)
+        .map(x => lives(s, x.id)),
+      late = !!g.met && !g.met.includes(id);
+    if (yes && (late || lives(s, id) < 1))
+      g.start[id] = caughtTimes(s, id) + Math.max(1, Math.min(g.lives, late ? Math.max(1, ...left) : Math.min(g.lives, ...left)));
+  } else if (yes) {
+    const a = side(s, 0).filter(x => x !== p).length,
+      b = side(s, 1).filter(x => x !== p).length,
+      h = here(s),
+      before = h[(h.indexOf(p) + h.length - 1) % h.length];
+    p.team = a < b ? 0 : b < a ? 1 : 1 - (before.team ?? 1);
+    // the phone goes round the circle: it comes to the new one after the one of their team who sits before them
+    const n = h.length,
+      i = h.indexOf(p),
+      mate = Array.from({ length: n - 1 }, (_, k) => h[(i + n - 1 - k) % n]).find(q => q.team === p.team),
+      last = mate ? g.held.lastIndexOf(mate.id) : -1;
+    if (last > -1) g.held.splice(last + 1, 0, p.id);
+  }
+  if (yes && g.met && !g.met.includes(id)) g.met.push(id);
+  const moved = g.mode === 'teams' ? evenOut(s) : [];
+  if (g.stage === 'ready') {
+    if (!fits(s, g.up)) g.up = nextUp(s, g.log.length ? g.log.at(-1).id : g.up);
+    if (g.log.length && winner(s) !== null) g.stage = 'after'; // only one is left with sparks: from here it goes to the big finish
+  }
+  return moved;
+}
+// somebody new, or somebody we know who was not here until now
+function findPerson(s, name) {
+  const n = tidy(name);
+  if (!n || here(s).length >= MAX) return null;
+  const old = s.people.find(p => same(p.name, n) && !p.here);
+  if (old) return old;
+  const p = { id: 'p' + ++s.nid, name: freeName(s, n), here: false, team: null };
+  s.people.push(p);
+  return p;
+}
+// somebody takes the chair right after somebody else
+function sitAfter(s, id, before) {
+  const p = person(s, id);
+  if (!p || id === before || !person(s, before)) return;
+  s.people = s.people.filter(x => x !== p);
+  s.people.splice(s.people.findIndex(x => x.id === before) + 1, 0, p);
+}
+const enough = s =>
+  (running(s) && s.game.mode === 'solo') || (!running(s) && s.mode === 'solo')
+    ? here(s).length >= (running(s) ? 3 : MIN) && (!running(s) || alive(s).length > 0)
+    : here(s).length >= MIN && side(s, 0).length > 1 && side(s, 1).length > 1;
+
+/* ---------- a game ---------- */
+const usualLives = n => (n <= 6 ? 3 : n <= 9 ? 2 : 1); // with many people one spark each is a whole game
+function newGame(s, id, rnd) {
+  seatTeams(s);
+  const last = s.game && s.game.log.length ? s.game.log.at(-1).id : null,
+    h = here(s);
+  s.game = {
+    id,
+    mode: s.mode,
+    goal: s.goal,
+    lives: s.lives || usualLives(h.length),
+    names: s.names.slice(),
+    stage: 'ready',
+    up: null,
+    held: [],
+    log: [],
+    r: null,
+    over: false,
+    told: false,
+    start: {},
+    met: h.map(p => p.id)
+  };
+  s.game.up = last && h.some(p => p.id === last) ? nextUp(s, last) : pick(h, rnd).id; // the circle goes on where the last game stopped
+}
+const caughtTimes = (s, id) => s.game.log.filter(l => l.id === id).length;
+const lives = (s, id) => Math.max(0, (s.game.start[id] ?? s.game.lives) - caughtTimes(s, id));
+const alive = s => here(s).filter(p => lives(s, p.id) > 0);
+const fits = (s, id) => {
+  const p = person(s, id);
+  return !!p && p.here && (s.game.mode === 'teams' || lives(s, id) > 0);
+};
+// Who is next: always the other team, and there the one who has waited longest. When nobody has had it yet, the nearest seat. Without teams simply the next seat.
+function nextUp(s, from) {
+  const g = s.game,
+    n = s.people.length,
+    at = s.people.findIndex(p => p.id === from),
+    me = s.people[at],
+    round = [];
+  for (let k = 1; k <= n; k++) {
+    const p = s.people[(at + k) % n];
+    if (fits(s, p.id) && (g.mode === 'solo' ? p.id !== from : p.team === 1 - (me.team ?? 1))) round.push(p);
+  }
+  if (!round.length) return (here(s).find(p => fits(s, p.id)) || me).id;
+  if (g.mode === 'solo') return round[0].id;
+  const waited = p => g.held.lastIndexOf(p.id);
+  return round.reduce((a, b) => (waited(b) < waited(a) ? b : a)).id;
+}
+// t is how long the fuse has burned, in milliseconds
+function deal(s, t, date, rnd, easy) {
+  const r = s.game.r,
+    x = (!easy && ourWord(s, rnd)) || drawWord(s.used, r.mix, date, rnd, s.game.names, easy, s.easy);
+  r.word = { w: x.w, lv: x.lv, s: x.s, at: t };
+}
+function light(s, date, rnd) {
+  const g = s.game;
+  g.no = g.log.length + 1;
+  g.r = { fuse: makeFuse(rnd), burned: 0, turns: [], mix: { sinceHard: 0, feast: false }, word: null, skipped: false };
+  g.held.push(g.up);
+  g.stage = 'word';
+  deal(s, 0, date, rnd);
+}
+function gotIt(s, t) {
+  const g = s.game,
+    r = g.r;
+  if (g.stage !== 'word') return;
+  r.turns.push({ id: g.up, team: person(s, g.up).team, w: r.word.w, ms: Math.max(0, Math.round(t - r.word.at)), got: true });
+  r.back = { word: r.word, skipped: r.skipped };
+  r.word = null;
+  r.skipped = false;
+  g.up = nextUp(s, g.up);
+  g.held.push(g.up);
+  g.stage = 'pass';
+}
+function takeBack(s) {
+  const g = s.game,
+    r = g.r;
+  if (g.stage !== 'pass' || !r.back) return;
+  g.held.pop();
+  g.up = r.turns.pop().id;
+  r.word = r.back.word;
+  r.skipped = r.back.skipped;
+  r.back = null;
+  g.stage = 'word';
+}
+function take(s, t, date, rnd) {
+  const g = s.game;
+  if (g.stage !== 'pass') return;
+  g.r.back = null;
+  g.stage = 'word';
+  deal(s, t, date, rnd);
+}
+function skip(s, t, date, rnd) {
+  const g = s.game,
+    r = g.r;
+  if (g.stage !== 'word' || r.skipped) return;
+  r.turns.push({ id: g.up, team: person(s, g.up).team, w: r.word.w, ms: Math.round(t - r.word.at), got: false });
+  r.skipped = true;
+  deal(s, t, date, rnd, true); // the next one is always easy: good for a child, and for anybody who is stuck
+}
+function bang(s) {
+  const g = s.game,
+    r = g.r,
+    p = person(s, g.up),
+    last = r.turns.at(-1);
+  g.log.push({
+    id: p.id,
+    team: p.team,
+    air: !r.word,
+    w: r.word ? r.word.w : null,
+    ms: r.word ? Math.max(0, Math.round(r.fuse.ms - r.word.at)) : 0,
+    before: last && last.got ? last.id : null,
+    guess: null,
+    turns: r.turns,
+    fuse: r.fuse.ms
+  });
+  g.r = null;
+  g.stage = 'bang';
+}
+const points = s => {
+  const p = [0, 0];
+  for (const l of s.game.log) p[1 - l.team] += l.guess ? 2 : 1;
+  return p;
+};
+function winner(s) {
+  // a team number, a person's id, or null
+  const g = s.game;
+  if (g.mode === 'teams') {
+    const i = points(s).findIndex(p => p >= g.goal);
+    return i < 0 ? null : i;
+  }
+  const a = alive(s);
+  return a.length === 1 ? a[0].id : null;
+}
+const hasGuess = s => {
+  const l = s.game.log.at(-1);
+  return s.game.mode === 'teams' && !!l.w && winner(s) === null;
+};
+function guess(s, right) {
+  const g = s.game;
+  if (g.stage !== 'bang') return;
+  if (hasGuess(s)) g.log.at(-1).guess = !!right;
+  g.stage = 'after';
+}
+// a wrong tap put right after the round: who had the phone, and whether the word was guessed
+function setCaught(s, id) {
+  const g = s.game,
+    l = g.log.at(-1),
+    p = person(s, id);
+  if (g.stage !== 'after' || l.id === id) return;
+  if (p.team !== l.team) l.guess = null;
+  l.id = id;
+  l.team = p.team;
+  const t = l.turns.at(-1);
+  if (!l.air || !t) return; // the bang came while the phone was passed on: maybe "Got it" was tapped a moment too early
+  if (t.id === id && !l.w) {
+    t.got = false;
+    l.w = t.w;
+    l.ms = t.ms;
+  } else if (t.id !== id && l.w) {
+    t.got = true;
+    l.w = null;
+    l.ms = 0;
+    l.guess = null;
+  }
+}
+const setGuess = (s, yes) => {
+  const g = s.game;
+  if (g.stage === 'after' && g.mode === 'teams' && g.log.at(-1).w) g.log.at(-1).guess = !!yes;
+};
+function goOn(s) {
+  const g = s.game;
+  if (g.stage !== 'after') return;
+  if (winner(s) !== null) {
+    g.over = true;
+    g.stage = 'over';
+    const w = winner(s),
+      crew = g.mode === 'solo' ? [person(s, w)] : side(s, w).length ? side(s, w) : s.people.filter(p => p.team === w);
+    g.win = { side: g.mode === 'teams' ? w : null, names: crew.map(p => p.name) };
+    g.cast = s.people.map(p => ({ ...p }));
+    return;
+  }
+  g.up = nextUp(s, g.log.at(-1).id);
+  g.stage = 'ready';
+}
+// the small prizes at the end
+function prizes(s) {
+  const g = s.game,
+    all = g.log.flatMap(l => l.turns.filter(t => t.got && !t.off)),
+    out = {},
+    count = {},
+    got = {};
+  const fast = all.filter(t => t.ms >= 400).sort((a, b) => a.ms - b.ms)[0];
+  if (fast) out.fast = { id: fast.id, w: fast.w, ms: fast.ms };
+  const stuck = g.log.filter(l => l.w).sort((a, b) => b.ms - a.ms)[0];
+  if (stuck) out.stuck = { id: stuck.id, w: stuck.w, ms: stuck.ms };
+  for (const l of g.log) count[l.id] = (count[l.id] || 0) + 1;
+  for (const t of all) got[t.id] = (got[t.id] || 0) + 1;
+  const top = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0],
+    b = top(count),
+    m = top(got);
+  if (b) out.unlucky = { id: b, n: count[b] };
+  if (m && got[m] > 1) out.busy = { id: m, n: got[m] };
+  return out;
+}
+
+/* ---------- team names, another pair every evening ---------- */
+const TEAMS = [
+  ['Ooohs', 'Aaahs'],
+  ['Damp Matches', 'Bright Sparks'],
+  ['Hot Potatoes', 'Cold Feet'],
+  ['Quick Wicks', 'Slow Burners'],
+  ['Night Owls', 'Early Birds'],
+  ['Singed Eyebrows', 'Smoke Alarms'],
+  ['Loud Whisperers', 'Quiet Shouters'],
+  ['Backseat Drivers', 'Wrong Turns'],
+  ['Second Helpings', 'Leftovers'],
+  ['Butterfingers', 'Safe Hands'],
+  ['Popcorn Kernels', 'Party Poppers'],
+  ['Snack Raiders', 'Fridge Guards'],
+  ['Couch Potatoes', 'Busy Bees'],
+  ['Wild Guessers', 'Lucky Guessers'],
+  ['Hand Wavers', 'Arm Flappers'],
+  ['Sock Thieves', 'Lost Mittens'],
+  ['Big Talkers', 'Loud Thinkers'],
+  ['Fizzers', 'Poppers'],
+  ['Squeaky Chairs', 'Creaky Floors'],
+  ['Burnt Cookies', 'Soggy Waffles'],
+  ['Nosy Neighbors', 'Loud Neighbors'],
+  ['Dancing Uncles', 'Singing Aunts'],
+  ['Remote Hogs', 'Blanket Thieves'],
+  ['Banana Peels', 'Slippery Floors'],
+  ['Rubber Ducks', 'Soap Bubbles'],
+  ['Jumping Beans', 'Jelly Beans'],
+  ['Flying Pancakes', 'Falling Waffles'],
+  ['Grumpy Cats', 'Happy Dogs'],
+  ['Bears in Socks', 'Penguins in Hats'],
+  ['Tall Tales', 'Long Stories'],
+  ['Bad Dancers', 'Worse Dancers'],
+  ['Noisy Eaters', 'Fast Talkers'],
+  ['Wobbly Tables', 'Folding Chairs'],
+  ['Proud Peacocks', 'Confused Pigeons'],
+  ['Itchy Sweaters', 'Lucky Sweaters'],
+  ['Runaway Carts', 'Flat Tires'],
+  ['Midnight Munchers', 'Secret Snackers']
+];
+const evening = d => Math.floor((d.getTime() - d.getTimezoneOffset() * 60000 - 6 * 36e5) / 864e5); // an evening lasts until six in the morning
+const teamNames = (night, more = 0) => TEAMS[(((night * 11 + more) % TEAMS.length) + TEAMS.length) % TEAMS.length];
+</script>
+<script id="game">
+/* ---------- drawings ---------- */
+const INK = '#1e1831',
+  RED = '#d0301a',
+  GOLD = '#ffc42e',
+  CREAM = '#fff2d2',
+  TURQ = '#38beb6';
+const f1 = n => n.toFixed(1),
+  polar = (r, a) => f1(Math.cos(a) * r) + ' ' + f1(Math.sin(a) * r);
+const ico = (d, more = '') =>
+  `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${more}>${d}</svg>`;
+const ICON = {
+  back: ico('<path d="M15 5l-7 7 7 7"/>'),
+  close: ico('<path d="M6 6l12 12M18 6L6 18"/>'),
+  menu: ico('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  pause: ico('<path d="M8.500 6v12M15.500 6v12" stroke-width="4"/>'),
+  sound: ico(
+    '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9a4.500 4.500 0 010 6M18.800 6.500a8.500 8.500 0 010 11"/>'
+  ),
+  mute: ico('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>'),
+  people: ico(
+    '<circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c0-4 2.900-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 5a3.600 3.600 0 010 6.500M18 14c2.200.8 3.500 3 3.500 6"/>'
+  ),
+  help: ico('<path d="M8.500 9a3.600 3.600 0 117 1c0 2.300-3.500 2.700-3.500 5"/><path d="M12 19.300v.1" stroke-width="3.600"/>'),
+  shuffle: ico(
+    '<path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c2 0 3.300-1.600 4.300-3.400M13.200 10c1-1.700 2.300-3 4.300-3H21M18 4l3 3-3 3M18 14l3 3-3 3"/>'
+  ),
+  pen: ico('<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500l3.500 3.500"/>'),
+  plus: ico('<path d="M12 5v14M5 12h14"/>'),
+  yes: ico('<path d="M5 12.500l4.700 4.700L19.500 7"/>'),
+  no: ico('<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>'),
+  undo: ico('<path d="M8.500 4.500L4 9l4.500 4.500"/><path d="M4.500 9H14a5.500 5.500 0 010 11H9"/>'),
+  again: ico('<path d="M19.500 12a7.500 7.500 0 11-2.300-5.400L20 9.200M20 4v5.200h-5.200"/>'),
+  skip: ico('<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>'),
+  eye: ico(
+    '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800" fill="currentColor"/>'
+  ),
+  words: ico(
+    '<rect x="8" y="7.500" width="13" height="13.500" rx="2.500"/><path d="M4.500 16.500A1.800 1.800 0 013 14.700V5a2.300 2.300 0 012.300-2.300h8.200A1.800 1.800 0 0115.300 4M12 12.500h5M12 16.500h3"/>'
+  ),
+  share: ico('<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7.500h14V12"/>'),
+  stop: ico('<path d="M6 21V4M6 5h12l-3 4 3 4H6"/>'),
+  talk: ico('<path d="M4 5h16v11h-8l-5 4v-4H4z"/>')
+};
+// the two teams: a star and a moon, so nobody needs to see the colours
+const STAR = 'M12 1.800l3.100 6.500 7.100.9-5.200 5 1.300 7.100L12 17.900l-6.300 3.400L7 14.200l-5.200-5 7.100-.9z',
+  MOON = 'M20.800 15.200A9.600 9.600 0 1 1 9.200 2.900a7.700 7.700 0 0 0 11.600 12.300z';
+const shape = t => (t === 0 || t === 1 ? `<svg class="shape s${t}" viewBox="0 0 24 24" aria-hidden="true"><path d="${t ? MOON : STAR}"/></svg>` : '');
+// a ragged star, never the same twice
+function jag(n, out, inn, rnd, wild = 0.2, twist = 0) {
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i / n) * Math.PI + (((rnd() - 0.5) * 0.35) / n) * Math.PI,
+      r = (i % 2 ? inn : out) * (1 + (rnd() - 0.5) * wild);
+    d += (i ? 'L' : 'M') + polar(r, a + (i % 2 ? twist : 0));
+  }
+  return d + 'Z';
+}
+const BLAST = (() => {
+  const r = dice(17);
+  let d = '';
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 12) * Math.PI,
+      q = i % 2 ? 6.2 : 10.5 + r() * 1.5;
+    d += (i ? 'L' : 'M') + f1(12 + Math.cos(a) * q) + ' ' + f1(12 + Math.sin(a) * q);
+  }
+  return d + 'Z';
+})();
+const spark8 = (() => {
+  const r = dice(4);
+  return `<path d="${jag(9, 21, 9, r, 0.25)}" fill="${GOLD}" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/><path d="${jag(7, 11, 5, r, 0.2)}" fill="#fff"/>`;
+})();
+const boomlet = `<svg class="boomlet" viewBox="-26 -26 52 52" aria-hidden="true"><path d="${jag(10, 24, 13, dice(9), 0.15)}" fill="${RED}" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/><path d="${jag(8, 12, 6, dice(3), 0.15)}" fill="${GOLD}"/></svg>`;
+const sparkler = on =>
+  `<svg class="lit" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 21L12 11" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${on ? `<path d="${jag(8, 8.5, 3.6, dice(6), 0.1)}" transform="translate(14.500 8.500)" fill="${GOLD}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` : `<circle cx="13.500" cy="9.300" r="2.200" fill="#6f6570" stroke="${INK}" stroke-width="1.800"/>`}</svg>`;
+const match = `<svg class="art" viewBox="0 0 120 120" aria-hidden="true"><path d="M24 104L70 52" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="M24 104L70 52" stroke="#e9b765" stroke-width="8" stroke-linecap="round"/><path d="M76 8c4 16 26 22 24 44-1 15-13 24-26 23S52 63 54 49c1-9 7-11 9-19 6 3 8 8 8 13 7-9 9-22 5-35z" fill="${GOLD}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M79 38c2 8 10 11 9 20-1 7-6 10-12 9s-9-6-8-12c1-5 4-6 5-9 2 1 3 3 3 5 3-4 4-8 3-13z" fill="${RED}"/></svg>`;
+
+const ask = `<svg class="art" viewBox="-60 -60 120 120" aria-hidden="true"><path d="${jag(11, 56, 39, dice(21), 0.12)}" fill="${GOLD}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-14 -12C-14 -31 16 -32 16 -12C16 2 1 1 1 14" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><circle cx="1" cy="30" r="6.500" fill="${INK}"/></svg>`;
+const dress = () => seasons(new Date())[0] || ''; // the hat: red with a bobble at Christmas, a party hat around New Year's
+const holly = `<path d="M22 23C17 9 6 11 3 3C-1 17 8 29 22 23Z" fill="#0b5f66" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M24 22C38 22 41 11 48 9C46 25 34 33 24 22Z" fill="#0b5f66" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><g fill="${RED}" stroke="${INK}" stroke-width="2.800"><circle cx="20" cy="29" r="5"/><circle cx="29" cy="28" r="5"/><circle cx="24" cy="20" r="5"/></g>`;
+// our own words carry a heart: on the card, and with their number where they are collected
+const HEART = 'M25 45C9 33 3 24 3 15C3 7.500 8.500 3 14.500 3C19 3 23 6 25 10C27 6 31 3 35.500 3C41.500 3 47 7.500 47 15C47 24 41 33 25 45Z';
+const heart = (n = '') =>
+  `<svg class="heart" viewBox="-2 -1 54 50" aria-hidden="true"><path d="${HEART}" fill="${RED}" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/>${n ? `<text x="25" y="29" text-anchor="middle" font-size="22" font-family="Ranchers,'Arial Rounded MT Bold',sans-serif" fill="${CREAM}">${n}</text>` : `<path d="M11 16q0 -6 5 -6" fill="none" stroke="${CREAM}" stroke-width="4" stroke-linecap="round"/>`}</svg>`;
+const corner = k =>
+  k
+    ? [1, 2]
+        .map(
+          i =>
+            `<svg class="corner c${i}" viewBox="0 0 50 38" aria-hidden="true">${k === 'xmas' ? holly : k === 'ours' ? `<g transform="${i === 1 ? '' : 'rotate(180 25 19) '}translate(5 -1) scale(.82)"><path d="${HEART}" fill="${RED}" stroke="${INK}" stroke-width="4.500" stroke-linejoin="round"/><path d="M11 16q0 -6 5 -6" fill="none" stroke="${CREAM}" stroke-width="4" stroke-linecap="round"/></g>` : `<path d="${jag(9, 18, 9, dice(30 + i), 0.2)}" transform="translate(${i === 1 ? 20 : 30} 19)" fill="${i === 1 ? GOLD : RED}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="${jag(7, 9, 4.5, dice(8), 0.2)}" transform="translate(${i === 1 ? 40 : 10} ${i === 1 ? 28 : 12})" fill="${TURQ}" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>`}</svg>`
+        )
+        .join('')
+    : '';
+// The rocket with the round face. mood: run (its own tail is on fire), soot (just after the bang), proud.
+function rocket(mood = 'run') {
+  const limb = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const hand = (x, y, r) => {
+    const f = 'M0 0L-15 -13M0 0L-6 -21M0 0L6 -21M0 0L17 -8';
+    return `<g transform="translate(${x} ${y}) rotate(${r})" stroke-linecap="round" fill="none"><path d="${f}" stroke="${INK}" stroke-width="18"/><circle r="17" fill="${INK}"/><path d="${f}" stroke="${CREAM}" stroke-width="9.500"/><circle r="12.500" fill="${CREAM}"/></g>`;
+  };
+  const boot = (x, y, r) =>
+    `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-13 -13H9V2C22 3 31 9 31 20H-13Z" fill="${GOLD}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-13 20H33" stroke="${INK}" stroke-width="8" stroke-linecap="round"/></g>`;
+  const wear = dress(),
+    hat = wear === 'xmas',
+    party = wear === 'nye',
+    soot = mood === 'soot',
+    nap = mood === 'nap',
+    proud = mood === 'proud' || nap;
+  const eye = (x, look) =>
+    soot
+      ? `<circle cx="${x}" cy="154" r="15" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="${x + look}" cy="156" r="4.500" fill="${INK}"/>`
+      : nap
+        ? `<path d="M${x - 11} 150q11 14 22 0" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`
+        : proud
+          ? `<path d="M${x - 11} 158q11 -17 22 0" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`
+          : `<ellipse cx="${x}" cy="152" rx="10" ry="16" fill="${INK}"/><path d="M${x} 152L${x + 13} 139L${x + 13} 153Z" fill="${CREAM}"/>`;
+  const mouth = nap
+    ? `<ellipse cx="152" cy="192" rx="8" ry="9" fill="${INK}"/>`
+    : soot
+      ? `<path d="M130 187q6 -7 11 0t11 0t11 0t8 -2" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`
+      : `<path d="M124 178Q152 187 180 176Q176 208 151 208Q130 207 124 178Z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M135 198Q151 186 168 197Q161 206 151 206Q142 206 135 198Z" fill="#ff7a5c"/><path d="M130 181Q152 188 175 180L173 187Q152 193 132 188Z" fill="#fff"/>`;
+  const top = soot
+    ? [
+        'M107 108C104 84 90 72 72 80',
+        'M193 108C196 84 210 72 228 80',
+        'M126 106C126 80 116 62 98 56',
+        'M174 106C174 80 184 62 202 56',
+        'M150 106C149 82 154 66 146 50'
+      ]
+        .map(
+          (d, i) =>
+            `<path d="${d}" fill="none" stroke="${INK}" stroke-width="25" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${i % 2 ? CREAM : RED}" stroke-width="12" stroke-linecap="round"/>`
+        )
+        .join('') +
+      `<g fill="#fff" stroke="${INK}" stroke-width="5"><circle cx="118" cy="26" r="10"/><circle cx="146" cy="16" r="14"/><circle cx="176" cy="28" r="9"/></g>`
+    : `<path d="M150 12C157 12 161 17 165 25L209 104H91L135 25C139 17 143 12 150 12Z" fill="${hat ? RED : GOLD}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>${
+        hat
+          ? '<path d="M168 32L209 104H180Z" fill="#8f1f0f" opacity=".55"/>'
+          : party
+            ? [
+                [152, 46, 5.5, RED],
+                [133, 66, 6, TURQ],
+                [163, 70, 6, '#fff'],
+                [146, 88, 6, RED],
+                [116, 92, 5.5, '#fff'],
+                [181, 91, 6, TURQ]
+              ]
+                .map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="3"/>`)
+                .join('')
+            : `<path d="M121 51L178 49L190 71L109 73Z" fill="${RED}"/>`
+      }<path d="M91 104L135 25C139 17 143 12 150 12C157 12 161 17 165 25L209 104" fill="none" stroke="${INK}" stroke-width="7"/><path d="M106 97L140 33" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>${hat ? `<circle cx="150" cy="17" r="19" fill="#fff" stroke="${INK}" stroke-width="7"/>` : party ? `<path d="${jag(9, 27, 13, dice(5), 0.15)}" transform="translate(150 17)" fill="${RED}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` : ''}`;
+  const tail =
+    soot || proud
+      ? ''
+      : `<g class="tail"><path d="M184 238C204 276 246 280 256 248C262 226 250 216 270 206" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M184 238C204 276 246 280 256 248C262 226 250 216 270 206" fill="none" stroke="${CREAM}" stroke-width="6.500" stroke-linecap="round"/><path d="M184 238C204 276 246 280 256 248C262 226 250 216 270 206" fill="none" stroke="${RED}" stroke-width="6.500" stroke-dasharray="6 9"/><g transform="translate(274 200) scale(1.650)"><g class="tip">${spark8}</g></g></g>`;
+  return `<svg viewBox="10 4 290 330" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+  <ellipse cx="150" cy="322" rx="96" ry="10" fill="${INK}" opacity=".28"/>
+  <g transform="rotate(${proud || soot ? 0 : -5} 150 200)">
+  <path d="M150 226V300" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M150 226V299" stroke="#e9b765" stroke-width="5.500" stroke-linecap="round"/>
+  ${tail}
+  ${proud || soot ? limb('M126 238C124 262 124 276 120 292') + boot(120, 296, 4) + limb('M174 238C176 262 176 276 180 292') + boot(180, 296, -4) : limb('M124 236C110 262 84 252 72 276') + boot(66, 284, 28) + limb('M176 236C190 258 214 268 196 296') + boot(194, 298, -14)}
+  ${soot || nap ? limb('M100 172C66 176 58 204 66 228') + hand(66, 236, 190) + limb('M200 172C236 176 242 204 236 228') + hand(236, 236, 170) : limb('M100 160C62 158 52 122 58 92') + hand(56, 80, -14) + (proud ? limb('M200 160C238 158 248 122 242 92') + hand(244, 80, 14) : limb('M200 168C234 170 250 142 242 112') + hand(243, 100, 16))}
+  <rect x="99" y="104" width="102" height="138" rx="13" fill="${RED}" stroke="${INK}" stroke-width="7"/><path d="M180 108H196V238H180Z" fill="#8f1f0f" opacity=".55"/><path d="M109 114V230" stroke="#ff9a7d" stroke-width="6" stroke-linecap="round"/>
+  <path d="M99 214H201V232Q201 242 191 242H109Q99 242 99 232Z" fill="${TURQ}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>
+  ${top}${nap ? `<g fill="${CREAM}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"><path d="M212 96h30v9l-16 17h17v10h-32v-9l16-17h-15z"/><path d="M250 52h36v11l-19 20h20v12h-39v-11l19-20h-17z"/></g>` : ''}
+  ${soot ? '' : `<path d="M86 104q11 21 21.300 4q10.600 20 21.300 3q10.700 19 21.400 1q10.700 19 21.400 -1q10.700 17 21.300 -3q10.300 17 21.300 -4z" fill="${CREAM}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`}
+  <circle cx="150" cy="166" r="53" fill="${CREAM}" stroke="${INK}" stroke-width="7"/>
+  ${soot ? `<path d="M100 150Q112 118 150 116Q190 118 200 150Q186 140 176 152Q164 142 150 150Q138 140 126 152Q114 142 100 150Z" fill="#4a4152"/><path d="M107 190Q116 204 128 210M186 202l8 -9" stroke="#4a4152" stroke-width="8" stroke-linecap="round" fill="none"/>` : `<circle cx="114" cy="176" r="10" fill="#ff9a7d"/><circle cx="188" cy="174" r="10" fill="#ff9a7d"/>`}
+  ${eye(133, 5)}${eye(170, -5)}${soot ? '' : `<ellipse cx="152" cy="169" rx="7.500" ry="6" fill="${RED}"/>`}${mouth}
+  ${proud || soot ? '' : `<path d="M119 130q10 -11 20 -5M165 123q11 -4 19 7" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`}
+  </g></svg>`;
+}
+const flyer = `<svg viewBox="0 0 92 200"><path d="M46 122C30 146 34 168 46 198C58 168 62 146 46 122Z" fill="${GOLD}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M46 126C40 144 41 156 46 172C51 156 52 144 46 126Z" fill="${RED}"/><path d="M60 100V176" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M60 100V175" stroke="#e9b765" stroke-width="4" stroke-linecap="round"/><rect x="24" y="52" width="44" height="74" rx="8" fill="${RED}" stroke="${INK}" stroke-width="6"/><path d="M24 74H68V96H24Z" fill="${CREAM}" stroke="${INK}" stroke-width="5"/><path d="M46 4C49 4 51 6 53 10L78 54H14L39 10C41 6 43 4 46 4Z" fill="${GOLD}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="${STAR}" transform="translate(35 74) scale(.9)" fill="${GOLD}" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/></svg>`;
+// How large these letters may be to fit so many units: the same as always, or smaller while the lettering is still on its way.
+const roomy = (text, size, wide) => {
+  pen.font = `${size}px ${getComputedStyle(root).getPropertyValue('--big')}`;
+  return Math.min(size, (size * wide) / (pen.measureText(text).width || 1)).toFixed(1);
+};
+// The name on the cover, bent like the lettering on an old label.
+const cover = () =>
+  `<svg class="title" viewBox="0 0 340 132" role="img" aria-label="Short Fuse"><defs><path id="bow" d="M10 124Q170 64 330 124"/></defs>${[
+    [10, INK, INK, 15],
+    [0, INK, INK, 15],
+    [8, RED, RED, 5],
+    [4, RED, RED, 5],
+    [0, CREAM, INK, 6]
+  ]
+    .map(
+      ([y, f, s, w]) =>
+        `<text transform="translate(0 ${y})" style="font-size:${roomy('Short Fuse', 83, 322)}px" fill="${f}" stroke="${s}" stroke-width="${w}" paint-order="stroke"><textPath href="#bow" startOffset="50%">Short Fuse</textPath></text>`
+    )
+    .join('')}</svg>`;
+const seal = () =>
+  `<g transform="translate(47 232) rotate(-12)"><path d="${jag(16, 47, 39, dice(2), 0)}" fill="${GOLD}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle r="31" fill="none" stroke="${INK}" stroke-width="2.500"/><g text-anchor="middle" font-family="Ranchers,'Arial Rounded MT Bold',sans-serif" fill="${INK}"><text y="3" font-size="${roomy('4 to 14', 22, 58)}">4 to 14</text><text y="19" font-size="${roomy('players', 16, 48)}">players</text></g></g>`;
+const bits = (() => {
+  const r = dice(12),
+    a = [];
+  for (const [x, y, s, k] of [
+    [30, 60, 1, 0],
+    [318, 78, 0.9, 1],
+    [286, 34, 0.5, 0],
+    [62, 128, 0.6, 1],
+    [334, 176, 0.7, 0],
+    [18, 160, 0.5, 0],
+    [308, 262, 0.8, 1],
+    [338, 300, 0.5, 0]
+  ])
+    a.push(
+      `<g transform="translate(${x} ${y}) scale(${s}) rotate(${f1(r() * 50 - 25)}) translate(-16 -16) scale(1.350)"><path d="${k ? MOON : STAR}" fill="${k ? CREAM : GOLD}" stroke="${INK}" stroke-width="2.600" stroke-linejoin="round"/></g>`
+    );
+  return a.join('');
+})();
+const hero = () =>
+  `<svg viewBox="22 6 322 330" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="184" cy="186" r="142" fill="${CREAM}" stroke="${INK}" stroke-width="5"/><circle cx="184" cy="186" r="128" fill="none" stroke="${RED}" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/>${bits}<svg x="42" y="2" width="284" height="334" viewBox="10 4 290 330" overflow="visible"><g class="trot">${rocket('run').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>${seal()}</svg>`;
+
+// The bang: a drawn burst, put together anew every time.
+const LINES = [
+  'NAME had it!',
+  'NAME held on too long!',
+  'Toasty fingers, NAME!',
+  'Mind your eyebrows, NAME!',
+  'NAME, that was yours!',
+  'Oh, NAME. So close!',
+  'NAME goes up in smoke!',
+  'A little singed, NAME?'
+];
+const SHOUTS = ['Bang!', 'Boom!', 'Kaboom!', 'Kapow!', 'Blammo!', 'Fwoosh!', 'Kerblam!', 'Badoom!'];
+const INKS = [
+  [RED, GOLD, CREAM, TURQ],
+  [TURQ, RED, CREAM, GOLD],
+  [GOLD, CREAM, RED, '#0b5f66'],
+  ['#0b5f66', TURQ, GOLD, CREAM],
+  [CREAM, GOLD, TURQ, RED],
+  ['#ff9c86', RED, GOLD, CREAM]
+];
+function burst(seed) {
+  const r = dice(seed),
+    [c0, c1, c2, c3] = pick(INKS, r),
+    kind = Math.floor(r() * 6),
+    n = 11 + Math.floor(r() * 9),
+    line = `stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"`,
+    all = (k, f) => Array.from({ length: k }, (_, i) => f(i, (i / k) * Math.PI * 2)).join('');
+  const rays = `<path d="${all(n, (i, a) => `M0 0L${polar(900, a)}L${polar(900, a + Math.PI / n)}Z`)}" fill="${c1}"/>`;
+  const petals = (k, len, wide, fill) =>
+    all(
+      k,
+      (i, a) =>
+        `<path d="M0 0C${f1(len * 0.3)} ${-wide} ${len} ${-wide * 1.1} ${len} 0C${len} ${wide * 1.1} ${f1(len * 0.3)} ${wide} 0 0Z" transform="rotate(${f1(a * 57.3)})" fill="${fill}" ${line} stroke-width="7"/>`
+    );
+  const streaks = (k, a0, from, to, fill, tip) =>
+    all(k, (i, a) => {
+      const L = to * (0.86 + r() * 0.26),
+        b = a + a0;
+      return `<path d="M${polar(from, b)}L${polar(L, b)}" ${line} stroke-width="19"/><path d="M${polar(from, b)}L${polar(L, b)}" stroke="${fill}" stroke-width="8" stroke-linecap="round"/>${tip(L, b)}`;
+    });
+  const dot = (rad, fill) => (L, a) =>
+    `<circle cx="${f1(Math.cos(a) * L)}" cy="${f1(Math.sin(a) * L)}" r="${rad}" fill="${fill}" stroke="${INK}" stroke-width="6"/>`;
+  const little = (size, fill, moon) => (L, a) =>
+    `<path d="${moon ? MOON : STAR}" transform="translate(${polar(L, a)}) rotate(${f1(r() * 360)}) scale(${size}) translate(-12 -12)" fill="${fill}" stroke="${INK}" stroke-width="2.600" stroke-linejoin="round"/>`;
+  const curl = k =>
+    all(k, (i, a) => {
+      const b = a + 0.1;
+      return `<path d="M${polar(90, a)}Q${polar(250, a - 0.1)} ${polar(330, b + 0.34)}" fill="none" ${line} stroke-width="24"/><path d="M${polar(90, a)}Q${polar(250, a - 0.1)} ${polar(330, b + 0.34)}" fill="none" stroke="${i % 2 ? c3 : c2}" stroke-width="12" stroke-linecap="round"/>${dot(19, i % 2 ? c2 : c3)(338, b + 0.37)}`;
+    });
+  const back = [
+    streaks(n, 0.1, 60, 385, c3, dot(17, c2)),
+    petals(n - 2, 372, 50, c3),
+    curl(12),
+    streaks(n + 3, 0, 60, 372, c2, little(2.7, c3, r() < 0.5)),
+    streaks(8, 0.2, 60, 398, c3, dot(27, c2)) + streaks(8, 0.59, 60, 318, c2, dot(16, c3)),
+    petals(8, 390, 74, c3) + petals(8, 300, 40, c1)
+  ][kind];
+  const star =
+    kind === 1
+      ? petals(12, 262, 48, c2)
+      : `<path d="${jag(n + 1, 285, 190, r, 0.22, kind === 4 ? 0.16 : 0)}" fill="${c2}" ${line} stroke-width="10"/>`;
+  const core = `<path d="${jag(n - 2, 215, 148, r, 0.16)}" fill="${c2 === CREAM ? '#fff' : CREAM}" ${line} stroke-width="8"/>`;
+  return {
+    ground: c0,
+    art: `<svg class="burst" viewBox="-500 -500 1000 1000" aria-hidden="true"><g>${rays}</g><g class="grow later">${back}</g><g class="grow">${star}</g><g class="grow late">${core}</g></svg>`,
+    word: pick(SHOUTS, r),
+    tilt: f1(r() * 14 - 9)
+  };
+}
+const shout = b => {
+  const long = b.word.length > 6;
+  return `<div class="shout"><svg viewBox="0 0 360 150" aria-hidden="true"><g transform="rotate(${b.tilt} 180 75)" font-family="Ranchers,'Arial Rounded MT Bold',Impact,sans-serif" font-size="${roomy(b.word, long ? 92 : 124, 338)}" text-anchor="middle" stroke-linejoin="round">${[
+    [11, INK, INK, 22],
+    [0, INK, INK, 22],
+    [9, GOLD, GOLD, 8],
+    [4, GOLD, GOLD, 8],
+    [0, RED, INK, 8]
+  ]
+    .map(
+      ([y, f, c, w]) =>
+        `<text x="180" y="${(long ? 106 : 116) + y}" fill="${f}" stroke="${c}" stroke-width="${w}" paint-order="stroke">${b.word}</text>`
+    )
+    .join('')}</g></svg></div>`;
+};
+// The roofs under the night sky. The same row of houses again and again, as wide as the screen.
+const town = () =>
+  `<svg class="town" aria-hidden="true"><defs><pattern id="houses" width="400" height="74" patternUnits="userSpaceOnUse"><path d="M-12 84V42H2L22 28 44 44V38H70V26H84V38H104L126 20 150 38V48H168V34L190 16 212 34H222V22H232V34H262V46L284 30 306 46V36H322V24H334V36H356L378 22 398 42H412V84Z" fill="#0b5f66" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M16 50h10v11H16zM54 48h9v10h-9zM86 48h9v10h-9zM120 46h11v12h-11zM184 44h11v12h-11zM238 46h10v11h-10zM278 54h10v10h-10zM340 48h9v10h-9zM372 47h10v11h-10z" fill="${GOLD}"/>${
+    dress() === 'xmas'
+      ? [
+          [INK, 13],
+          ['#fff', 7]
+        ]
+          .map(
+            ([c, w]) =>
+              `<path d="M4 40.500L22 27.500 42 42M106 36L126 20.500 148 37M170 32L190 16.500 210 32M264 45L284 30.500 304 45M358 34.500L378 22.500 396 39M71 26H83M223 22H231M323 24H333" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+          )
+          .join('')
+      : ''
+  }</pattern></defs><rect width="100%" height="74" fill="url(#houses)"/></svg>`;
+
+/* ---------- small helpers ---------- */
+const $ = (q, el = document) => el.querySelector(q),
+  $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const app = $('#app'),
+  sheetBox = $('#sheet'),
+  boomBox = $('#boom'),
+  sayBox = $('#say'),
+  root = document.documentElement;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const get = k => {
+    try {
+      return JSON.parse(localStorage.getItem(k));
+    } catch {
+      return null;
+    }
+  },
+  put = (k, v) => {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+    } catch {}
+  };
+const calm = matchMedia('(prefers-reduced-motion:reduce)'),
+  luck = Math.random,
+  plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+/* ---------- inside Game Night, or on its own ---------- */
+const GN = (() => {
+  try {
+    return window.parent !== window && window.parent.GN ? window.parent.GN : null;
+  } catch {
+    return null;
+  }
+})();
+const host = (name, ...a) => {
+  try {
+    return GN && typeof GN[name] === 'function' ? GN[name](...a) : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/* ---------- what is remembered ---------- */
+const KEY = 'fuse.v1',
+  BEAT = 'fuse.beat.v1',
+  NAMES = 'gn.names.v1';
+const GROUP = ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6'];
+let S = {
+  v: 1,
+  nid: 0,
+  people: [],
+  mode: 'teams',
+  goal: 7,
+  lives: 0,
+  sound: true,
+  voice: true,
+  easy: false,
+  used: [],
+  own: [],
+  names: null,
+  night: null,
+  more: 0,
+  game: null
+};
+const save = () => put(KEY, S);
+const shareNames = () => {
+  const n = here(S).map(p => p.name);
+  put(NAMES, n);
+  host('setNames', n);
+};
+// Take over a list of names: people we know keep their place in our memory, the rest are new. Anyone not on the list is not here tonight.
+function takeNames(list) {
+  const known = S.people.slice(),
+    now = [];
+  for (const raw of list) {
+    const n = tidy(raw);
+    if (!n || now.length >= MAX) continue;
+    const i = known.findIndex(p => same(p.name, n)),
+      p = i > -1 ? known.splice(i, 1)[0] : { id: 'p' + ++S.nid, name: n, team: null };
+    p.here = true;
+    now.push(p);
+  }
+  S.people = [];
+  for (const p of now) {
+    p.name = freeName(S, p.name, p.id);
+    S.people.push(p);
+  }
+  for (const p of known) {
+    p.here = false;
+    S.people.push(p);
+  }
+  seatTeams(S);
+}
+const listOfNames = v => (Array.isArray(v) ? v.map(tidy).filter(Boolean) : []);
+// Tonight's team names. They stay the same all evening unless somebody taps for others.
+function nameTeams() {
+  const n = evening(new Date());
+  if (S.night !== n || !S.names) {
+    S.night = n;
+    S.more = 0;
+    S.names = teamNames(n);
+  }
+}
+const theTeam = t => 'the ' + (S.game ? S.game.names : S.names)[t],
+  TheTeam = t => 'The ' + (S.game ? S.game.names : S.names)[t];
+
+/* ---------- sound: everything is made here, nothing is loaded ---------- */
+let ac, out, blast, hiss, noise;
+const SOON = 0.012; // everything starts a moment ahead, so that no sound loses its first, loudest bit
+function audio() {
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const squash = ac.createDynamicsCompressor(),
+        top = ac.createWaveShaper();
+      squash.threshold.value = -14;
+      squash.ratio.value = 6;
+      squash.attack.value = 0.002;
+      squash.release.value = 0.12;
+      top.curve = Float32Array.from({ length: 1025 }, (_, i) => (Math.tanh((i / 512 - 1) * 1.8) / Math.tanh(1.8)) * 0.97);
+      top.connect(ac.destination); // nothing gets louder than the speaker can play
+      out = ac.createGain();
+      out.gain.value = 0.8;
+      out.connect(squash).connect(top);
+      blast = ac.createGain();
+      blast.gain.value = 1;
+      blast.connect(top); // the bang goes round the squeezer: it is meant to be loud
+      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    try {
+      const type = S.sound ? 'playback' : 'ambient',
+        a = navigator.audioSession;
+      if (a && a.type !== type) a.type = type;
+    } catch {} // also heard on a phone set to silent; with our sound off, music on the same phone may go on
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+  } catch {}
+}
+const loud = () => S.sound && ac && ac.state !== 'closed';
+function tone(from, to, at, len, vol, type = 'sine', attack = 0.004, into = out) {
+  if (!loud()) return;
+  try {
+    const t = ac.currentTime + SOON + at,
+      o = ac.createOscillator(),
+      g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g).connect(into);
+    o.start(t);
+    o.stop(t + len + 0.03);
+  } catch {}
+}
+function puff(at, len, vol, from, to = from, q = 0.8, type = 'bandpass', into = out) {
+  if (!loud()) return;
+  try {
+    const t = ac.currentTime + SOON + at,
+      s = ac.createBufferSource(),
+      f = ac.createBiquadFilter(),
+      g = ac.createGain();
+    s.buffer = noise;
+    f.type = type;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(from, t);
+    f.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + len);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    s.connect(f).connect(g).connect(into);
+    s.start(t, Math.random());
+    s.stop(t + len + 0.03);
+  } catch {}
+}
+const sound = {
+  tick: (k, speed = 2) => {
+    const f = (k % 2 ? 1480 : 1960) * (0.94 + Math.min(8, speed) * 0.045);
+    tone(f, f * 0.7, 0, 0.085, 0.75, 'triangle', 0.001);
+    tone(f * 2.4, f * 1.9, 0, 0.03, 0.3, 'sine', 0.001);
+    puff(0, 0.03, 0.5, 3600, 2300, 1.2);
+  },
+  pop: () => {
+    tone(260, 980, 0, 0.1, 0.7, 'sine');
+    puff(0, 0.05, 0.35, 1800);
+    tone(1320, 1320, 0.09, 0.16, 0.22, 'triangle');
+  },
+  flare: () => {
+    puff(0, 0.3, 0.5, 1100, 5600, 0.6);
+    tone(240, 620, 0, 0.22, 0.16, 'triangle', 0.02);
+  },
+  skip: () => {
+    tone(520, 240, 0, 0.16, 0.35, 'triangle');
+  },
+  tap: () => {
+    tone(620, 420, 0, 0.06, 0.3, 'triangle');
+  },
+  match: () => {
+    puff(0, 0.28, 0.5, 2200, 6000, 0.6);
+    puff(0.2, 0.7, 0.5, 900, 3800, 0.5);
+    tone(150, 330, 0.2, 0.35, 0.2, 'triangle');
+  },
+  whistle: len => {
+    tone(900, 3300, 0, len, 0.24, 'sine', 0.03);
+    tone(906, 3330, 0, len, 0.1, 'triangle', 0.03);
+    puff(0, len, 0.12, 3000, 7000, 2);
+  },
+  bang: () => {
+    puff(0, 0.09, 3, 3800, 1500, 0.3, 'bandpass', blast);
+    puff(0, 0.95, 3.4, 2100, 330, 0.35, 'bandpass', blast);
+    puff(0, 1.7, 2.2, 900, 90, 0.4, 'lowpass', blast); // the crack, the roar, the rumble
+    tone(230, 38, 0, 0.8, 1.5, 'triangle', 0.001, blast);
+    tone(118, 30, 0.005, 0.55, 0.8, 'square', 0.001, blast);
+    puff(0.17, 0.5, 0.8, 1300, 260, 0.5, 'bandpass', blast);
+    puff(0.36, 0.6, 0.45, 1000, 220, 0.5, 'bandpass', blast); // it comes back from the houses across the street
+    for (let i = 0; i < 64; i++)
+      puff(
+        0.42 + Math.random() ** 1.5 * 2.1,
+        0.018 + Math.random() * 0.04,
+        0.35 + Math.random() * 0.9,
+        2600 + Math.random() * 4800,
+        2300,
+        1.4,
+        'bandpass',
+        blast
+      );
+  },
+  flop: () => {
+    for (const [f, to, at, len] of [
+      [466, 440, 0, 0.2],
+      [392, 320, 0.2, 0.42]
+    ]) {
+      tone(f, to, at, len, 0.3, 'triangle', 0.02);
+      tone(f * 2, to * 2, at, len, 0.12, 'sawtooth', 0.02);
+    }
+  },
+  fanfare: () => {
+    for (const [f, at, len] of [
+      [392, 0, 0.15],
+      [523, 0.15, 0.15],
+      [659, 0.3, 0.15],
+      [784, 0.45, 0.34],
+      [659, 0.8, 0.15],
+      [784, 0.95, 0.8]
+    ]) {
+      tone(f, f, at, len + 0.1, 0.24, 'sawtooth', 0.015);
+      tone(f * 1.5, f * 1.5, at, len + 0.1, 0.12, 'triangle', 0.015);
+      tone(f / 2, f / 2, at, len + 0.1, 0.26, 'triangle', 0.015);
+    }
+  },
+  point: () => {
+    [523, 659, 784].forEach((f, i) => {
+      tone(f, f, i * 0.08, 0.34, 0.24, 'triangle');
+      tone(f * 2, f * 2, i * 0.08, 0.2, 0.07, 'sine');
+    });
+  }
+};
+function startHiss() {
+  stopHiss();
+  if (!loud()) return;
+  try {
+    const s = ac.createBufferSource(),
+      f = ac.createBiquadFilter(),
+      g = ac.createGain(),
+      v = ac.createGain(),
+      w = ac.createOscillator(),
+      d = ac.createGain();
+    s.buffer = noise;
+    s.loop = true;
+    f.type = 'bandpass';
+    f.frequency.value = 6200;
+    f.Q.value = 0.7;
+    g.gain.value = 0.0001;
+    g.gain.exponentialRampToValueAtTime(0.07, ac.currentTime + 0.4);
+    w.type = 'sawtooth';
+    w.frequency.value = 11;
+    d.gain.value = 0.022;
+    w.connect(d).connect(g.gain);
+    s.connect(f).connect(g).connect(v).connect(out);
+    s.start();
+    w.start();
+    hiss = { s, w, v, at: 1 };
+  } catch {}
+}
+function hissAt(speed) {
+  const to = Math.min(1.5, 0.12 + speed * 0.38);
+  if (hiss && Math.abs(to - hiss.at) > 0.07)
+    try {
+      hiss.at = to;
+      hiss.v.gain.setTargetAtTime(to, ac.currentTime, 0.07);
+    } catch {}
+}
+function stopHiss() {
+  try {
+    hiss?.s.stop();
+    hiss?.w.stop();
+  } catch {}
+  hiss = null;
+}
+const buzz = p => {
+  try {
+    if (S.sound) navigator.vibrate?.(p);
+  } catch {}
+};
+
+/* ---------- the screen stays on while we play ---------- */
+let lock;
+const awake = async () => {
+  try {
+    if (S.game && !S.game.over && document.visibilityState === 'visible' && (!lock || lock.released))
+      lock = await navigator.wakeLock?.request('screen');
+  } catch {}
+};
+const asleep = () => {
+  try {
+    lock?.release();
+  } catch {}
+  lock = null;
+};
+
+/* ---------- reading aloud, only where Claude or Game Night offers it ---------- */
+let reader = null,
+  drawn = false,
+  theirs = false,
+  noVoice = false; // drawn: the phone draws its own sound button; theirs: that button is on
+function connect(v) {
+  if (!v || reader) return;
+  reader = v;
+  try {
+    v.onSound?.(e => {
+      drawn = !!e.drawn;
+      theirs = !!e.on;
+    });
+  } catch {}
+  (async () => {
+    try {
+      if (v.soundButton) drawn = (await v.soundButton($('#slot'))) === true;
+    } catch {}
+    if (drawn) $('#slot')?.classList.add('on');
+  })();
+}
+const voice = () => {
+  if (!reader && GN)
+    try {
+      connect(GN.voice);
+    } catch {}
+  return noVoice ? null : reader;
+};
+function speak(text) {
+  const v = voice();
+  if (!v || !S.sound || !(drawn ? theirs : S.voice)) return;
+  try {
+    Promise.resolve(v.speak(text, { language: 'en' })).catch(e => {
+      if (e && (e.code === 'not_granted' || e.code === 'unavailable')) noVoice = true;
+    });
+  } catch {}
+}
+const hush = () => {
+  try {
+    reader?.stop?.()?.catch?.(() => {});
+  } catch {}
+};
+const giveSlot = () => {
+  try {
+    const el = $('#slot');
+    if (drawn && el) {
+      el.classList.add('on');
+      reader.soundButton(el).catch(() => {});
+    }
+  } catch {}
+};
+if (!GN)
+  (async () => {
+    try {
+      connect(await window.claude?.use?.('tts'));
+    } catch {}
+  })();
+
+/* ---------- letters as large as they can be ---------- */
+const pen = document.createElement('canvas').getContext('2d');
+function fit(text, w, h, most = 190, rows = 2) {
+  pen.font = `100px ${getComputedStyle(root).getPropertyValue('--big')}`;
+  const wide = s => pen.measureText(s).width * 1.015 + s.length * 2 + (s.split(' ').length - 1) * 10,
+    best = { size: 0, rows: [text], tall: 0.95 };
+  const attempt = list => {
+    const [a, b] = list.map(s => pen.measureText(s)),
+      tall = b ? Math.max(0.95, (a.actualBoundingBoxDescent + b.actualBoundingBoxAscent) / 100 + 0.045) : 0.95, // the second line stays clear of the tails of the first
+      size = Math.min(most, (w / Math.max(...list.map(wide))) * 100, h / (list.length * tall + 0.12));
+    if (size > best.size * 1.04) Object.assign(best, { size, rows: list, tall });
+  };
+  attempt([text]);
+  if (rows > 1)
+    for (let i = 1; i < text.length - 1; i++)
+      if (text[i] === ' ') attempt([text.slice(0, i), text.slice(i + 1)]);
+      else if (text[i] === '-') attempt([text.slice(0, i + 1), text.slice(i + 1)]);
+  // letters do not sit in the middle of their line: move them so that what can be seen does
+  const a = pen.measureText(best.rows[0]),
+    z = pen.measureText(best.rows.at(-1)),
+    up = a.fontBoundingBoxAscent,
+    down = a.fontBoundingBoxDescent,
+    line = best.tall * 100,
+    base = (line - up - down) / 2 + up,
+    off = up
+      ? (line * best.rows.length - (base - a.actualBoundingBoxAscent) - (base + line * (best.rows.length - 1) + z.actualBoundingBoxDescent * 0.7)) /
+        200
+      : 0;
+  return `<span style="font-size:${best.size.toFixed(1)}px;line-height:${best.tall.toFixed(3)};position:relative;top:${off.toFixed(3)}em">${best.rows.map(esc).join('<br>')}</span>`;
+}
+function fitAll() {
+  // every [data-fit] gets the largest letters its box allows
+  for (const el of $$('[data-fit]')) {
+    const b = el.parentElement,
+      c = getComputedStyle(b),
+      w = b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight),
+      h = el.dataset.h ? innerHeight * el.dataset.h : b.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom);
+    el.innerHTML = fit(secret(el.dataset.fit), w - 4, h, +el.dataset.most || 190, +el.dataset.rows || 2);
+    const s = el.firstChild,
+      real = s.getBoundingClientRect().width;
+    if (real > w - 4) s.style.fontSize = ((parseFloat(s.style.fontSize) * (w - 4)) / real).toFixed(1) + 'px';
+  }
+}
+// names that are too long for their place get smaller letters
+const squeeze = box => {
+  for (const el of $$('.nm', box)) {
+    el.style.fontSize = '';
+    for (let i = 0; i < 9 && el.clientWidth && el.scrollWidth > el.clientWidth; i++)
+      el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * Math.min(0.97, (el.clientWidth / el.scrollWidth) * 0.98)).toFixed(1) + 'px';
+  }
+};
+const secret = k =>
+  k === 'word'
+    ? (S.game.r?.word?.w ?? '')
+    : k === 'up'
+      ? person(S, S.game.up).name
+      : k === 'won'
+        ? wonTitle()
+        : k === 'ours'
+          ? person(S, ui.ours.who[ui.ours.at]).name
+          : k;
+
+/* ---------- the cord round the edge, and the spark that runs along it ---------- */
+const cord = { el: $('#fuse'), lit: $('#lit'), burnt: $('#lit .burnt'), glow: $('#lit .glow'), spark: $('#spark'), len: 1, pts: [], x: 0, y: 0 };
+function layCord() {
+  const probe = $('#probe').getBoundingClientRect(),
+    W = innerWidth,
+    H = innerHeight,
+    m = 13,
+    x0 = m,
+    x1 = W - m,
+    y0 = m + probe.top,
+    y1 = H - m,
+    r = Math.min(34, W / 4, H / 4);
+  const d = `M${W / 2} ${y0}H${x1 - r}Q${x1} ${y0} ${x1} ${y0 + r}V${y1 - r}Q${x1} ${y1} ${x1 - r} ${y1}H${x0 + r}Q${x0} ${y1} ${x0} ${y1 - r}V${y0 + r}Q${x0} ${y0} ${x0 + r} ${y0}Z`;
+  for (const p of $$('path[data-cord]')) p.setAttribute('d', d);
+  const p = $('.a', cord.el);
+  try {
+    cord.len = p.getTotalLength();
+    cord.pts = Array.from({ length: 401 }, (_, i) => {
+      const q = p.getPointAtLength((cord.len * i) / 400);
+      return [q.x, q.y];
+    });
+  } catch {
+    cord.pts = [];
+  }
+  cord.burnt.style.strokeDasharray = `96 ${cord.len}`;
+  cord.glow.style.strokeDasharray = `26 ${cord.len}`;
+}
+const LAP = 24; // ticks for once round the screen
+function moveSpark(ticks, speed = 2) {
+  if (!cord.pts.length) return;
+  const at = (ticks / LAP) % 1,
+    i = at * 400,
+    k = Math.floor(i),
+    a = cord.pts[k],
+    b = cord.pts[Math.min(400, k + 1)],
+    x = a[0] + (b[0] - a[0]) * (i - k),
+    y = a[1] + (b[1] - a[1]) * (i - k),
+    f = ticks % 1;
+  cord.x = x;
+  cord.y = y;
+  const size = Math.min(1.1, 0.45 + speed * 0.32);
+  cord.spark.setAttribute(
+    'transform',
+    `translate(${x.toFixed(1)} ${y.toFixed(1)}) ${calm.matches ? '' : `rotate(${(Math.floor(ticks) * 47 + f * 14).toFixed(0)})`} scale(${(size * (calm.matches ? 1 : 1.12 - f * 0.22)).toFixed(2)})`
+  );
+  if (ui.beat && !calm.matches) ui.beat.style.transform = `scale(${(1 + Math.max(0, speed - 1) * 0.0036 * (1 - f) ** 3).toFixed(4)})`;
+  cord.burnt.style.strokeDashoffset = (96 - at * cord.len).toFixed(1);
+  cord.glow.style.strokeDashoffset = (26 - at * cord.len).toFixed(1);
+}
+
+/* ---------- the clock. It follows the real time, not the ticking. ---------- */
+const clock = { on: false, low: false, since: 0, seen: 0, pace: null, tick: 0, frame: 0, saved: 0 };
+const lit = () => !!S.game && !!S.game.r && (S.game.stage === 'word' || S.game.stage === 'pass');
+const burned = (now = Date.now()) => S.game.r.burned + (clock.on ? Math.max(0, now - clock.since) : 0);
+const beat = () => {
+  if (lit()) put(BEAT, { id: S.game.id, no: S.game.no, ms: burned(clock.seen || Date.now()) });
+}; // how far the fuse has burned, written down every second, in case the page is closed
+function startClock() {
+  const r = S.game.r;
+  clock.on = true;
+  away = false;
+  clock.since = clock.seen = Date.now();
+  clock.pace = pacing(r.fuse.seed);
+  clock.tick = Math.floor(clock.pace.at(r.burned));
+  ui.paused = false;
+  sizeSky();
+  startHiss();
+  cancelAnimationFrame(clock.frame);
+  clock.frame = requestAnimationFrame(run);
+  awake();
+}
+function stopClock(at = Date.now()) {
+  if (clock.on) {
+    S.game.r.burned = burned(at);
+    clock.on = false;
+  }
+  cancelAnimationFrame(clock.frame);
+  stopHiss();
+}
+const GAP = 3500; // longer than this without a sign of life: the phone was locked
+let away = false; // the screen is dark, or something else is in front of the game
+function check() {
+  if (!clock.on || !lit()) return false;
+  const now = Date.now();
+  if (now < clock.seen) {
+    S.game.r.burned = burned(clock.seen);
+    clock.since = clock.seen = now;
+  } // the phone's clock was set back
+  if (now - clock.seen > GAP) {
+    pause(clock.seen);
+    return false;
+  }
+  if (away) return true; // nobody sees the fuse now: wait and see for how long
+  clock.seen = now;
+  if (now - clock.saved > 1000) {
+    clock.saved = now;
+    beat();
+  }
+  if (burned(now) >= S.game.r.fuse.ms) {
+    ignite();
+    return false;
+  }
+  return true;
+}
+function run() {
+  if (!check()) return;
+  const t = clock.pace.at(burned(clock.seen)),
+    k = Math.floor(t);
+  const speed = clock.pace.speed(burned(clock.seen));
+  hissAt(speed);
+  if (speed < 0.6) clock.low = true;
+  else if (clock.low && speed > 1) {
+    clock.low = false;
+    if (!away) sound.flare();
+  }
+  moveSpark(t, speed);
+  if (k > clock.tick) {
+    clock.tick = k;
+    if (!away) {
+      sound.tick(k, speed);
+      fling(speed);
+      if (speed > 4) buzz(8);
+    }
+  }
+  clock.frame = requestAnimationFrame(run);
+}
+setInterval(() => {
+  if (clock.on) check();
+}, 400);
+function pause(at) {
+  stopClock(at);
+  ui.paused = true;
+  save();
+  beat();
+  draw();
+}
+document.addEventListener('visibilitychange', () => {
+  away = document.visibilityState === 'hidden';
+  if (away) {
+    stopHiss();
+    if (clock.on) {
+      check();
+      beat();
+    }
+    save();
+    ui.unpeek?.();
+  } else {
+    awake();
+    if (clock.on) {
+      audio();
+      if (check()) {
+        startHiss();
+        cancelAnimationFrame(clock.frame);
+        clock.frame = requestAnimationFrame(run);
+      }
+    }
+  }
+});
+addEventListener('pagehide', () => {
+  if (clock.on) beat();
+  save();
+});
+addEventListener('blur', () => ui.unpeek?.());
+
+/* ---------- the bang ---------- */
+let timers = [];
+const later = (ms, f) => timers.push(setTimeout(f, ms)),
+  forget = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+  };
+function ignite() {
+  stopClock();
+  const g = S.game;
+  g.r.burned = g.r.fuse.ms;
+  bang(S);
+  save();
+  try {
+    localStorage.removeItem(BEAT);
+  } catch {}
+  ui.sheet = null;
+  drawSheet();
+  ui.fly = true;
+  document.body.classList.add('fly');
+  const wait = 380 + luck() * 420;
+  $('#flyer').style.setProperty('--w', wait / 1000 + 's');
+  sound.whistle(wait / 1000);
+  buzz(60);
+  forget();
+  later(wait, () => {
+    ui.fly = false;
+    document.body.classList.remove('fly');
+    sound.bang();
+    buzz([220, 50, 90, 40, 60]);
+    ui.seed = Math.floor(luck() * 1e9);
+    ui.up = false;
+    draw();
+    crackle();
+    later(calm.matches ? 900 : 1500, () => {
+      ui.up = ui.rise = true;
+      ui.last = '';
+      draw();
+    });
+    later(1900, () => {
+      const l = g.log.at(-1);
+      if (S.game === g) speak(g.mode === 'teams' ? `Bang. Point for ${theTeam(1 - l.team)}.` : `Bang. ${person(S, l.id).name}.`);
+    });
+  });
+}
+
+/* ---------- drawn fireworks on a canvas: a crackle after the bang, a whole show at the end ---------- */
+const sky = { el: $('#show'), bits: [], shells: [], on: false, last: 0, next: 0, show: false };
+function fling(speed) {
+  if (calm.matches) return;
+  for (let i = 0, n = 2 + Math.round(speed); i < n; i++) {
+    const a = luck() * 6.283,
+      v = 60 + luck() * 190;
+    sky.bits.push({
+      x: cord.x,
+      y: cord.y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v - 60,
+      t: 0,
+      life: 0.25 + luck() * 0.4,
+      c: pick(SPARKS, luck),
+      w: 4,
+      g: 520,
+      tail: 0.045
+    });
+  }
+  wakeSky();
+}
+const SPARKS = ['#ffc42e', '#fff', '#ff7a1c'],
+  COLS = ['#ffc42e', '#fff2d2', '#ff6a4a', '#5fd6cd', '#ff9c86', '#ffe07a'];
+function sizeSky() {
+  const k = Math.min(2, devicePixelRatio || 1);
+  sky.el.width = innerWidth * k;
+  sky.el.height = innerHeight * k;
+  sky.k = k;
+}
+function open(x, y, kind, size = 1) {
+  const c = pick(COLS, luck),
+    c2 = pick(COLS, luck),
+    n = kind === 'ring' ? 26 : kind === 'willow' ? 34 : 40;
+  for (let i = 0; i < n; i++) {
+    let a = (i / n) * Math.PI * 2,
+      v = (kind === 'ring' ? 235 : 90 + luck() * 200) * size,
+      life = kind === 'willow' ? 1.9 : 1.15;
+    if (kind === 'star') {
+      const k = ((i / n) * 5) % 1,
+        e = Math.abs(k - 0.5) * 2;
+      v = (120 + 170 * e ** 1.3) * size;
+      a -= Math.PI / 2;
+    }
+    if (kind === 'willow') v *= 0.75;
+    if (kind === 'heart') {
+      const t = (i / n) * Math.PI * 2,
+        hx = 16 * Math.sin(t) ** 3,
+        hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      a = Math.atan2(hy, hx);
+      v = Math.hypot(hx, hy) * 15 * size;
+    }
+    sky.bits.push({
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v,
+      t: 0,
+      life: life * (0.8 + luck() * 0.4),
+      c: i % 2 ? c : c2,
+      w: (kind === 'willow' ? 3 : 4.5) * Math.max(0.7, size),
+      g: kind === 'willow' ? 130 : 70,
+      tail: kind === 'willow' ? 0.17 : 0.1
+    });
+  }
+}
+function crackle() {
+  if (calm.matches) return;
+  sizeSky();
+  for (let i = 0; i < 42; i++) {
+    const a = luck() * 6.283,
+      v = 160 + luck() * 480;
+    sky.bits.push({
+      x: innerWidth / 2,
+      y: innerHeight * 0.5,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v - 120,
+      t: -luck() * 0.3,
+      life: 0.9 + luck() * 0.9,
+      c: pick(COLS, luck),
+      w: 5,
+      g: 420,
+      tail: 0.06,
+      dot: i % 3 === 0
+    });
+  }
+  wakeSky();
+}
+function wakeSky() {
+  if (sky.on) return;
+  sky.on = true;
+  sky.last = performance.now();
+  requestAnimationFrame(paintSky);
+}
+function paintSky(now) {
+  const c = sky.el.getContext('2d'),
+    dt = Math.min(0.05, (now - sky.last) / 1000);
+  sky.last = now;
+  c.setTransform(sky.k, 0, 0, sky.k, 0, 0);
+  c.clearRect(0, 0, innerWidth, innerHeight);
+  c.lineCap = 'round';
+  if (sky.show && now > sky.next && document.visibilityState === 'visible') {
+    sky.next = now + 700 + luck() * 900;
+    const x = innerWidth * (0.12 + luck() * 0.76),
+      y = sky.floor * (0.16 + luck() * 0.5);
+    sky.shells.push({ x: x + (luck() - 0.5) * 60, y: sky.floor, tx: x, ty: y, t: 0 });
+  }
+  for (const s of sky.shells) {
+    s.t += dt / 0.7;
+    const e = 1 - (1 - Math.min(1, s.t)) ** 2,
+      x = s.x + (s.tx - s.x) * e,
+      y = s.y + (s.ty - s.y) * e;
+    c.strokeStyle = '#ffe9b0';
+    c.lineWidth = 3.5;
+    c.beginPath();
+    c.moveTo(x, y);
+    c.lineTo(x - (s.tx - s.x) * 0.05, y + 18 * (1 - s.t) + 3);
+    c.stroke();
+    if (s.t >= 1) {
+      s.done = 1;
+      open(s.tx, s.ty, pick(['round', 'round', 'ring', 'willow', 'star', 'heart'], luck), Math.min(1.1, innerWidth / 620 + 0.32));
+      if (sky.noise-- > 0) {
+        puff(0, 0.5, 0.35, 700, 110, 0.5, 'lowpass');
+        for (let i = 0; i < 9; i++) puff(0.12 + luck() * 0.6, 0.03, 0.1, 4000 + luck() * 3000);
+      }
+    }
+  }
+  sky.shells = sky.shells.filter(s => !s.done);
+  for (const b of sky.bits) {
+    b.t += dt;
+    if (b.t < 0) continue;
+    const drag = Math.exp(-1.7 * dt);
+    b.vx *= drag;
+    b.vy = b.vy * drag + b.g * dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    const left = 1 - b.t / b.life;
+    if (left <= 0) continue;
+    c.globalAlpha = Math.min(1, left * 2.2);
+    c.lineWidth = b.w * (0.45 + left * 0.55);
+    c.strokeStyle = c.fillStyle = b.c;
+    c.beginPath();
+    if (b.dot) {
+      c.arc(b.x, b.y, b.w * 0.9, 0, 7);
+      c.fill();
+    } else {
+      c.moveTo(b.x, b.y);
+      c.lineTo(b.x - b.vx * b.tail, b.y - b.vy * b.tail);
+      c.stroke();
+    }
+  }
+  c.globalAlpha = 1;
+  sky.bits = sky.bits.filter(b => b.t < b.life);
+  if (sky.bits.length || sky.shells.length || sky.show) requestAnimationFrame(paintSky);
+  else {
+    sky.on = false;
+    c.clearRect(0, 0, innerWidth, innerHeight);
+  }
+}
+function startShow() {
+  sizeSky();
+  const s = $('.sky');
+  sky.floor = s ? s.getBoundingClientRect().bottom - 40 : innerHeight * 0.5;
+  sky.noise = 5;
+  if (calm.matches) {
+    sky.show = false;
+    sky.bits = [];
+    const c = sky.el.getContext('2d');
+    const wide = innerWidth > 700;
+    [[0.12, 0.25, 'round'], [0.88, 0.29, 'ring'], ...(wide ? [[0.5, 0.12, 'star']] : [])].forEach(([x, y, k]) =>
+      open(innerWidth * x, sky.floor * y, k, wide ? 0.7 : 0.5)
+    );
+    for (const b of sky.bits) {
+      b.x += b.vx * 0.32;
+      b.y += b.vy * 0.32;
+      b.t = 0.2;
+      b.vx *= 0.7;
+      b.vy *= 0.7;
+    }
+    c.setTransform(sky.k, 0, 0, sky.k, 0, 0);
+    c.lineCap = 'round';
+    for (const b of sky.bits) {
+      c.strokeStyle = b.c;
+      c.lineWidth = b.w;
+      c.beginPath();
+      c.moveTo(b.x, b.y);
+      c.lineTo(b.x - b.vx * 0.12, b.y - b.vy * 0.12);
+      c.stroke();
+    }
+    sky.bits = [];
+    return;
+  }
+  sky.show = true;
+  sky.next = 0;
+  wakeSky();
+}
+function stopShow() {
+  sky.show = false;
+  sky.shells = [];
+  sky.bits = [];
+  try {
+    sky.el.getContext('2d').clearRect(0, 0, sky.el.width, sky.el.height);
+  } catch {}
+}
+
+/* ---------- screens ---------- */
+const result = inside =>
+  `<div class="result ${ui.rise ? 'new' : ''}"><div class="dazed">${rocket('soot')}</div><section class="tell">${inside}</section></div>`;
+const ui = {
+  view: 'home',
+  sheet: null,
+  ours: null,
+  sit: null,
+  gone: [],
+  since: 0,
+  paused: false,
+  up: true,
+  seed: 1,
+  picked: null,
+  edit: false,
+  note: '',
+  last: ''
+};
+const games = () => (GN ? `<button class="pill" data-a="games">${ICON.back}Games</button>` : ''),
+  slot = '<span id="slot"></span>';
+const menuBtn = `<button class="round" data-a="menu" aria-label="Menu">${ICON.menu}</button>`;
+const seg = (act, now, list) =>
+  `<div class="seg" role="group">${list.map(([v, t]) => `<button data-a="${act}" data-v="${v}" aria-pressed="${String(v) === String(now)}">${t}</button>`).join('')}</div>`;
+
+// the table between the two rows of chairs; the arrows show which way the phone goes
+const table = () =>
+  `<svg viewBox="0 0 58 300" preserveAspectRatio="none" aria-hidden="true"><rect x="3" y="6" width="52" height="288" rx="26" fill="#f6e2b5" stroke="${INK}" stroke-width="5" vector-effect="non-scaling-stroke"/></svg><svg viewBox="0 0 58 300" aria-hidden="true"><g fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M42 46V96M34 86l8 11 8-11M16 254V204M8 214l8-11 8 11"/></g><g transform="translate(-12 108) scale(.275)">${rocket('run').replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g></svg>`;
+
+const screens = {
+  home() {
+    const n = here(S).length,
+      solo = S.mode === 'solo';
+    return `<section class="cover"><div class="bar">${games()}<span class="gap"></span>${slot}<button class="round" data-a="sound" aria-label="${S.sound ? 'Turn the sound off' : 'Turn the sound on'}">${S.sound ? ICON.sound : ICON.mute}</button>${menuBtn}</div>${cover()}<div class="hero">${hero()}</div></section>
+    <section class="panel">${seg('mode', S.mode, [
+      ['teams', `${shape(0)}${shape(1)}<span class="nm">Two teams</span>`],
+      ['solo', 'No teams']
+    ])}
+      <div class="row"><span class="lab">${solo ? 'Sparks' : 'First to'}</span>${
+        solo
+          ? seg('lives', S.lives || usualLives(n), [
+              [1, 1],
+              [2, 2],
+              [3, 3]
+            ])
+          : seg('goal', S.goal, [
+              [5, 5],
+              [7, 7],
+              [10, 10]
+            ])
+      }</div>
+      <button class="big" data-a="seats">Find your seats</button>
+      <div class="links"><button class="link" data-a="people">${ICON.people}${plural(n, 'player')}</button><button class="link" data-a="words">${ICON.words}${S.easy ? 'Easy words' : 'Words'}</button><button class="link" data-a="help">${ICON.help}How to play</button></div></section>`;
+  },
+  seats() {
+    const h = here(S),
+      n = h.length,
+      half = Math.ceil(n / 2),
+      solo = S.mode === 'solo';
+    const seat = p =>
+      `<button class="seat ${solo ? '' : 't' + p.team}" data-a="seat" data-id="${p.id}" aria-pressed="${ui.picked === p.id}">${solo ? '' : shape(p.team)}<span class="nm">${esc(p.name)}</span></button>`;
+    return `<div class="bar"><button class="round" data-a="home" aria-label="Back">${ICON.back}</button><h1>${ui.picked ? 'Swap with who?' : 'Sit like this'}</h1>${slot}</div>
+    ${solo ? '' : `<div class="names"><button class="n0" data-a="names" aria-label="The ${esc(S.names[0])}. Tap for other names">${shape(0)}<span class="plain">The ${esc(S.names[0])}</span></button><button class="n1" data-a="names" aria-label="The ${esc(S.names[1])}. Tap for other names">${shape(1)}<span class="plain">The ${esc(S.names[1])}</span></button></div>`}
+    <div class="ring"><div class="side l">${h.slice(half).map(seat).join('')}</div><div class="table">${table()}</div><div class="side">${h.slice(0, half).map(seat).join('')}</div></div>
+    <div class="tools"><button class="pill" data-a="shuffle">${ICON.shuffle}Shuffle</button><button class="pill" data-a="people">${ICON.people}${plural(n, 'player')}</button></div>
+    <button class="big" data-a="start">Everyone is sitting</button>`;
+  },
+  ready() {
+    const g = S.game,
+      p = person(S, g.up);
+    return passScreen(
+      p,
+      `Round ${g.log.length + 1}`,
+      enough(S) ? `${match}<span>Light the fuse</span>` : '<span>Too few people</span>',
+      'light',
+      'You start'
+    );
+  },
+  pass() {
+    const p = person(S, S.game.up);
+    return passScreen(p, '', `${ask}<span>Show my word</span>`, 'take', 'Pass it to');
+  },
+  word() {
+    const g = S.game,
+      p = person(S, g.up);
+    return `<div class="play"><div class="bar"><button class="pill" data-a="skip" ${g.r.skipped ? 'disabled style="visibility:hidden"' : ''}>${ICON.skip}Skip</button><span class="tag">${shape(g.mode === 'teams' ? p.team : null)}<span class="nm">${esc(p.name)}</span></span><button class="round" data-a="pause" aria-label="Pause">${ICON.pause}</button></div>
+    <div class="card">${corner(g.r.word.s)}<p class="word" data-fit="word"></p></div><button class="big got" data-a="got">Got it!</button></div>`;
+  },
+  paused() {
+    const p = person(S, S.game.up);
+    return `<div class="bar">${games()}<span class="mid"></span>${slot}${menuBtn}</div><div class="wait">${rocket('nap').replace('<svg', '<svg class="art"')}<div><h1>Paused</h1><p>${esc(p.name)} has the phone</p></div></div><button class="big" data-a="goon" style="background:var(--turq-hi);color:var(--ink)">Keep going</button>`;
+  },
+  bang() {
+    const g = S.game,
+      l = g.log.at(-1),
+      p = person(S, l.id),
+      b = (ui.burst ||= burst(ui.seed)),
+      had = `<h1>${esc(LINES[(l.fuse + g.log.length) % LINES.length].replace('NAME', () => p.name))}</h1>`;
+    boomBox.hidden = false;
+    boomBox.style.setProperty('--b0', b.ground);
+    if (boomBox.dataset.seed !== String(ui.seed)) {
+      boomBox.dataset.seed = ui.seed;
+      boomBox.innerHTML = b.art + shout(b);
+    }
+    boomBox.classList.toggle('up', ui.up);
+    if (!ui.up) return '';
+    if (g.mode === 'solo') {
+      const n = lives(S, l.id);
+      return result(
+        `${had}<p>${n ? `One spark gone, ${n} left.` : winner(S) !== null ? 'Out of sparks! That leaves just one of you.' : 'Out of sparks! Keep shouting, you can still guess.'}</p>${l.w ? `<p class="point" style="background:var(--paper)">${esc(l.w)}</p>` : ''}<button class="big" data-a="next">Go on</button>`
+      );
+    }
+    const t = 1 - l.team,
+      line = `<p class="point p${t}">${shape(t)}Point for ${esc(theTeam(t))}</p>`;
+    if (!hasGuess(S))
+      return result(
+        `${had}${line}${l.w || winner(S) !== null ? '' : '<p>No word was out yet, so there is nothing to guess.</p>'}<button class="big" data-a="next">Go on</button>`
+      );
+    return result(
+      `${had}${line}<p>They get one guess: what was the word?</p><div class="two"><button class="big yes" data-a="right">They got it</button><button class="big no" data-a="wrong">Nope</button></div><button class="peek" data-hold="peek">${ICON.eye}<span>Hold to check the word</span></button>`
+    );
+  },
+  after() {
+    const g = S.game,
+      l = g.log.at(-1),
+      p = person(S, l.id),
+      w = winner(S),
+      next = w === null ? person(S, nextUp(S, l.id)) : null,
+      teams = g.mode === 'teams',
+      pts = teams ? points(S) : null;
+    const top = teams
+      ? `<div class="score">${[0, 1].map(t => `<div class="p${t}"><b>${shape(t)}${pts[t]}</b><span>${esc(TheTeam(t))}</span></div>`).join('')}</div>`
+      : `<div class="lives ${here(S).length > 8 ? 'many' : ''}">${here(S)
+          .map(q => {
+            const n = lives(S, q.id);
+            return `<div class="${n ? '' : 'out'}"><span class="nm">${esc(q.name)}</span>${Array.from({ length: Math.max(g.lives, n) }, (_, i) => sparkler(i < n)).join('')}</div>`;
+          })
+          .join('')}</div>`;
+    const tale = l.w
+      ? teams
+        ? `${esc(p.name)} had it. ${l.guess ? 'They guessed it: two points.' : l.guess === false ? 'Nobody guessed it.' : ''}`
+        : `${esc(p.name)} had it. ${lives(S, l.id) ? `${plural(lives(S, l.id), 'spark')} left.` : 'Out of sparks!'}`
+      : `${esc(p.name)} never even saw a word.`;
+    const said = l.turns.map((t, i) => ({ ...t, i })).reverse();
+    return `<div class="bar">${games()}<span class="mid"><span>Round ${g.log.length}</span></span>${slot}${menuBtn}</div>${top}
+    <div class="tale"><div class="was">${boomlet}<div><h2>${esc(l.w || p.name)}</h2><p>${tale}</p></div><button class="pill" data-a="fix">Fix</button></div>
+    <ul class="said">${said.map(t => `<li><button data-a="strike" data-i="${t.i}" class="${t.got && !t.off ? '' : 'off'}" aria-pressed="${!!t.got && !t.off}">${t.got && !t.off ? ICON.yes : t.got ? ICON.no : ICON.skip}<span class="w">${esc(t.w)}</span><span class="n">${esc(person(S, t.id)?.name || '')}${teams ? shape(t.team) : ''}</span></button></li>`).join('')}</ul></div>
+    <div class="foot"><button class="side-btn" data-a="people" aria-label="Who is playing">${ICON.people}</button>${w !== null ? `<button class="big" data-a="next">The big finish</button>` : !enough(S) ? `<button class="big" disabled>Too few people</button>` : `<button class="big" data-a="next"><span>Light the next one<small>${esc(next.name)} starts</small></span></button>`}</div>`;
+  },
+  over() {
+    const g = S.game,
+      z = prizes(S),
+      who = id => esc((g.cast.find(p => p.id === id) || person(S, id) || { name: '' }).name),
+      rows = [];
+    if (z.unlucky)
+      rows.push([
+        rocket('soot').replace('viewBox="10 4 290 330"', 'viewBox="66 40 170 200"'),
+        who(z.unlucky.id),
+        z.unlucky.n > 1 ? `Caught ${z.unlucky.n} times. Has very bad luck with fireworks.` : 'Has very bad luck with fireworks.'
+      ]);
+    if (z.fast) rows.push([shapeIcon('fast'), who(z.fast.id), `Fastest word: ${esc(z.fast.w)}, in ${(z.fast.ms / 1000).toFixed(1)} seconds.`]);
+    if (z.stuck) rows.push([boomlet, esc(z.stuck.w), `The word that blew up on ${who(z.stuck.id)}.`]);
+    if (z.busy) rows.push([shapeIcon('busy'), who(z.busy.id), `Most words: got ${z.busy.n} across.`]);
+    const names = g.win.names,
+      cast =
+        g.mode === 'solo' ? 'Last one with sparks left' : names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0] || '';
+    return `<div class="bar">${games()}<span class="mid"></span>${slot}${menuBtn}</div><section class="sky">${town()}<p>${g.mode === 'teams' ? 'Winners!' : 'Winner!'}</p><div style="width:100%"><h1 data-fit="won" data-h=".18" data-most="96"></h1></div><p class="cast ${g.win.names.length > 6 ? 'many' : ''}">${esc(cast)}</p></section>
+    <ul class="wins">${rows.map(([a, b, c]) => `<li>${a}<div><b>${b}</b><span>${c}</span></div></li>`).join('')}</ul>
+    <div class="foot"><button class="pill" data-a="seats">${ICON.shuffle}Seats</button><button class="pill" data-a="ours">${ICON.pen}Our own words</button><button class="big" data-a="again">Play again</button></div>`;
+  },
+  // the phone goes around and everybody adds one word about this group. What is in is never shown again until it comes up in a game.
+  ours() {
+    const o = ui.ours,
+      n = waiting(S).length,
+      box = `<div class="box"><div>${rocket('proud')}<span id="count">${heart(n || '')}</span></div></div>`;
+    if (!person(S, o.who[o.at]))
+      return `<div class="bar">${games()}</div>${box}<div class="allin"><h1>${o.put ? 'All in!' : 'No new words'}</h1><p>${n ? `${plural(n, 'word')} of our own. ${n > 1 ? 'They turn' : 'It turns'} up now and then, with a heart.` : 'Maybe later.'}</p></div><div class="tools"><button class="pill" data-a="ours">${ICON.again}Go around again</button></div><button class="big" data-a="oursdone">Done</button>`;
+    return `<div class="bar"><button class="round" data-a="oursdone" aria-label="Stop">${ICON.close}</button><span class="mid">${o.first ? 'You start' : 'Pass it to'}</span><button class="pill" data-a="oursskip">${ICON.skip}Skip</button></div>
+    <form class="give" id="oursform"><div class="name"><span data-fit="ours" data-h=".1" data-most="76" data-rows="1"></span></div><p>Type something everybody here knows.<span class="nm" id="idea">${idea()}</span></p>
+    <input id="oursword" placeholder="Type it here" maxlength="${OURS.long}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="done" aria-label="Your word"><button class="big" type="submit">Put it in</button></form>
+    ${box}`;
+  },
+  party() {
+    return `<section class="sky">${town()}<p style="font-size:38px">Happy New Year!</p><div style="width:100%"><h1 data-fit="${new Date().getFullYear()}" data-h=".36" data-most="230" data-rows="1"></h1></div></section><div class="foot" style="grid-template-columns:minmax(0,1fr)"><button class="big" data-a="cheers">Keep playing</button></div>`;
+  }
+};
+const wonTitle = () => {
+  const g = S.game;
+  return g.mode === 'teams' ? 'The ' + g.names[g.win.side] : g.win.names[0];
+};
+const shapeIcon = k =>
+  k === 'fast'
+    ? `<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="24" cy="25" r="15" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M24 5v5M19 4h10M24 25l6-7M3 17h6M1 25h6M3 33h6" stroke="${INK}" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`
+    : `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M5 8h34v22H22l-10 9v-9H5z" fill="${TURQ}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M12 16h20M12 23h13" stroke="${INK}" stroke-width="4" stroke-linecap="round"/></svg>`;
+function passScreen(p, small, inside, act, line) {
+  const g = S.game,
+    teams = g.mode === 'teams';
+  return `<svg class="ghost" viewBox="0 0 24 24" aria-hidden="true"><path d="${teams ? (p.team ? MOON : STAR) : BLAST}"/></svg><div class="pass"><div class="bar">${act === 'take' && g.r.back ? `<button class="pill" data-a="back">${ICON.undo}Undo</button>` : games()}<span class="tag">${teams ? shape(p.team) + esc(TheTeam(p.team)) : small}</span>${act === 'light' ? slot + menuBtn : `<button class="round" data-a="pause" aria-label="Pause">${ICON.pause}</button>`}</div>
+  <div class="call"><p>${line}</p><div class="name" style="flex:0 1 auto"><span data-fit="up" data-h=".3" data-most="170" data-rows="1"></span></div>${act === 'light' && !g.log.length ? `<p class="first">Get ${teams ? esc(theTeam(p.team)) : 'someone'} to say your word. You must not say it.</p>` : ''}</div><button class="big show" data-a="${act}" ${act === 'light' && !enough(S) ? 'disabled' : ''}>${inside}</button></div>`;
+}
+
+/* ---------- drawing the right one ---------- */
+function where() {
+  const g = S.game;
+  if (ui.party) return 'party';
+  if (ui.ours) return 'ours';
+  if (!g || ui.view !== 'game') return ui.view === 'seats' ? 'seats' : 'home';
+  if (lit() && !clock.on) return 'paused';
+  return g.stage;
+}
+function colour(k) {
+  const g = S.game;
+  if (['word', 'pass', 'ready', 'paused'].includes(k)) return g.mode === 'teams' ? String(person(S, g.up).team ?? 0) : String(g.held.length % 4);
+  return 'n';
+}
+function draw() {
+  const k = where(),
+    c = colour(k),
+    fresh = k + '|' + (S.game ? S.game.held.length + '|' + S.game.log.length : '');
+  document.body.dataset.c = c;
+  document.body.className = [
+    'is-' + (k === 'party' ? 'over' : k),
+    ['word', 'pass', 'ready', 'paused'].includes(k) ? 'is-turn' : '',
+    ui.fly ? 'fly' : ''
+  ].join(' ');
+  if (k !== 'bang') {
+    boomBox.hidden = true;
+    boomBox.innerHTML = '';
+    delete boomBox.dataset.seed;
+    ui.burst = null;
+  }
+  app.innerHTML = screens[k]();
+  $('#rays').style.display = k === 'after' ? 'none' : '';
+  cord.el.style.display = cord.lit.style.display = ['word', 'pass', 'ready', 'paused'].includes(k) ? '' : 'none';
+  for (const e of $$('.live', cord.lit)) e.classList.toggle('off', k === 'ready' || k === 'paused');
+  ui.beat = $('.card', app) || (k === 'pass' ? $('.name', app) : null);
+  fitAll();
+  squeeze(app);
+  if (k === 'over' || k === 'party') startShow();
+  else if (sky.show) stopShow();
+  ui.rise = false;
+  if (fresh !== ui.last) {
+    ui.last = fresh;
+    ui.since = performance.now();
+    announce(k);
+  }
+  giveSlot();
+  if (ui.keys && !ui.sheet && k !== 'ours') $('.big:not([disabled])', app)?.focus({ preventScroll: true });
+}
+function announce(k) {
+  const g = S.game;
+  sayBox.textContent =
+    k === 'pass'
+      ? `${person(S, g.up).name}'s turn`
+      : k === 'ready'
+        ? `${person(S, g.up).name} starts`
+        : k === 'bang'
+          ? `Bang. ${person(S, g.log.at(-1).id).name} had it.`
+          : k === 'over'
+            ? `${wonTitle()} won.`
+            : k === 'party'
+              ? 'Happy New Year!'
+              : k === 'ours' && person(S, ui.ours.who[ui.ours.at])
+                ? `${secret('ours')}, type a word`
+                : '';
+}
+
+/* ---------- sheets ---------- */
+const sheets = {
+  people() {
+    const h = here(S),
+      list = S.people,
+      g = running(S),
+      solo = g ? S.game.mode === 'solo' : S.mode === 'solo';
+    if (ui.edit)
+      return [
+        'Names',
+        `<ul class="edit">${list.map(p => `<li><input id="n-${p.id}" data-name="${p.id}" value="${esc(p.name)}" maxlength="18" autocomplete="off" autocapitalize="words" aria-label="Name"><button class="round" data-a="drop" data-id="${p.id}" aria-label="Remove ${esc(p.name)}">${ICON.close}</button></li>`).join('')}</ul>`,
+        `<button class="big" data-a="edit">Done</button>`
+      ];
+    return [
+      "Who's playing?",
+      `<div class="who">${list.map(p => `<button class="chip ${p.here ? (solo ? 'sel' : 't' + p.team) : 'no'}" data-a="flip" data-id="${p.id}" aria-pressed="${p.here}">${p.here && !solo ? shape(p.team) : ''}<span class="nm">${esc(p.name)}</span>${p.here ? ICON.yes : ICON.plus}</button>`).join('')}</div>
+      <form class="add" id="addform"><input id="newname" placeholder="Add a name" maxlength="18" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Add a name"><button class="pill" type="submit">${ICON.plus}Add</button></form>`,
+      `<p class="note" role="status">${esc(ui.note)}</p><button class="big" data-a="close" ${here(S).length < MIN && !g ? 'disabled' : ''}>${here(S).length < MIN && !g ? 'You need 4 people' : `${plural(h.length, 'player')}, done`}</button>`
+    ];
+  },
+  // somebody comes in late: the circle as it sits now, with a place to tap between every two people
+  sit() {
+    const p = person(S, ui.sit),
+      h = here(S),
+      n = h.length,
+      half = Math.ceil(n / 2),
+      solo = S.game?.mode === 'solo';
+    const name = q => `<div class="chair ${solo ? '' : 't' + q.team}">${solo ? '' : shape(q.team)}<span class="nm">${esc(q.name)}</span></div>`,
+      gap = i =>
+        `<button class="gap" data-a="place" data-id="${h[i].id}" aria-label="Between ${esc(h[i].name)} and ${esc(h[(i + 1) % n].name)}">${ICON.plus}</button>`,
+      row = (a, b) =>
+        h
+          .slice(a, b)
+          .map((q, k) => name(q) + (a + k < b - 1 ? gap(a + k) : ''))
+          .join('');
+    return [
+      `Where does ${esc(p.name)} sit?`,
+      `<div class="ring pick ${half > 6 ? 'full' : ''}" style="min-height:${half * 77 - 40}px;max-height:${half * 96 + 40}px"><div class="side l">${row(half, n)}</div><div class="mid-side">${gap(n - 1)}<div class="table">${table()}</div>${gap(half - 1)}</div><div class="side">${row(0, half)}</div></div>`,
+      ''
+    ];
+  },
+  words() {
+    const n = waiting(S).length;
+    return [
+      'Words',
+      `${seg('easy', S.easy ? 1 : 0, [
+        [0, 'All words'],
+        [1, 'Easy words']
+      ])}<p class="note">${S.easy ? 'Everybody from 10 to 90 knows these.' : 'A few of these are hard.'}</p>
+      <div class="own">${heart(n || '')}<div><h2>Our own words</h2><p>Things only this group knows. The phone goes around, and everybody adds one.</p></div></div>
+      <button class="big" data-a="ours">${n ? 'Add more' : 'Add our own'}</button>${n ? `<button class="link out" data-a="${ui.sure ? 'dump' : 'sure'}">${ICON.close}${ui.sure ? 'Yes, throw ours out' : 'Throw ours out'}</button>` : ''}`,
+      ''
+    ];
+  },
+  help() {
+    const solo = (S.mode === 'solo' && !running(S)) || (running(S) && S.game.mode === 'solo'),
+      art = {
+        talk: shapeIcon('busy'),
+        pass: `<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="12" y="3" width="20" height="38" rx="5" fill="${GOLD}" stroke="${INK}" stroke-width="4"/><path d="M17 22h11M24 17l5 5-5 5" stroke="${INK}" stroke-width="3.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        bang: boomlet.replace('class="boomlet"', ''),
+        team: `<svg viewBox="0 0 44 44" aria-hidden="true"><path d="${STAR}" transform="translate(-1 -1) scale(1.080)" fill="${RED}" stroke="${INK}" stroke-width="3.200" stroke-linejoin="round"/><path d="${MOON}" transform="translate(18 18) scale(1.040)" fill="${GOLD}" stroke="${INK}" stroke-width="3.300" stroke-linejoin="round"/></svg>`
+      };
+    const rows = solo
+      ? [
+          ['talk', 'Get someone to say it', 'Use words and hands. No saying it, spelling it or rhyming it. Everyone may guess.'],
+          ['pass', 'Tap Got it, pass it on', 'The fuse keeps burning while the phone moves. Turn the volume up!'],
+          ['bang', 'Bang!', 'Whoever has the phone loses a spark. The last one with sparks left wins.']
+        ]
+      : [
+          ['team', 'Two teams', 'Every other seat is one team.'],
+          ['talk', 'Get your team to say it', 'Use words and hands. No saying it, spelling it or rhyming it.'],
+          ['pass', 'Tap Got it, pass it on', 'The fuse keeps burning while the phone moves. Turn the volume up!'],
+          ['bang', 'Bang!', 'The team with the phone loses the round. The others get a point, and one guess at the word for a second one.']
+        ];
+    return [
+      'How to play',
+      `<ul class="steps">${rows.map(([a, b, c]) => `<li>${art[a]}<div><b>${b}</b><span>${c}</span></div></li>`).join('')}</ul>`,
+      ''
+    ];
+  },
+  menu() {
+    const v = voice() && !drawn,
+      rows = 2 + !lit() * (ui.view === 'game' ? 2 : 1) + !!v + (ui.view === 'game' && !!S.game && !S.game.over),
+      room = Math.min(innerHeight * 0.36, 300, innerHeight - $('#probe').getBoundingClientRect().top - 130 - rows * 67);
+    return [
+      'Menu',
+      `<div class="menu">${ui.view === 'game' && !lit() ? `<button data-a="people">${ICON.people}${plural(here(S).length, 'player')}</button>` : ''}${lit() ? '' : `<button data-a="words">${ICON.words}Words<span class="state">${S.easy ? 'Easy' : 'All'}</span></button>`}<button data-a="help">${ICON.help}How to play</button><button data-a="sound" aria-pressed="${S.sound}">${S.sound ? ICON.sound : ICON.mute}Sound<span class="state">${S.sound ? 'On' : 'Off'}</span></button>${v ? `<button data-a="voice" aria-pressed="${S.voice}">${ICON.talk}Voice<span class="state">${S.voice ? 'On' : 'Off'}</span></button>` : ''}
+      <claude-share hidden><button>${ICON.share}Share this game</button></claude-share>${ui.view === 'game' && S.game && !S.game.over ? `<button class="warn" data-a="${ui.sure ? 'quit' : 'sure'}">${ICON.stop}${ui.sure ? 'Yes, stop this game' : 'Stop this game'}</button>` : ''}</div>${room > 110 ? `<div class="mascot">${rocket('proud').replace('<svg', `<svg style="height:${room.toFixed(0)}px"`)}</div>` : ''}`,
+      ''
+    ];
+  },
+  fix() {
+    const g = S.game,
+      l = g.log.at(-1),
+      teams = g.mode === 'teams',
+      near = here(S).concat(S.people.filter(p => !p.here && p.id === l.id));
+    return [
+      'Fix this round',
+      `${
+        teams && l.w
+          ? `<p class="lab2">Did ${esc(theTeam(1 - l.team))} guess the word?</p>${seg('guessed', l.guess ? 1 : 0, [
+              [1, 'Yes'],
+              [0, 'No']
+            ])}`
+          : ''
+      }<p class="lab2">Who had the phone?</p><div class="who">${near.map(p => `<button class="chip ${p.id === l.id ? 'sel' : 'no'}" data-a="caught" data-id="${p.id}" aria-pressed="${p.id === l.id}">${teams ? shape(p.team) : ''}<span class="nm">${esc(p.name)}</span>${p.id === l.id ? ICON.yes : ''}</button>`).join('')}</div>`,
+      `<button class="big" data-a="close">Done</button>`
+    ];
+  }
+};
+function drawSheet() {
+  sheetBox.hidden = !ui.sheet;
+  app.inert = !!ui.sheet;
+  if (!ui.sheet) {
+    sheetBox.innerHTML = '';
+    return;
+  }
+  const [title, body, foot] = sheets[ui.sheet](),
+    at = (sheetBox.dataset.k === ui.sheet && $('.body', sheetBox)?.scrollTop) || 0;
+  sheetBox.dataset.k = ui.sheet;
+  sheetBox.innerHTML = `<div class="head"><h1 tabindex="-1">${title}</h1>${ui.sheet === 'people' ? `<button class="round" data-a="edit" aria-label="Change names" aria-pressed="${ui.edit}">${ICON.pen}</button>` : ''}<button class="round" data-a="close" aria-label="Close">${ICON.close}</button></div><div class="body">${body}</div>${foot ? `<div class="foot2">${foot}</div>` : ''}`;
+  squeeze(sheetBox);
+  sheetBox.setAttribute('aria-label', $('h1', sheetBox).textContent);
+  $('.body', sheetBox).scrollTop = at;
+}
+const openSheet = k => {
+  ui.sheet = k;
+  ui.sure = false;
+  ui.note = '';
+  ui.edit = false;
+  ui.gone = [];
+  ui.sheetSince = performance.now();
+  drawSheet();
+  $('h1', sheetBox)?.focus({ preventScroll: true });
+};
+function closeSheet() {
+  if (ui.edit) readNames();
+  ui.sheet = null;
+  ui.edit = false;
+  drawSheet();
+  draw();
+}
+function readNames() {
+  for (const i of $$('[data-name]', sheetBox)) {
+    const p = person(S, i.dataset.name),
+      n = tidy(i.value);
+    if (p && n && n !== p.name) p.name = freeName(S, n, p.id);
+  }
+  save();
+  shareNames();
+}
+
+/* ---------- our own words: the phone goes around ---------- */
+const IDEAS = [
+  'a trip you still talk about',
+  'what one of you always says',
+  'a dinner that went wrong',
+  'a pet everybody knows',
+  'a song you all sing too loud',
+  'where you always end up',
+  'a car nobody can forget',
+  'a game you argue about',
+  'what somebody always brings',
+  'what somebody always forgets',
+  'a movie you know by heart',
+  "somebody's best dance move",
+  'something that broke',
+  'the best snack in this room',
+  'something on the wall',
+  "somebody's favorite chair",
+  'a joke only you would get',
+  'a neighbor you all know',
+  'what somebody cooks best',
+  'where some of you met',
+  'the strangest gift ever',
+  'the loudest thing in here',
+  'a show you all watched',
+  'what somebody collects',
+  'your best bad idea ever',
+  "somebody's lucky sweater",
+  'the longest drive ever',
+  'something that went missing'
+];
+const idea = () => `Maybe ${ui.ours.ideas[ui.ours.at % IDEAS.length]}?`;
+function startOurs() {
+  const h = here(S),
+    g = S.game,
+    has = g && (g.stage === 'ready' ? g.up : g.log.at(-1)?.id), // the one who has the phone in their hands now
+    at = Math.max(
+      0,
+      h.findIndex(p => p.id === has)
+    );
+  if (!h.length) return openSheet('people');
+  ui.ours = { who: [...h.slice(at), ...h.slice(0, at)].map(p => p.id), at: 0, put: 0, first: !ui.ours, ideas: shuffled(IDEAS, luck) };
+  ui.sheet = null;
+  drawSheet();
+  draw();
+  $('#oursword')?.focus({ preventScroll: true });
+}
+// The next one. The field stays the same one, so that the keyboard does not close between two people.
+function nextOurs() {
+  const o = ui.ours,
+    box = $('#oursword');
+  o.at++;
+  o.first = false;
+  ui.since = performance.now();
+  if (!box || !person(S, o.who[o.at])) {
+    box?.blur();
+    return draw();
+  }
+  box.value = '';
+  $('.mid', app).textContent = 'Pass it to';
+  $('#idea').textContent = idea();
+  $('#count').innerHTML = heart(waiting(S).length || '');
+  fitAll();
+  squeeze(app);
+  announce('ours');
+  box.focus({ preventScroll: true });
+}
+
+// Is everybody sitting already? A game is on, or one has just ended.
+const seated = () => ui.view !== 'home' && !!S.game && (running(S) || Date.now() - parseInt(S.game.id.slice(0, 8), 36) < 6 * 36e5);
+// Then somebody new says where they sit. Whoever was in this game before still has their own chair, and so has somebody taken out by a wrong tap.
+const asks = id => seated() && !(S.game.met || []).includes(id) && !ui.gone.includes(id);
+function askSeat(id) {
+  ui.sit = id;
+  ui.sheet = 'sit';
+  drawSheet();
+  $('h1', sheetBox)?.focus({ preventScroll: true });
+}
+
+/* ---------- what the buttons do ---------- */
+const wild = () => performance.now() - touches[1] < 600 && touches[1] - touches[0] < 420; // still hammering on the screen: that is not an answer
+const soon = ms => performance.now() - ui.since < ms; // the second tap of a double tap comes too soon to mean anything
+const now = () => new Date();
+const ACT = {
+  games() {
+    if (clock.on) pause();
+    save();
+    hush();
+    host('home');
+  },
+  home() {
+    ui.view = 'home';
+    ui.picked = null;
+    draw();
+  },
+  seats() {
+    if (here(S).length < MIN) return openSheet('people');
+    nameTeams();
+    if (!running(S)) {
+      S.game = S.game && S.game.over ? S.game : null;
+    }
+    ui.view = 'seats';
+    ui.picked = null;
+    seatTeams(S);
+    save();
+    draw();
+  },
+  mode(b) {
+    S.mode = b.dataset.v;
+    save();
+    draw();
+  },
+  goal(b) {
+    S.goal = +b.dataset.v;
+    save();
+    draw();
+  },
+  lives(b) {
+    S.lives = +b.dataset.v;
+    save();
+    draw();
+  },
+  names() {
+    const i = S.more;
+    do S.more++;
+    while (teamNames(S.night, S.more)[0] === S.names[0] && S.more < i + 3);
+    S.names = teamNames(S.night, S.more);
+    save();
+    draw();
+  },
+  shuffle() {
+    shuffleSeats(S, luck);
+    ui.picked = null;
+    save();
+    shareNames();
+    draw();
+  },
+  seat(b) {
+    const id = b.dataset.id;
+    if (!ui.picked) ui.picked = id;
+    else {
+      if (ui.picked !== id) {
+        swapSeats(S, ui.picked, id);
+        save();
+        shareNames();
+      }
+      ui.picked = null;
+    }
+    draw();
+  },
+  start() {
+    if (soon(400)) return;
+    if (!enough({ ...S, game: null })) return openSheet('people');
+    newGame(S, now().getTime().toString(36) + Math.floor(luck() * 1e6).toString(36), luck);
+    ui.view = 'game';
+    ui.picked = null;
+    save();
+    draw();
+    awake();
+  },
+  again() {
+    if (soon(700)) return;
+    const teams = list =>
+        list
+          .filter(p => p.here)
+          .map(p => p.id + p.team)
+          .join(),
+      was = teams(S.game.cast);
+    seatTeams(S);
+    if (S.mode === 'teams' && was !== teams(S.people)) return ACT.seats(); // somebody came or went, so some have changed teams: show it
+    ACT.start();
+  },
+  light() {
+    if (soon(400) || !enough(S)) return;
+    light(S, now(), luck);
+    clock.tick = 0;
+    startClock();
+    sound.match();
+    save();
+    draw();
+    moveSpark(0);
+  },
+  got() {
+    if (soon(900) || !clock.on || !check()) return;
+    gotIt(S, burned());
+    sound.pop();
+    buzz(25);
+    save();
+    draw();
+  },
+  take() {
+    if (soon(600) || !clock.on || !check()) return;      // whoever says "Got it!" twice does not see the next word
+    take(S, burned(), now(), luck);
+    sound.tap();
+    save();
+    draw();
+  },
+  back() {
+    if (!clock.on || !check()) return;
+    takeBack(S);
+    sound.skip();
+    save();
+    draw();
+  },
+  skip() {
+    if (soon(700) || !clock.on || !check()) return;
+    skip(S, burned(), now(), luck);
+    sound.skip();
+    save();
+    ui.last = '';
+    draw();
+  },
+  pause() {
+    if (clock.on) pause();
+  },
+  goon() {
+    if (lit() && !clock.on) {
+      startClock();
+      draw();
+    }
+  },
+  cheers() {
+    if (soon(700)) return;
+    ui.party = false;
+    draw();
+  },
+  right() {
+    if (soon(700) || wild()) return;
+    guess(S, true);
+    sound.point();
+    save();
+    draw();
+  },
+  wrong() {
+    if (soon(700) || wild()) return;
+    guess(S, false);
+    sound.flop();
+    save();
+    draw();
+  },
+  next() {
+    if (soon(500) || !S.game) return;
+    const g = S.game;
+    if (g.stage === 'bang') {
+      if (wild()) return;
+      guess(S, null);
+      save();
+      return draw();
+    }
+    if (!enough(S) && winner(S) === null) return;
+    goOn(S);
+    save();
+    hush();
+    if (g.over) {
+      asleep();
+      sound.fanfare();
+      if (!g.told) {
+        g.told = true;
+        save();
+        host('report', { game: 'Short Fuse', winners: g.win.names, id: g.id });
+      }
+    }
+    draw();
+  },
+  strike(b) {
+    const t = S.game.log.at(-1).turns[+b.dataset.i];
+    if (t.got) t.off = !t.off;
+    else {
+      t.got = true;
+      t.off = false;
+    }
+    save();
+    draw();
+  },
+  fix() {
+    openSheet('fix');
+  },
+  caught(b) {
+    setCaught(S, b.dataset.id);
+    save();
+    drawSheet();
+  },
+  guessed(b) {
+    setGuess(S, b.dataset.v === '1');
+    save();
+    drawSheet();
+  },
+  people() {
+    openSheet('people');
+  },
+  help() {
+    openSheet('help');
+  },
+  menu() {
+    openSheet('menu');
+  },
+  words() {
+    openSheet('words');
+  },
+  easy(b) {
+    S.easy = b.dataset.v === '1';
+    ui.sure = false;
+    save();
+    drawSheet();
+  },
+  ours() {
+    startOurs();
+  },
+  oursput() {
+    const o = ui.ours,
+      box = $('#oursword');
+    if (!addOurs(S, o.who[o.at], box.value)) return box.focus();
+    o.put++;
+    save();
+    sound.pop();
+    buzz(25);
+    nextOurs();
+  },
+  oursskip() {
+    if (!soon(300)) nextOurs();
+  },
+  oursdone() {
+    ui.ours = null;
+    draw();
+  },
+  dump() {
+    S.own = [];
+    ui.sure = false;
+    save();
+    drawSheet();
+  },
+  place(b) {
+    const p = person(S, ui.sit),
+      h = here(S),
+      i = h.findIndex(q => q.id === b.dataset.id),
+      g = running(S);
+    sitAfter(S, p.id, b.dataset.id);
+    const moved = setHere(S, p.id, true);
+    ui.note = !g
+      ? `${p.name} sits between ${h[i].name} and ${h[(i + 1) % h.length].name}.`
+      : S.game.mode === 'solo'
+        ? `${p.name} is in, with ${plural(lives(S, p.id), 'spark')}.`
+        : `${p.name} plays for ${theTeam(p.team)}.${moved.length ? ` ${moved.map(id => person(S, id).name).join(' and ')} changed teams, to keep it even.` : ''}`;
+    ui.sheet = 'people';
+    save();
+    shareNames();
+    drawSheet();
+  },
+  close() {
+    if (ui.sheet !== 'sit') return closeSheet();
+    ui.sheet = 'people'; // no chair chosen: then they are not here yet
+    drawSheet();
+  },
+  edit() {
+    if (ui.edit) readNames();
+    ui.edit = !ui.edit;
+    drawSheet();
+  },
+  drop(b) {
+    readNames();
+    const p = person(S, b.dataset.id);
+    if (running(S)) setHere(S, p.id, false);
+    else if (S.people.length > 1) {
+      S.people = S.people.filter(x => x !== p);
+      seatTeams(S);
+    }
+    save();
+    shareNames();
+    drawSheet();
+  },
+  flip(b) {
+    const p = person(S, b.dataset.id),
+      yes = !p.here;
+    if (yes && here(S).length >= MAX) {
+      ui.note = 'Fourteen is the most.';
+      return drawSheet();
+    }
+    if (yes && asks(p.id)) return askSeat(p.id);
+    if (!yes) ui.gone.push(p.id);
+    const moved = setHere(S, p.id, yes);
+    ui.note = moved.length ? `${moved.map(id => person(S, id).name).join(' and ')} changed teams, to keep it even.` : '';
+    save();
+    shareNames();
+    drawSheet();
+  },
+  sound() {
+    S.sound = !S.sound;
+    if (S.sound) {
+      audio();
+      sound.tap();
+      if (clock.on) startHiss();
+    } else {
+      stopHiss();
+      hush();
+      audio();
+    }
+    save();
+    if (ui.sheet) drawSheet();
+    else draw();
+  },
+  voice() {
+    S.voice = !S.voice;
+    if (!S.voice) hush();
+    save();
+    drawSheet();
+  },
+  sure() {
+    ui.sure = true;
+    drawSheet();
+  },
+  quit() {
+    stopClock();
+    forget();
+    S.game = null;
+    seatTeams(S);
+    ui.view = 'home';
+    ui.paused = false;
+    ui.sheet = null;
+    asleep();
+    save();
+    drawSheet();
+    draw();
+  }
+};
+// "Got it" works the moment it is touched: people are shouting, and a finger that slides is not a tap to the phone
+let touched = 0;
+const touches = [-1e9, -1e9];
+document.addEventListener('pointerdown', e => {
+  ui.keys = away = false;
+  touches.shift();
+  touches.push(performance.now());
+  audio();
+  const b = e.target.closest?.('[data-a="got"]');
+  if (b && e.isPrimary) {
+    touched = performance.now();
+    ACT.got(b);
+  }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-a]');
+  if (!b || b.disabled) return;
+  if (ui.dragged) {
+    ui.dragged = false;
+    return;
+  }
+  if (b.dataset.a === 'got' && e.detail && performance.now() - touched < 900) return;
+  audio();
+  ACT[b.dataset.a]?.(b);
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'oursform') return ACT.oursput();
+  const i = $('#newname'),
+    full = here(S).length >= MAX,
+    p = findPerson(S, i.value);
+  if (p && asks(p.id)) {
+    save();
+    return askSeat(p.id);
+  }
+  if (p) setHere(S, p.id, true);
+  ui.note = p ? '' : full ? 'Fourteen is the most.' : '';
+  if (p) {
+    save();
+    shareNames();
+    drawSheet();
+    $('.body', sheetBox).scrollTop = 1e5;
+    $('#newname').focus();
+  } else drawSheet();
+});
+document.addEventListener('keydown', e => {
+  ui.keys = true;
+  if (e.key === 'Escape' && (ui.sheet || ui.ours)) {
+    e.preventDefault();
+    ui.sheet ? ACT.close() : ACT.oursdone();
+  }
+});
+document.addEventListener('touchstart', () => {}, { passive: true }); // without this Safari does not show that a button is pressed
+// an iPhone pushes the page up for the keyboard, and now and then forgets to put it back
+document.addEventListener('focusout', () =>
+  setTimeout(() => {
+    if (document.activeElement?.tagName !== 'INPUT') scrollTo(0, 0);
+  }, 150)
+);
+document.addEventListener('contextmenu', e => {
+  if (!e.target.closest('input')) e.preventDefault();
+});
+
+// touch the night sky at the end, and a rocket goes up right there
+document.addEventListener('pointerdown', e => {
+  if (!sky.show || !e.target.closest?.('.sky') || e.target.closest('button')) return;
+  const x = e.clientX,
+    y = Math.min(e.clientY, sky.floor - 40);
+  sky.noise = Math.max(1, sky.noise);
+  sky.shells.push({ x: x + (luck() - 0.5) * 40, y: sky.floor, tx: x, ty: y, t: 0.25 });
+});
+
+// drag a name onto another one: the two swap seats
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest?.('.seat');
+  if (!b || !e.isPrimary) return;
+  const x = e.clientX,
+    y = e.clientY;
+  let going = false,
+    over = null;
+  ui.dragged = false;
+  const move = m => {
+    if (m.pointerId !== e.pointerId) return;
+    const dx = m.clientX - x,
+      dy = m.clientY - y;
+    if (!going && Math.hypot(dx, dy) < 9) return;
+    if (!going) {
+      going = true;
+      b.classList.add('held');
+      b.style.pointerEvents = 'none';
+    }
+    b.style.transform = `translate(${dx}px,${dy}px) rotate(-3deg)`;
+    const t = document.elementFromPoint(m.clientX, m.clientY)?.closest?.('.seat');
+    if (t !== over) {
+      over?.classList.remove('over');
+      over = t && t !== b ? t : null;
+      over?.classList.add('over');
+    }
+  };
+  const up = m => {
+    if (m.pointerId !== e.pointerId) return;
+    removeEventListener('pointermove', move);
+    removeEventListener('pointerup', up);
+    removeEventListener('pointercancel', up);
+    if (!going) return;
+    ui.dragged = true;
+    setTimeout(() => {
+      ui.dragged = false;
+    }, 60);
+    if (over && m.type === 'pointerup') {
+      swapSeats(S, b.dataset.id, over.dataset.id);
+      save();
+      shareNames();
+    }
+    ui.picked = null;
+    draw();
+  };
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', up);
+  addEventListener('pointercancel', up);
+});
+// hold to check the word; it is only on the page while the finger is down
+function peekStart(b) {
+  const s = $('span', b),
+    old = s.textContent,
+    w = S.game?.log.at(-1)?.w;
+  if (!w || ui.unpeek) return;
+  const el = document.createElement('b');
+  el.textContent = w;
+  s.replaceChildren(el);
+  ui.unpeek = () => {
+    ui.unpeek = null;
+    if (s.isConnected) s.textContent = old;
+  };
+}
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest?.('[data-hold]');
+  if (b) {
+    e.preventDefault();
+    peekStart(b);
+  }
+});
+for (const t of ['pointerup', 'pointercancel', 'scroll']) document.addEventListener(t, () => ui.unpeek?.(), true);
+document.addEventListener('keydown', e => {
+  const b = e.target.closest?.('[data-hold]');
+  if (b && (e.key === ' ' || e.key === 'Enter')) {
+    e.preventDefault();
+    peekStart(b);
+  }
+});
+document.addEventListener('keyup', () => ui.unpeek?.());
+
+let sized;
+addEventListener('resize', () => {
+  clearTimeout(sized);
+  sized = setTimeout(() => {
+    layCord();
+    sizeSky();
+    if (ui.sheet) return squeeze(sheetBox);
+    if (ui.fly) return;
+    if ($('#oursword'))
+      fitAll(); // somebody is typing: the field must stay
+    else draw();
+  }, 80);
+});
+
+/* ---------- midnight on New Year's Eve: everything stops for a moment, but never while a fuse is burning ---------- */
+let year = now().getFullYear();
+setInterval(() => {
+  const d = now();
+  if (d.getFullYear() === year || lit() || ui.fly || ui.sheet || ui.ours || (ui.view === 'game' && S.game?.stage === 'bang')) return;
+  year = d.getFullYear();
+  if (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0) {
+    ui.party = true;
+    sound.fanfare();
+    draw();
+    sky.noise = 14;
+  }
+}, 500);
+
+/* ---------- start ---------- */
+// What was kept may be damaged, or come from somewhere else: keep what makes sense, drop the rest.
+function mended(s) {
+  const txt = x => typeof x === 'string' && x.length > 0,
+    one = (x, list, usual) => (list.includes(x) ? x : usual);
+  s.people = s.people
+    .filter(p => p && txt(p.id) && txt(p.name))
+    .map(p => ({ id: p.id, name: p.name, here: !!p.here, team: p.team === 0 || p.team === 1 ? p.team : null }));
+  s.nid = Math.max(+s.nid || 0, ...s.people.map(p => +p.id.slice(1) || 0));
+  s.mode = one(s.mode, ['teams', 'solo'], 'teams');
+  s.goal = one(s.goal, [5, 7, 10], 7);
+  s.lives = one(s.lives, [0, 1, 2, 3], 0);
+  s.easy = s.easy === true;
+  s.used = Array.isArray(s.used) ? s.used.filter(txt) : [];
+  s.own = (Array.isArray(s.own) ? s.own : [])
+    .filter(o => o && tidyWord(o.w))
+    .map(o => ({ w: tidyWord(o.w), by: Array.isArray(o.by) ? o.by.filter(txt) : [], out: !!o.out }));
+  s.names = Array.isArray(s.names) && s.names.length === 2 && s.names.every(txt) ? s.names : null;
+  const g = s.game,
+    ok =
+      g &&
+      txt(g.id) &&
+      Array.isArray(g.log) &&
+      Array.isArray(g.held) &&
+      Array.isArray(g.names) &&
+      g.start &&
+      s.people.some(p => p.id === g.up) &&
+      ['ready', 'word', 'pass', 'bang', 'after', 'over'].includes(g.stage) &&
+      (!['word', 'pass'].includes(g.stage) || (g.r && g.r.fuse && Array.isArray(g.r.turns))) &&
+      (g.stage !== 'word' || g.r.word) &&
+      (!['bang', 'after', 'over'].includes(g.stage) || g.log.length) &&
+      (g.stage !== 'over' || (g.win && g.cast));
+  if (!ok) s.game = null;
+  if (!s.game) seatTeams(s);
+  return s;
+}
+function start(old) {
+  if (old && old.v === 1 && Array.isArray(old.people)) S = mended({ ...S, ...old });
+  const g = S.game;
+  if (g && g.r && (g.stage === 'word' || g.stage === 'pass')) {
+    const b = get(BEAT);
+    if (b && b.id === g.id && b.no === g.no && b.ms > g.r.burned) g.r.burned = Math.min(b.ms, g.r.fuse.ms - 1500);
+  } // the page was closed with the fuse burning: it waits at "Paused"
+  const shared = listOfNames(GN ? host('names') : null);
+  if (GN && shared.length && !running(S)) {
+    if (
+      shared.join('\n') !==
+      here(S)
+        .map(p => p.name)
+        .join('\n')
+    )
+      takeNames(shared);
+  } else if (!S.people.length) {
+    const l = listOfNames(get(NAMES));
+    takeNames(l.length ? l : GROUP);
+  }
+  nameTeams();
+  ui.view = g && !g.over ? 'game' : g && g.over && g.stage === 'over' && Date.now() - parseInt(g.id.slice(0, 8), 36) < 6 * 36e5 ? 'game' : 'home';
+  ui.up = true;
+  ui.seed = Math.floor(luck() * 1e9);
+  $('#rays').innerHTML = `<path d="${Array.from({ length: 22 }, (_, i) => {
+    const a = (i / 11) * Math.PI,
+      b = a + Math.PI / 22;
+    return `M0 0L${polar(900, a)}L${polar(900, b)}Z`;
+  }).join('')}"/>`;
+  cord.spark.innerHTML = spark8;
+  $('#flyer').innerHTML = flyer;
+  layCord();
+  save();
+  try {
+    draw();
+  } catch (e) {
+    S.game = null;
+    ui.view = 'home';
+    save();
+    draw();
+  } // a kept game that cannot be shown must not lock anybody out
+}
+// Nothing waits for Claude: the first page is there at once. When the page is updated while it is open, Claude hands over the open game;
+// that only matters where the phone keeps nothing, and only as long as nobody has done anything here.
+const hot = window.claude?.hot,
+  had = get(KEY);
+hot?.snapshot?.(() => S);
+start(had ?? (GN ? null : hot?.data));
+if (!GN)
+  hot?.ready?.(was => {
+    if (!had && was?.v && !S.game && !ui.sheet && !ui.ours && ui.view === 'home') start(was);
+  });
+// Nothing waits for the lettering either ("print" keeps it from holding up the page). It may come late, or never: when it is there, everything is measured again.
+const measure = () => {
+  if (ui.sheet) squeeze(sheetBox);
+  else if ($('#oursword')) fitAll();
+  else if (!ui.fly) draw();
+};
+try {
+  const letters = $('#letters'),
+    wear = () => {
+      letters.media = 'all';
+      requestAnimationFrame(() => document.fonts.load('40px Ranchers').then(measure, measure));
+    };
+  if (letters.sheet) wear();
+  else letters.addEventListener('load', wear);
+  document.fonts.addEventListener('loadingdone', measure);
+} catch {}
+</script>
+</body>
+</html>

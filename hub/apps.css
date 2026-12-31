@@ -1,0 +1,37 @@
+/* Where everything is on apps.png. Written by src/art/hub-apps.py: change that, not this. <i class="px px-coin"></i> is one coin, --d is the size of a dot, --z: 2 makes it twice as large. */
+.px { --u: calc(var(--d) * var(--z, 1)); display: block; flex: none; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); background: url(apps.png) calc(var(--x) * var(--u) * -1) calc(var(--y) * var(--u) * -1) / calc(256 * var(--u)) auto no-repeat; image-rendering: pixelated; }
+.px-bell { --w: 47; --h: 30; --x: 0; --y: 209; }
+.px-builder { --w: 34; --h: 38; --x: 115; --y: 55; }
+.px-burger { --w: 74; --h: 38; --x: 74; --y: 101; }
+.px-card1 { --w: 32; --h: 32; --x: 32; --y: 177; }
+.px-card2 { --w: 32; --h: 32; --x: 160; --y: 177; }
+.px-clock { --w: 11; --h: 11; --x: 211; --y: 209; }
+.px-coin { --w: 11; --h: 11; --x: 178; --y: 209; }
+.px-console1 { --w: 32; --h: 32; --x: 64; --y: 177; }
+.px-console2 { --w: 32; --h: 32; --x: 192; --y: 177; }
+.px-cover { --w: 104; --h: 55; --x: 0; --y: 0; }
+.px-cube { --w: 46; --h: 46; --x: 0; --y: 55; }
+.px-eggs { --w: 74; --h: 38; --x: 0; --y: 101; }
+.px-files { --w: 39; --h: 42; --x: 46; --y: 55; }
+.px-hat { --w: 70; --h: 54; --x: 104; --y: 0; }
+.px-jar { --w: 30; --h: 40; --x: 85; --y: 55; }
+.px-lamp { --w: 40; --h: 17; --x: 62; --y: 209; }
+.px-lens { --w: 11; --h: 11; --x: 222; --y: 209; }
+.px-lock { --w: 15; --h: 17; --x: 47; --y: 209; }
+.px-map1 { --w: 32; --h: 32; --x: 212; --y: 139; }
+.px-pancakes { --w: 74; --h: 38; --x: 149; --y: 55; }
+.px-party1 { --w: 32; --h: 32; --x: 180; --y: 139; }
+.px-phone { --w: 30; --h: 46; --x: 174; --y: 0; }
+.px-pizza { --w: 74; --h: 38; --x: 74; --y: 139; }
+.px-plate { --w: 116; --h: 11; --x: 0; --y: 239; }
+.px-ramen { --w: 74; --h: 38; --x: 148; --y: 101; }
+.px-robot1 { --w: 32; --h: 32; --x: 0; --y: 177; }
+.px-robot2 { --w: 32; --h: 32; --x: 128; --y: 177; }
+.px-slot { --w: 11; --h: 11; --x: 189; --y: 209; }
+.px-star { --w: 11; --h: 11; --x: 200; --y: 209; }
+.px-steam1 { --w: 38; --h: 15; --x: 102; --y: 209; }
+.px-steam2 { --w: 38; --h: 15; --x: 140; --y: 209; }
+.px-tacos { --w: 74; --h: 38; --x: 0; --y: 139; }
+.px-tower { --w: 34; --h: 46; --x: 204; --y: 0; }
+.px-translator1 { --w: 32; --h: 32; --x: 148; --y: 139; }
+.px-translator2 { --w: 32; --h: 32; --x: 96; --y: 177; }

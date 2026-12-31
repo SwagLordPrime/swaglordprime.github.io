@@ -1,0 +1,33 @@
+/* GRIMOIRE: a mage in his hall, one question, one paper. set.js draws him in whole dots; without it a still of him stands there. Art: art.py */
+#grimoire .pic { background: #07060d; }
+#grimoire .pic > h2, #grimoire .stamp { background: 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+/* the hall is as many whole dots high as fit, and stands on the strip: what hangs from the top and what stands on the floor share one grid */
+#grimoire .court { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; } @supports (height: round(down, 5px, 2px)) { #grimoire .court { height: round(down, 100% + 0.1px, var(--dot)); } }
+#grimoire .court > canvas { position: absolute; left: 0; bottom: 0; image-rendering: pixelated; pointer-events: none; } #grimoire .air { z-index: 4; }
+html:not(.js) #grimoire .court { background: url(images/grimoire-still.png) calc(50vw - 362 * var(--dot)) calc(100% + 60 * var(--dot)) / calc(540 * var(--dot)) no-repeat; image-rendering: pixelated; } html:not(.js) #grimoire canvas { display: none; }
+#grimoire .pic > h2 { position: absolute; z-index: 2; left: calc(var(--m) - var(--dot)); top: calc(6 * var(--dot)); width: calc(113 * var(--dot)); height: calc(30 * var(--dot)); background-image: url(images/grimoire-name.png); font-size: 0; }
+
+/* the paper: a board as thick as a key, so that it can be hit. First what he asks and what you can say, then what he rules */
+#grimoire .paper { position: absolute; z-index: 3; left: var(--m); bottom: calc(2 * var(--dot)); width: calc(111 * var(--dot)); height: calc(24 * var(--dot) + var(--high)); }
+#grimoire .demo { position: absolute; left: 0; bottom: calc(100% - var(--dot)); }
+#grimoire .plan { position: absolute; inset: 0; background: linear-gradient(#cbbd92 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat var(--cream); }
+#grimoire .ask { position: absolute; left: calc(5 * var(--dot)); top: calc(4 * var(--dot)); color: var(--rim); font: 400 max(var(--label), 7 * var(--dot))/calc(9 * var(--dot)) var(--pixel); white-space: nowrap; }
+#grimoire [data-ruling="no"] .ask { color: #b3221a; } #grimoire [data-ruling="yes"] .ask { color: #0a6a40; } #grimoire [data-ruling="note"] .ask { color: #7a4a08; } html:not(.js) #grimoire .ask { color: var(--rim); }
+#grimoire .says { position: absolute; left: calc(5 * var(--dot)); right: calc(5 * var(--dot)); bottom: calc(5 * var(--dot)); display: flex; gap: calc(4 * var(--dot)); } #grimoire .says .key { --cap: var(--key); --ring: var(--rim); flex: 1; --l: 0px; --r: 0px; } #grimoire .says.many { gap: calc(3 * var(--dot)); } #grimoire .says .down { translate: 0 var(--dot); }
+#grimoire .stamp { position: absolute; left: calc(4 * var(--dot)); top: calc(14 * var(--dot)); width: calc(56 * var(--dot)); height: calc(22 * var(--dot)); background-image: url(images/grimoire-stamp.png); background-size: 300% 100%; } #grimoire [data-ruling="yes"] .stamp { background-position-x: calc(-56 * var(--dot)); } #grimoire [data-ruling="note"] .stamp { background-position-x: calc(-112 * var(--dot)); }
+#grimoire [data-next] { --cap: var(--key); --ring: var(--rim); position: absolute; z-index: 3; right: calc(var(--e) + 5 * var(--dot)); bottom: calc(7 * var(--dot)); width: calc(40 * var(--dot)); }
+#grimoire [data-ruling=""] :is(.stamp, + p), #grimoire [data-ruling=""] [data-next], #grimoire :is([data-ruling="no"], [data-ruling="yes"], [data-ruling="note"]) .says, html:not(.js) #grimoire [data-next] { display: none; } html:not(.js) #grimoire .stamp { left: calc(27 * var(--dot)); }
+
+/* the screen of the real app: two pieces, pasted on his paper */
+#grimoire .sheet figure img { border: 0; padding: calc(3 * var(--dot)); background-color: #fff6df; }
+@media (min-aspect-ratio: 9/10) {
+  #grimoire .pic > h2 { top: max(calc(7 * var(--dot)), calc(100% - 152 * var(--dot))); width: calc(173 * var(--dot)); height: calc(43 * var(--dot)); background-image: url(images/grimoire-name-wide.png); }
+  #grimoire .paper { bottom: calc(6 * var(--dot)); width: calc(148 * var(--dot)); height: calc(37 * var(--dot) + var(--high)); }
+  #grimoire .ask { left: calc(8 * var(--dot)); top: calc(8 * var(--dot)); }
+  #grimoire .says { left: calc(8 * var(--dot)); right: calc(8 * var(--dot)); bottom: calc(9 * var(--dot)); }
+  #grimoire .stamp { left: calc(7 * var(--dot)); top: calc(21 * var(--dot)); }
+  #grimoire [data-next] { right: auto; left: calc(var(--m) + 88 * var(--dot)); bottom: calc(15 * var(--dot)); width: calc(52 * var(--dot)); }
+  html:not(.js) #grimoire .court { background-position: calc(72vw - 362 * var(--dot)) calc(100% + 60 * var(--dot)); }
+  #grimoire .third .line { font-size: max(16px, calc(5.6 * var(--dot))); } /* the longest sentence of all, and it stays on one line */
+}
+html.low #grimoire .line span { display: block; }

@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your leftovers fight back</title>
+<meta name="claude:search" content="A phone game about building a scrap robot. Every turn three parts drop: you keep one, crush one, and your rival bolts on the last for good. Every third turn the robots fight, and when you are losing a magnet lets you take one part back. Three rivals each fight in their own way: Oops hits itself, Doubt hesitates and then hits twice as hard, and Regret takes two parts at once. There are sixteen parts to find, a yard of the day with the same drops for everybody, and a match for two people on one phone.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@900&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1A1D29;--sky:#8FDCE1;--dirt:#EE8F5E;--on-dirt:#1A1D29;--card:#FFFFFF;--well:#EEF3F5;--text:#1A1D29;--soft:#4C5264;--edge:#1A1D29;--go:#FFD93B;--go-ink:#1A1D29;--you:#2560D8;--rival:#6F4E8C;--good-bg:#D3F2DC;--focus:#1A1D29;--lost:#C9D3DB}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--sky:#3A7090;--dirt:#6E4854;--on-dirt:#FFF4EE;--card:#262B3A;--well:#343A4C;--text:#F5F4F0;--soft:#BFC5D3;--edge:#11131B;--you:#2560D8;--good-bg:#1F4A32;--focus:#FFFFFF;--lost:#11131B}}
+:root[data-theme="dark"]{color-scheme:dark;--sky:#3A7090;--dirt:#6E4854;--on-dirt:#FFF4EE;--card:#262B3A;--well:#343A4C;--text:#F5F4F0;--soft:#BFC5D3;--edge:#11131B;--you:#2560D8;--good-bg:#1F4A32;--focus:#FFFFFF;--lost:#11131B}
+[data-rival="oops"]{--rival:#A83A6C}[data-rival="doubt"]{--rival:#6F4E8C}[data-rival="regret"]{--rival:#3E4456}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [data-rival="doubt"]{--rival:#80599F}:root:not([data-theme="light"]) [data-rival="regret"]{--rival:#5E6680}}
+:root[data-theme="dark"] [data-rival="doubt"]{--rival:#80599F}:root[data-theme="dark"] [data-rival="regret"]{--rival:#5E6680}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--dirt)}
+body{background:var(--dirt);color:var(--on-dirt);font:400 16px/1.4 Rubik,system-ui,-apple-system,sans-serif;min-height:100vh;min-height:100svh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+/* The stand-in is squeezed to the width of the real sign font, so nothing jumps while that font loads or if it never does */
+@font-face{font-family:"Sign Stand In";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Black"),local("Roboto-Black"),local("Roboto Bold"),local("Roboto-Bold"),local("Liberation Sans Bold");font-weight:900;size-adjust:80%}
+h1,h2,h3,.big,.btn,.tag,.fate{font-family:"Londrina Solid","Sign Stand In","Avenir Next Condensed","sans-serif-condensed","Arial Narrow",system-ui,sans-serif;font-weight:900;line-height:1.05}
+button,label,summary{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{width:auto;height:auto;border:0;background:none;color:inherit;font:inherit;white-space:normal;cursor:pointer}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px;border-radius:12px}
+[tabindex="-1"]:focus{outline:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+svg{display:block}
+
+/* The stage: sky, heaps, crusher and the two robots */
+.stage{--h:252px;position:relative;overflow:hidden;height:var(--h);background:#7FD3DA}
+.stage[data-mode="home"]{--h:352px}
+.stage[data-mode="end"]{--h:300px}
+@supports (height:1svh){.stage{--h:clamp(214px,35svh,min(278px,54vw + 58px))}.stage[data-mode="home"]{--h:clamp(304px,50svh,min(400px,58vw + 146px))}.stage[data-mode="end"]{--h:clamp(270px,42svh,330px)}}
+.sky{position:absolute;left:0;top:0;width:100%;height:100%}
+.night{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .day{display:none}:root:not([data-theme="light"]) .night{display:block}}
+:root[data-theme="dark"] .day{display:none}
+:root[data-theme="dark"] .night{display:block}
+.ring{position:relative;height:100%;max-width:760px;margin:0 auto}
+.bar{position:relative;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 0;padding-top:max(8px,env(safe-area-inset-top))}
+.chip{flex:none;min-width:62px;height:44px;padding:0 12px;border:3px solid var(--ink);border-radius:14px;background:#FFFFFF;color:#1A1D29;font-size:20px;line-height:36px}
+.where{flex:1;min-width:0;text-align:center;color:#1A1D29}
+.where b{display:block;font-size:20px;line-height:1.1;white-space:nowrap}
+.dots{display:flex;align-items:center;justify-content:center;gap:2.5px;margin-top:3px}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;border:2px solid var(--ink);background:#FFFFFF}
+.dot.done{background:var(--ink)}.dot.now{width:12px;height:12px;background:var(--go)}
+.star,.nut{flex:none;width:15px;height:15px;margin-right:2px}
+:root[data-theme="dark"] .where{color:#FFFFFF}
+:root[data-theme="dark"] .dot{border-color:#FFFFFF;background:transparent}:root[data-theme="dark"] .dot.done{background:#FFFFFF}:root[data-theme="dark"] .dot.now{background:var(--go)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .where{color:#FFFFFF}:root:not([data-theme="light"]) .dot{border-color:#FFFFFF;background:transparent}:root:not([data-theme="light"]) .dot.done{background:#FFFFFF}:root:not([data-theme="light"]) .dot.now{background:var(--go)}}
+.sign{position:absolute;z-index:8;left:50%;top:26px;width:334px;max-width:calc(100% - 28px);margin-left:-167px;padding:12px 10px 10px;border:4px solid var(--ink);border-radius:16px;background:#FFFFFF;color:#1A1D29;text-align:center;font-size:54px;line-height:.92;transform:rotate(-2deg)}
+.sign em{display:block;font-style:normal;color:#D3262B}
+.sign i{position:absolute;top:-60px;width:5px;height:58px;background:var(--ink)}
+.sign i:first-of-type{left:44px}.sign i:last-of-type{right:44px}
+.stage:not([data-mode="home"]) .sign{display:none}
+.crusher{position:absolute;z-index:1;left:50%;bottom:14px;width:98px;height:150px;margin-left:-49px}
+.crusher .jaw{transition:transform .15s cubic-bezier(.7,0,1,1)}
+.crusher.slam .jaw{transform:translateY(74px)}
+.bot{position:absolute;z-index:2;bottom:4px;width:50%;max-width:206px;transition:transform .17s cubic-bezier(.3,1.5,.5,1)}
+.bot svg{width:100%;height:auto;overflow:visible}
+.bot.me{left:0}.bot.rival{right:0}
+.stage[data-mode="home"] .bot{width:calc((var(--h) - 134px)*.925);max-width:none}.stage[data-mode="home"] .bot.me{left:-2%}.stage[data-mode="home"] .bot.rival{right:-2%}
+.bot.strike{z-index:4}
+.bot.me.strike{transform:translate(15%,-2%) rotate(6deg)}.bot.rival.strike{transform:translate(-15%,-2%) rotate(-6deg)}
+.bot.me.hurt{transform:translate(-3%,1%) rotate(-7deg)}.bot.rival.hurt{transform:translate(3%,1%) rotate(7deg)}
+.bot.me.down{z-index:1;transform:translate(-1%,21%) rotate(-84deg)}.bot.rival.down{z-index:1;transform:translate(1%,21%) rotate(84deg)}
+/* Oops hitting itself: it tips over backwards */
+.bot.rival.trip{z-index:4;transform:translate(4%,3%) rotate(17deg)}
+/* What the rival says. The bubble fills the gap between the two heads, above the crusher. low = its head is on the ground, lower right. */
+.bubble{position:absolute;z-index:8;left:50%;top:52px;width:max-content;max-width:min(35%,240px);transform:translateX(-50%);padding:5px 8px 6px;border:3px solid var(--ink);border-radius:13px;background:#FFFFFF;color:#1A1D29;font-size:17px;line-height:1.08;text-align:center;text-wrap:balance}
+.bubble::before,.bubble::after{content:"";position:absolute;right:-13px;bottom:7px;border:solid transparent;border-width:2px 0 13px 14px;border-left-color:var(--ink)}
+.bubble::after{right:-6px;bottom:10px;border-width:2px 0 8px 9px;border-left-color:#FFFFFF}
+.bubble.low{left:auto;right:8px;top:60px;max-width:min(48%,300px);transform:none}
+.bubble.low::before{right:30px;bottom:-15px;border-width:14px 2px 0 13px;border-color:var(--ink) transparent transparent}
+.bubble.low::after{right:33px;bottom:-7px;border-width:8px 2px 0 8px;border-color:#FFFFFF transparent transparent}
+.boom{position:absolute;z-index:6;width:112px;height:112px;bottom:22px}
+.boom.on1{right:25%;margin-right:-56px}.boom.on0{left:25%;margin-left:-56px}
+.boom b{position:absolute;left:0;top:25px;width:100%;text-align:center;font-size:43px;line-height:1;color:#1A1D29}
+.boom small{position:absolute;left:0;top:65px;width:100%;text-align:center;font-size:18px;line-height:1;color:#1A1D29}
+.boom.own{bottom:0;margin-right:-44px}
+.pops{position:absolute;z-index:7;top:60px;display:flex;flex-direction:column;gap:4px}
+.pops.on0{left:8px;align-items:flex-start}.pops.on1{right:8px;align-items:flex-end}
+.pops.own{right:42%;top:58px;align-items:center}
+.pops span{min-width:40px;padding:3px 8px 4px;border:3px solid var(--ink);border-radius:20px;background:#FFFFFF;color:#B3211F;font-size:21px;line-height:1;text-align:center}
+.pops .up{background:#C9F5D6;color:#14612F}
+.boom svg.item,.boom b svg{width:52px;height:52px;margin:-8px auto 0}
+.magnet{position:absolute;z-index:5;left:64%;top:44px;width:48px;margin-left:-24px;transition:left .28s cubic-bezier(.3,1.3,.5,1);animation:drop .4s ease-out}
+.magnet svg{width:100%;height:auto;overflow:visible}
+.magnet.over{left:75%}
+.magnet.go{left:25%;animation:haul .86s ease-in-out}
+.magnet.go .load{animation:load .86s step-end}
+.hero{position:absolute;z-index:6;left:50%;top:54px;width:146px;height:146px;margin-left:-73px}
+.hero svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.hero .item{left:21%;top:21%;width:58%;height:58%}
+
+/* The dirt: plates, parts and words */
+.yard{position:relative;z-index:3;max-width:760px;margin:0 auto;padding:0 10px 18px;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.plate{min-width:0;border:3px solid var(--edge);border-radius:14px;background:var(--card);color:var(--text);padding:6px 9px 3px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:4px;height:25px}
+.tag{display:inline-block;padding:3px 9px 4px;border-radius:8px;background:var(--you);color:#FFFFFF;font-size:20px;line-height:1}
+.rival .tag{background:var(--rival)}
+.mood{min-width:0;font-size:14px;line-height:1;color:var(--soft);white-space:nowrap}
+.track{height:13px;margin-top:4px}
+.life{height:13px;border:2.5px solid var(--edge);border-radius:7px;background:var(--lost);overflow:hidden;transition:width .25s}
+.life i{display:block;height:100%;background:var(--you);transition:width .25s}
+.rival .life i{background:var(--rival)}
+.nums{display:grid;grid-template-columns:minmax(max-content,5fr) minmax(max-content,3.5fr) minmax(max-content,2.8fr);gap:0 6px;margin-top:4px}
+.nums dt{font-size:13px;line-height:1.15;color:var(--soft)}
+.nums dd{display:flex;align-items:center;gap:3px;height:28px;font-size:29px;line-height:1}
+.nums em{padding:2px 4px 3px;border-radius:6px;background:var(--good-bg);color:var(--text);font:700 13px/1 Rubik,system-ui,sans-serif;font-style:normal}
+.wears{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 3px;width:100%;min-height:44px;text-align:left;font-size:14px;color:var(--soft)}
+.wears span{display:flex;align-items:center;height:29px;border-radius:9px}
+.wears svg{flex:none;width:27px;height:27px}
+.wears b{padding:0 3px 0 1px;color:var(--text);font:700 14px/1 Rubik,system-ui,sans-serif}
+.wears.many span{height:25px}.wears.many svg{width:24px;height:24px}
+.wears .new{background:var(--good-bg)}
+.panel{margin-top:10px}
+.slot{display:flex;flex-direction:column;justify-content:center;min-height:62px}
+.ask{font-size:29px;text-align:center}
+h1,h2,.hint,.lead,.about,.verdict p,.left,.note,.sure p{text-wrap:balance}
+.hint{margin-top:3px;font-size:15px;line-height:1.35;text-align:center;min-height:20px}
+.drop{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.after{margin-top:10px}
+.part{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:164px;padding:19px 6px 9px;border:3px solid var(--edge);border-radius:16px;background:var(--card);color:var(--text);text-align:center}
+.part svg{width:70px;height:70px}
+.part .name{margin-top:3px;font-size:19px}
+.part .does{margin-top:4px;font-size:14px;line-height:1.25;color:var(--soft)}
+/* Half way through a bout you are losing: every part the magnet can take back */
+.slot.tall{min-height:76px}
+.pull{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.pull .part{display:block;min-height:66px;padding:5px 7px 6px 5px;text-align:left}
+.pull .in{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;gap:7px}
+.pull .part svg{width:42px;height:42px}
+.pull .part .name{display:block;margin-top:0;font-size:18px}
+.pull .part .does{display:block;margin-top:1px;font-size:13.5px;line-height:1.2}
+.fate{position:absolute;z-index:2;top:-14px;left:50%;transform:translateX(-50%);padding:4px 9px 5px;border:3px solid var(--edge);border-radius:10px;background:var(--card);color:var(--text);font-size:17px;line-height:1;white-space:nowrap}
+.part[data-fate="keep"] .fate{background:var(--you);color:#FFFFFF}
+.part[data-fate="rival"] .fate{background:var(--rival);color:#FFFFFF}
+.part[data-fate="crush"] .fate{background:#1A1D29;color:#FFFFFF}
+.part[data-fate="keep"]{box-shadow:0 0 0 4px var(--you)}
+.part[data-fate="rival"]{box-shadow:0 0 0 4px var(--rival)}
+.part[data-fate="crush"]{background:var(--well)}
+.part[data-fate="crush"] svg{transform:translateY(20px) scale(1.12,.32)}
+.part[data-fate="crush"] .does{color:var(--text)}
+.btn{display:block;width:100%;min-height:56px;padding:10px 16px 12px;border:3px solid var(--edge);border-radius:16px;background:var(--card);color:var(--text);font-size:26px;text-align:center}
+.btn.go{background:var(--go);color:var(--go-ink);box-shadow:0 5px 0 var(--edge)}
+.btn.go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--edge)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pair .btn{min-height:52px;font-size:22px}
+.gap{margin-top:14px}
+
+/* A part you just dug up, and the ten kinds in this run's yard */
+.fresh{position:absolute;z-index:2;top:-14px;left:50%;transform:translateX(-50%);padding:4px 10px 5px;border:3px solid var(--edge);border-radius:10px;background:var(--go);color:var(--go-ink);font-size:17px;line-height:1}
+.strip{display:block;width:100%;margin-top:12px;padding:7px 8px 8px;border:3px solid var(--edge);border-radius:14px;background:var(--card);color:var(--text);font-size:14px;line-height:1.2;text-align:center}
+.strip .row{display:flex;justify-content:space-between;margin-top:5px}
+.strip svg{width:28px;height:28px}
+/* Two players: the plate of whoever picks has a ring, and the colours of the two sides change places */
+.plate.turn{box-shadow:0 0 0 4px var(--go)}
+[data-by="1"] .part[data-fate="keep"]{box-shadow:0 0 0 4px var(--rival)}
+[data-by="1"] .part[data-fate="keep"] .fate{background:var(--rival)}
+[data-by="1"] .part[data-fate="rival"]{box-shadow:0 0 0 4px var(--you)}
+[data-by="1"] .part[data-fate="rival"] .fate{background:var(--you)}
+.dot.duo.done{opacity:.4}.dot.duo.now{width:14px;height:14px}
+.told.got{font-size:16px}.told.got b{display:block}.told.got svg{width:64px;height:64px}
+.btn.two{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:62px;padding:7px 6px 8px}
+.two small{font:400 14px/1.2 Rubik,system-ui,sans-serif;color:var(--soft)}
+
+/* Bouts */
+.call{border:3px solid var(--edge);border-radius:16px;background:var(--card);color:var(--text);padding:12px 12px 14px}
+.call.play{display:flex;flex-direction:column;justify-content:center;min-height:172px}
+@supports (height:1svh){.call.play{min-height:clamp(138px,100svh - 480px,172px)}}
+.call .left{margin-top:4px;text-align:center;font-size:15px;color:var(--soft)}
+.fx{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:9px;list-style:none}
+.fx li{display:flex;align-items:center;gap:5px;padding:3px 10px 3px 5px;border-radius:18px;background:var(--well);font-size:14.5px;line-height:1.2;white-space:nowrap}
+.fx svg{width:27px;height:27px;flex:none}
+.fx li>span:first-child:not(.sr){padding-left:5px}
+.keys{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;margin-top:10px}
+.keys .btn{min-height:50px;padding:8px 6px 10px;font-size:21px}
+.blows{margin-top:12px;border:3px solid var(--edge);border-radius:16px;background:var(--card);color:var(--text);padding:8px 10px 10px}
+.blows .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.blows .top p{font-size:14px;color:var(--soft)}
+.blows ol{list-style:none}
+.blows li{border-top:2px solid var(--well)}
+.line{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;gap:6px;min-height:38px}
+.blows .hp{font-size:21px;text-align:center;color:var(--soft)}
+.blows .hp.cut{color:var(--text)}
+.swing{display:flex;align-items:center;height:29px;color:#FFFFFF}
+.swing .shaft{display:flex;flex:1;align-items:center;gap:3px;height:29px;padding:0 6px 0 10px;border-radius:15px 0 0 15px;background:var(--you);font-size:21px;line-height:1}
+.swing .tip{flex:none;width:0;height:0;margin-left:-1px;border:solid transparent;border-width:14.5px 0 14.5px 13px;border-left-color:var(--you)}
+.byrival .swing{flex-direction:row-reverse}
+.byrival .shaft{flex-direction:row-reverse;padding:0 10px 0 6px;border-radius:0 15px 15px 0;background:var(--rival)}
+.byrival .tip{margin:0 -1px 0 0;border-width:14.5px 13px 14.5px 0;border-left-color:transparent;border-right-color:var(--rival)}
+.shaft svg{width:24px;height:24px;border-radius:7px;background:#FFFFFF;padding:1px}
+.blows .pulled{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px;font-size:15px;font-weight:500}
+.pulled svg{width:28px;height:28px;flex:none}
+.blows .idle{display:flex;align-items:center;justify-content:center;min-height:27px;font-size:14px;color:var(--soft)}
+.swing .back{flex:none;width:24px;height:29px;margin-right:-1px;color:var(--rival)}
+.told{display:flex;align-items:center;gap:9px;margin-top:10px;padding:7px 10px;border-radius:12px;background:var(--well);font-size:15px;line-height:1.3;text-align:left}
+.told svg{width:42px;height:42px;flex:none}
+
+/* Home */
+.lead{margin-top:4px;font-size:17px;line-height:1.38;text-align:center;font-weight:500}
+fieldset{border:0;min-width:0}
+.rivals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.rivals input{position:absolute;opacity:0;width:1px;height:1px}
+.rivals label{position:relative;display:block;min-width:0;overflow:hidden;padding:0 0 9px;border:3px solid var(--edge);border-radius:16px;background:var(--card);color:var(--text);text-align:center;cursor:pointer}
+.rivals svg.bust{width:100%;height:88px;padding-top:6px;border-bottom:3px solid var(--edge);background:var(--sky)}
+.rivals b{display:block;margin-top:5px;font-size:23px}
+.rivals small{display:block;font-size:14px;line-height:1.2;color:var(--soft)}
+.rivals .stars{position:absolute;left:5px;top:6px;display:flex}
+.rivals .stars .star{width:19px;height:19px;margin-right:1px}
+.rivals .tick{display:none;position:absolute;right:5px;top:5px;width:26px;height:26px}
+.rivals input:checked+label{box-shadow:0 0 0 4px var(--go)}
+.rivals input:checked+label .tick{display:block}
+.rivals input:focus-visible+label{outline:4px solid var(--focus);outline-offset:6px}
+.about{margin-top:12px;font-size:15px;line-height:1.4;text-align:center}
+.about b{display:block;font-weight:700}
+.head{font-size:28px;text-align:center;margin-top:18px}
+.sure{margin-top:14px;padding:12px;border:3px dashed var(--on-dirt);border-radius:16px;text-align:center;font-size:15px}
+.sure .pair{margin-top:10px}
+
+/* End */
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.score div{padding:8px 4px 9px;border:3px solid var(--edge);border-radius:14px;background:var(--card);color:var(--text);text-align:center}
+.score dt{font-size:14px;line-height:1.2;color:var(--soft)}
+.score dd{font-size:32px;line-height:1}
+.verdict{border:3px solid var(--edge);border-radius:16px;background:var(--card);color:var(--text);padding:14px 14px 15px;text-align:center}
+.verdict h1{font-size:36px}
+.verdict p{margin-top:7px;font-size:16px;line-height:1.4}
+.verdict .key{font-weight:700}
+.verdict .stars{display:flex;justify-content:center;gap:4px;margin-top:9px}
+.verdict .stars .star{width:36px;height:36px;margin:0}
+.dug{display:grid;grid-template-columns:74px 1fr;gap:11px;align-items:center;margin-top:12px;padding:9px 12px 10px;border:3px solid var(--edge);border-radius:16px;background:var(--sky);color:var(--text)}
+.dug svg{width:74px;height:74px}
+.dug h2{font-size:24px}
+.dug p,.dug small{display:block;margin-top:2px;font-size:15px;line-height:1.3}
+.dug small{font-weight:700}
+.dig{margin-top:12px;font-size:15px;text-align:center}
+.share{margin-top:12px;padding:12px 14px;border:3px solid var(--edge);border-radius:16px;background:var(--card);color:var(--text);text-align:center}
+.share #result{font-size:15px;line-height:1.45}
+.share textarea{display:block;width:100%;padding:9px 11px;border:2px solid var(--soft);border-radius:10px;background:var(--well);color:var(--text);font:400 16px/1.4 Rubik,system-ui,sans-serif;resize:none}
+.share .btn{margin-top:10px}
+.share .hint{margin-top:10px;color:var(--soft)}
+details.more{margin-top:12px;border:3px solid var(--edge);border-radius:16px;background:var(--card);color:var(--text)}
+details.more summary{display:flex;align-items:center;min-height:50px;padding:8px 14px;font-weight:500;cursor:pointer}
+details.more[open] summary{border-bottom:2px solid var(--well)}
+.costs{list-style:none;padding:8px 12px 12px}
+.costs li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:6px;min-height:38px;font-size:14.5px;line-height:1.15}
+.costs svg{width:32px;height:32px}
+
+.solo{width:100%}
+.nums small{margin-left:-1px;font:500 14px/1 Rubik,system-ui,sans-serif;color:var(--soft);align-self:flex-end;padding-bottom:4px;white-space:nowrap}
+.wears .spent svg{opacity:.28}
+.call h1,.call h2{font-size:30px;text-align:center}
+.blows .tag.r{background:var(--rival)}
+.costs .cap,.picks .cap{color:var(--soft);font-size:14px}
+.costs .cap{display:block;padding-top:8px}
+.costs li>:last-child{white-space:nowrap}
+.costs b{font-weight:500}
+.costs small{display:block;font-size:13px;color:var(--soft)}
+.costs .yes{padding:4px 8px;border-radius:8px;background:var(--good-bg);font-weight:700}
+.picks{padding:8px 10px 12px}
+.picks .row{display:grid;grid-template-columns:34px 1fr 1fr 1fr;align-items:center;gap:4px;padding:5px 0;border-top:2px solid var(--well);text-align:center}
+.picks .row.cap{border-top:0}
+.picks .row .big{font-size:21px}
+.picks svg{width:34px;height:34px;margin:0 auto}
+.picks small{display:block;font-size:13px;line-height:1.15}
+.picks .twin{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px}
+.picks .twin svg{margin:0;width:32px;height:32px}
+.picks .twin small{width:100%}
+.picks.duo .row{grid-template-columns:50px 1fr 1fr 1fr}
+.picks .tag{padding:3px 5px 4px;font-size:16px;text-align:center}
+.picks .tag.r{background:var(--rival)}
+.costs.days li{grid-template-columns:54px 1fr auto}
+.picks.swap{margin-top:9px;padding:0;font-size:14px;line-height:1.15}
+.picks.swap .row{grid-template-columns:52px 1fr 1fr 1fr}
+.picks.swap .yes{border-top:0;border-radius:10px;background:var(--good-bg)}
+
+/* Parts list */
+dialog{width:min(560px,calc(100vw - 20px));max-width:none;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);margin:auto;border:3px solid var(--edge);border-radius:18px;background:var(--card);color:var(--text);padding:0 14px 16px;overflow:auto}
+dialog:not([open]){display:none}
+dialog::backdrop{background:rgba(17,19,27,.72)}
+.dhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -14px;padding:10px 10px 8px 16px;background:var(--card);border-bottom:3px solid var(--edge)}
+.dhead h2{font-size:28px}
+.dhead .chip{border-color:var(--edge);background:var(--go)}
+.all{list-style:none}
+.all li{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;padding:11px 0;border-bottom:2px solid var(--well)}
+.all svg{width:62px;height:62px}
+.all h3{font-size:22px}
+.all p{margin-top:2px;font-size:15px;line-height:1.35}
+.all .has{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.all .has span{padding:3px 8px;border-radius:8px;background:var(--you);color:#FFFFFF;font-weight:500;font-size:14px;line-height:1.2}
+.all .has .r{background:var(--rival)}
+.sub{margin-top:18px;font-size:26px}
+.hid{margin-top:14px;padding:12px;border-radius:14px;background:var(--well);text-align:center;font-size:15px;line-height:1.4}
+.hid .row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}
+.hid svg{width:42px;height:42px;filter:brightness(0);opacity:.28}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hid svg{filter:brightness(0) invert(1)}}
+:root[data-theme="dark"] .hid svg{filter:brightness(0) invert(1)}
+.how{margin-top:14px}
+.how h3{font-size:22px}
+.how p{margin-top:5px;font-size:15px}
+.note{margin-top:12px;padding:10px 12px;border:3px dashed var(--on-dirt);border-radius:14px;font-size:15px;text-align:center}
+.fly{position:fixed;z-index:50;left:0;top:0;pointer-events:none}
+.fly svg{width:100%;height:100%}
+
+/* Motion is garnish. Nothing below is needed to follow the game. */
+@keyframes idle{50%{transform:translateY(-1.4%)}}
+@keyframes land{0%{transform:translateY(-70vh) rotate(-9deg)}62%{transform:translateY(0) rotate(0)}76%{transform:translateY(-13px) rotate(1.5deg)}100%{transform:none}}
+@keyframes boom{0%{transform:scale(.3) rotate(-14deg)}60%{transform:scale(1.14) rotate(4deg)}100%{transform:none}}
+@keyframes bolt{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-2deg)}70%{transform:scale(.98) rotate(1deg)}100%{transform:none}}
+@keyframes drop{0%{transform:translateY(-150px)}}
+@keyframes haul{0%{left:75%;transform:none}26%{left:75%;transform:translateY(44px)}46%{left:75%;transform:none}100%{left:25%;transform:none}}
+@keyframes load{0%{opacity:0}26%{opacity:1}100%{opacity:1}}
+@keyframes sway{50%{transform:rotate(1.2deg)}}
+.bot svg{animation:idle 2.6s ease-in-out infinite}.bot.rival svg{animation-delay:-1.1s}
+.bot.down svg{animation:none}
+.bot.pop svg{animation:bolt .42s ease-out}
+.part.landing{animation:land .52s cubic-bezier(.4,0,.6,1) backwards}
+.part.landing:nth-child(2){animation-delay:.08s}.part.landing:nth-child(3){animation-delay:.16s}
+.boom,.hero{animation:boom .26s ease-out}
+.sign{transform-origin:50% -40px;animation:sway 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after,*::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@media (max-width:374px){.ask{font-size:27px}.where b{font-size:18px}.dots{gap:2px}.dot{width:7px;height:7px}.dot.now{width:11px;height:11px}.nut{width:13px;height:13px;margin-right:1px}.chip{min-width:56px;padding:0 9px}.sign{font-size:49px;width:312px;margin-left:-156px}.part{padding-left:4px;padding-right:4px}.part .name{font-size:18px}.fate{font-size:16px;padding-left:5px;padding-right:5px}.nums dd{font-size:27px}}
+/* The longest ending: the picture gives way, so the button stays on the first screen */
+@media (max-width:599px){@supports (height:1svh){.stage.low[data-mode="end"]{--h:clamp(214px,100svh - 430px,min(42svh,330px))}}}
+/* A small phone, or one zoomed in to read: the health bar already says how full a robot is */
+@media (max-width:339px){.sign{font-size:42px;width:272px;margin-left:-136px}.plate{padding:6px 6px 3px}.nums{column-gap:2px}.nums dd{font-size:24px}.nums small{display:none}}
+/* A short phone: everything a turn needs stays on one screen */
+@media (max-width:599px) and (max-height:630px){.panel{margin-top:8px}.slot{min-height:59px}.drop{margin-top:17px}.part{min-height:150px;padding-top:16px}.drop .part svg{width:56px;height:56px}.part[data-fate="crush"] svg{transform:translateY(16px) scale(1.12,.32)}.call{padding:10px 12px 12px}.told{margin-top:8px}.told svg{width:36px;height:36px}}
+@media (min-width:700px) and (min-height:501px){
+.where b{font-size:27px}.dot{width:11px;height:11px}.dot.now{width:15px;height:15px}.nut{width:20px;height:20px}.dots{gap:4px;margin-top:5px}.chip{min-width:84px;font-size:23px}.bar{padding:12px 16px 0}
+.stage{--h:400px}.stage[data-mode="home"]{--h:500px}.stage[data-mode="end"]{--h:400px}
+@supports (height:1svh){.stage{--h:clamp(330px,46svh,430px)}.stage[data-mode="home"]{--h:clamp(430px,60svh,540px)}.stage[data-mode="end"]{--h:clamp(350px,48svh,430px)}}
+.bot{width:calc((var(--h) - 62px)*.925);max-width:none}.bot.me{left:12px}.bot.rival{right:12px}
+.stage[data-mode="home"] .bot{width:calc((var(--h) - 172px)*.925)}.stage[data-mode="home"] .bot.me{left:12px}.stage[data-mode="home"] .bot.rival{right:12px}
+.crusher{width:150px;height:230px;margin-left:-75px}
+.boom{width:160px;height:160px;bottom:46px}.boom.on1{margin-right:-80px;right:24%}.boom.on0{margin-left:-80px;left:24%}.boom b{font-size:62px;top:36px}.boom small{font-size:25px;top:94px}
+.pops{top:84px;gap:6px}.pops.on0{left:20px}.pops.on1{right:20px}.pops span{font-size:27px}
+.boom.own{bottom:4px;margin-right:-60px}.pops.on1.own{right:43%;top:92px}.bubble{top:74px;padding:9px 14px 11px;border-radius:17px;font-size:25px}.bubble.low{top:92px;right:24px}.bubble.low::before{right:60px}.bubble.low::after{right:63px}.mood{font-size:18px}
+.boom b svg{width:76px;height:76px}.magnet{top:66px;width:78px;margin-left:-39px}
+.hero{top:78px;width:210px;height:210px;margin-left:-105px}
+.sign{font-size:72px;width:450px;margin-left:-225px;top:32px}
+.yard{padding-left:16px;padding-right:16px}
+.plates{gap:16px}.plate{padding:12px 14px 9px}.nums dd{font-size:38px;height:38px}.nums dt{font-size:15px}.nums em{font-size:16px}.track,.life{height:17px}.tag{font-size:25px}.who{height:32px}
+.wears span,.wears.many span{height:42px}.wears svg,.wears.many svg{width:40px;height:40px}.wears b{font-size:18px}.wears{gap:6px;min-height:52px}
+.ask{font-size:38px}.hint{font-size:17px}
+.drop{gap:16px;margin-top:24px}.part{padding:20px 14px 16px;min-height:226px}.part svg{width:112px;height:112px}.part .name{font-size:26px}.part .does{font-size:16px}.fate{font-size:21px}.part[data-fate="crush"] svg{transform:translateY(34px) scale(1.12,.32)}
+.pull{grid-template-columns:repeat(3,1fr);gap:12px}.pull .part{min-height:92px;padding:8px 10px 9px 8px}.pull .in{grid-template-columns:62px minmax(0,1fr);gap:10px}.pull .part svg{width:62px;height:62px}.pull .part .name{font-size:23px}.pull .part .does{font-size:15px}
+.fresh{font-size:21px}.strip{max-width:640px;margin-left:auto;margin-right:auto;font-size:16px}.strip svg{width:46px;height:46px}.two small{font-size:16px}.btn.two{min-height:74px;font-size:27px}.dug{grid-template-columns:104px 1fr}.dug svg{width:104px;height:104px}.dug h2{font-size:32px}.dug p,.dug small,.dig,.share #result,.told.got{font-size:17px}
+.pair,.keys,.solo{max-width:520px;margin-left:auto;margin-right:auto}
+.rivals{gap:16px}.rivals svg.bust{height:150px;padding-top:12px}.rivals b{font-size:30px}.rivals small,.about{font-size:16px}.lead{font-size:20px;max-width:600px;margin-left:auto;margin-right:auto}
+.call h1,.call h2{font-size:38px}.fx li{font-size:16px}.costs li{font-size:16px}
+.verdict h1{font-size:48px}.verdict p{font-size:18px}.score dd{font-size:42px}
+}
+/* A phone held sideways: the robots stay put on the left, everything else moves on the right */
+@media (min-width:600px) and (max-height:500px){
+body{display:grid;grid-template-columns:46vw minmax(0,1fr);align-items:start}
+.stage,.stage[data-mode]{--h:100vh;position:sticky;top:0}
+@supports (height:1svh){.stage,.stage[data-mode]{--h:100svh}}
+.stage[data-mode="home"] .bot{max-width:55%}
+.stage:not([data-mode="home"]) .bot{max-width:220px}
+.sign{width:calc(46vw - 28px);max-width:334px;left:14px;right:14px;margin:0 auto;font-size:min(54px,6.1vw)}
+.yard{width:100%;padding-top:10px}
+.bubble,.bubble.low{left:auto;right:10px;top:auto;bottom:calc(min(23vw,220px) + 2px);min-width:104px;max-width:78%;transform:none}
+.bubble::before,.bubble.low::before{right:70px;bottom:-15px;border-width:14px 2px 0 13px;border-color:var(--ink) transparent transparent}
+.bubble::after,.bubble.low::after{right:73px;bottom:-7px;border-width:8px 2px 0 8px;border-color:#FFFFFF transparent transparent}
+.part{padding-left:4px;padding-right:4px}.part .name{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" data-mode="home">
+<div class="sky day" id="day"></div><div class="sky night" id="night"></div>
+<div class="ring">
+<div class="bar" id="bar" hidden><button class="chip big" type="button" data-do="home">Home</button><div class="where" id="where"></div><button class="chip big" type="button" data-do="list">Parts</button></div>
+<h1 class="sign big"><i></i><i></i>Your Leftovers <em>Fight Back</em></h1>
+<div class="crusher" id="crusher"></div>
+<div class="bot me" id="me"></div>
+<div class="bot rival" id="rival"></div>
+<div id="fx" aria-hidden="true"></div>
+<div id="said"></div>
+</div>
+</div>
+<main class="yard" id="floor"><noscript><p class="note">This game needs scripts turned on.</p></noscript></main>
+<dialog id="list" aria-labelledby="listHead"></dialog>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+<script>{
+/* RULES START. Everything that decides a run is in this block, and nothing about the page is. */
+const FIRST_TEN = ['arm', 'door', 'bat', 'spring', 'cactus', 'crab', 'bump', 'saw', 'screw', 'open'];
+const BURIED = ['boom', 'tire', 'clock', 'cat', 'safe', 'tool'], DUG_AT = [1, 5, 9, 14, 20, 27]; // the other six turn up one by one, after this many bouts
+const PART_IDS = [...FIRST_TEN, ...BURIED], YARD = 10; // a run has ten kinds of part in its yard
+const knownBy = bouts => DUG_AT.filter(n => bouts >= n).length;
+// Each rival has a body, a part of its own and a way. They never grow a harder hit by themselves: that comes only from what you gave them. (With one more hit after every bout, always keeping the Bumper beat careful play by 5 to 7 in 100.)
+// trips: its second swing, and every third after that, goes into itself at half strength. waits: every other swing it does nothing, and then it hits twice as hard.
+// grabs: on the turn before a bout nothing is crushed, and it takes both leftovers. The numbers were chosen by playing millions of runs (sim/rivals).
+const LEVELS = {
+  easy: { health: 16, hit: 2, moreHealth: 8, moreHit: 0, own: 'screw', way: 'trips' },
+  normal: { health: 9, hit: 3, moreHealth: 7, moreHit: 0, own: 'door', way: 'waits' },
+  hard: { health: 7, hit: 2, moreHealth: 5, moreHit: 0, own: 'bump', way: 'grabs' }
+};
+// Before that the three differed only in numbers. A run started then has no rules number, and it is played to its end against these.
+const RULES = 2, LEVELS_BEFORE = {
+  easy: { health: 10, hit: 3, moreHealth: 2, moreHit: 1 },
+  normal: { health: 12, hit: 3, moreHealth: 3, moreHit: 1 },
+  hard: { health: 14, hit: 3, moreHealth: 4, moreHit: 1 }
+};
+const TURNS = 12, TURNS_PER_BOUT = 3, BOUTS = 4, TIRED_FROM = 21, MY_HEALTH = 12, MY_HIT = 2, SOFT = 6;
+
+const levelOf = run => (run.rules === RULES ? LEVELS : LEVELS_BEFORE)[run.level];
+
+// A robot is its own health and hit, plus how many of each part it wears.
+const newRobot = (health, hit) => ({ health, hit, ...Object.fromEntries(PART_IDS.map(id => [id, 0])) });
+const bolt = (robot, part, n = 1) => { const r = { ...robot }; r[part] += n; return r; };
+const kindsOn = r => PART_IDS.filter(id => r[id] > 0).length;
+const fullHealth = r => r.health + 5 * r.bat + 2 * r.door + r.cactus + 9 * r.safe + (r.tool ? r.tool * kindsOn(r) : 0);
+const fullHit = r => Math.max(1, r.hit + r.arm + 2 * r.saw + 2 * r.boom - r.safe);
+const softest = r => r.tire ? Math.max(1, SOFT + 1 - r.tire) : Infinity; // the most one blow can do to a robot in tires
+
+const startRobots = (level, rules = RULES) => {
+  const l = levelOf({ level, rules }), rival = { ...newRobot(l.health, l.hit), own: l.own || null, way: l.way || null, grows: [l.moreHealth, l.moreHit] };
+  return { me: newRobot(MY_HEALTH, MY_HIT), rival: l.own ? bolt(rival, l.own) : rival };
+};
+const given = (rival, id) => rival[id] - (rival.own === id ? 1 : 0); // how many of a part it got from you. Its own part was never yours, so no magnet takes it back.
+const takesBoth = ({ way }, turn) => way === 'grabs' && boutAfter(turn);
+const handOver = (rival, turn, crushed, gave) => { const r = bolt(rival, gave); return takesBoth(rival, turn) ? bolt(r, crushed) : r; }; // the rival after a turn
+const growRival = rival => ({ ...rival, health: rival.health + rival.grows[0], hit: rival.hit + rival.grows[1] });
+const swapSides = (me, rival) => [{ ...me, boom: rival.boom }, { ...rival, boom: me.boom }]; // Boomerangs do this after every bout
+const afterBout = (me, rival) => { const [a, b] = swapSides(me, rival); return { me: a, rival: growRival(b) }; };
+const pickSome = (from, n, random) => { const pool = from.slice(), out = []; while (out.length < n) out.push(pool.splice(Math.floor(random() * pool.length), 1)[0]); return out; };
+const dropThree = (random, yard = FIRST_TEN) => pickSome(yard, 3, random);
+const boutAfter = turn => turn % TURNS_PER_BOUT === 0; // turn counts from 1
+// Ten kinds out of the ones you know. must is a part that has to be among them.
+const newYard = (random, known, must) => { const all = [...FIRST_TEN, ...BURIED.slice(0, known)], some = pickSome(all.filter(id => id !== must), must ? YARD - 1 : YARD, random); return PART_IDS.filter(id => id === must || some.includes(id)); };
+// The same numbers for everybody who starts from the same words, so one day has one yard and one set of drops.
+const seeded = words => { let h = 2166136261; for (const c of words) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const dayYard = day => newYard(seeded(day + ' yard'), BURIED.length);
+const dayDrop = (day, turn) => dropThree(seeded(`${day} turn ${turn}`), dayYard(day));
+
+// A bout at one moment. Side 0 is you, side 1 is the rival. extra is what a Can Opener still adds to the next blow of its robot.
+// first is the side that swings first: always you, except when two people play.
+const begin = (me, rival, first = 0) => ({
+  first, bots: [me, rival], hp: [fullHealth(me), fullHealth(rival)], mad: [0, 0],
+  springs: [me.spring, rival.spring], bumpers: [me.bump, rival.bump], extra: [2 * me.open, 2 * rival.open], cats: [me.cat, rival.cat]
+});
+// One blow. The robots take turns. The answer says what happened, and after is the bout as it is now.
+// by is the side that swings and at is the side that is hit, which for Oops can be itself.
+const swing = (now, blow) => {
+  const s = (blow + now.first) % 2 ? 0 : 1, nth = Math.ceil(blow / 2), striker = now.bots[s], waits = striker.way === 'waits', self = striker.way === 'trips' && nth % 3 === 2;
+  if (waits && nth % 2) return { blow, by: s, at: 1 - s, waited: true, self: false, pent: false, damage: 0, stopped: 0, doubled: false, extra: 0, cut: 0, dodged: 0, prick: 0, madder: 0, struck: 0, soaked: 0, saved: [], rust: 0, tired: 0, healed: 0, over: false, before: now, after: now };
+  const t = self ? s : 1 - s, target = now.bots[t], tired = blow >= TIRED_FROM ? 1 : 0;
+  const hp = now.hp.slice(), mad = now.mad.slice(), springs = now.springs.slice(), bumpers = now.bumpers.slice(), extra = now.extra.slice(), cats = now.cats.slice();
+  const block = Math.max(0, target.door - 2 * striker.open), raw = fullHit(striker) + mad[s] + extra[s], doubled = springs[s] > 0;
+  const struck = striker.clock > 0 && nth % 3 === 0 ? striker.clock + 1 : 0; // a Cuckoo Clock strikes on every third blow of its robot
+  let damage = Math.max(1, raw - block), stopped = 0, prick = 0, madder = 0, healed = 0;
+  const cut = raw - damage, saved = []; extra[s] = 0;
+  if (doubled) { damage *= 2; springs[s] -= 1; }
+  if (waits) damage *= 2;
+  if (self) damage = Math.ceil(damage / 2);
+  if (struck) damage *= struck;
+  const soaked = Math.max(0, damage - softest(target)); damage -= soaked;
+  if (bumpers[t] > 0) { stopped = damage; damage = 0; bumpers[t] -= 1; }
+  if (damage > 0) {
+    hp[t] -= damage;
+    prick = target.cactus; hp[s] -= prick;
+    madder = Math.min(3 * target.screw, mad[t] + target.screw) - mad[t]; mad[t] += madder;
+  }
+  hp[s] -= striker.saw + tired;
+  for (const i of [0, 1]) if (hp[i] <= 0 && cats[i] > 0) { hp[i] = 1; cats[i] -= 1; saved.push(i); }
+  const over = hp[0] <= 0 || hp[1] <= 0;
+  if (!over && !tired && striker.crab > 0) { healed = Math.max(0, Math.min(fullHealth(striker), hp[s] + striker.crab) - hp[s]); hp[s] += healed; }
+  return { blow, by: s, at: t, waited: false, self, pent: waits, damage, stopped, doubled, extra: now.extra[s], cut, dodged: target.door - block, prick, madder, struck, soaked, saved, rust: striker.saw, tired, healed, over, before: now, after: { first: now.first, bots: now.bots, hp, mad, springs, bumpers, extra, cats } };
+};
+// The magnet moves one part from the rival to you until the bout ends, and it works like new on you.
+const takeBack = (now, part) => {
+  const me = bolt(now.bots[0], part), rival = bolt(now.bots[1], part, -1), fresh = id => part === id ? 1 : 0;
+  return {
+    first: now.first, bots: [me, rival], hp: [now.hp[0] + fullHealth(me) - fullHealth(now.bots[0]), Math.min(now.hp[1], fullHealth(rival))],
+    mad: [now.mad[0], Math.min(now.mad[1], 3 * rival.screw)],
+    springs: [now.springs[0] + fresh('spring'), Math.min(now.springs[1], rival.spring)],
+    bumpers: [now.bumpers[0] + fresh('bump'), Math.min(now.bumpers[1], rival.bump)],
+    extra: [now.extra[0] + 2 * fresh('open'), Math.min(now.extra[1], 2 * rival.open)],
+    cats: [now.cats[0] + fresh('cat'), Math.min(now.cats[1], rival.cat)]
+  };
+};
+// One whole bout. With a part, the magnet takes it back half way through the blows the bout would have had. Pass a list as log to get every blow.
+const fight = (me, rival, part, log, first = 0) => {
+  const half = part ? halfWay(me, rival) : -1;
+  for (let blow = 1, now = begin(me, rival, first); ; blow++) {
+    if (blow - 1 === half) now = takeBack(now, part);
+    const b = swing(now, blow); now = b.after;
+    if (log) log.push(b);
+    if (b.over) return { won: now.hp[0] > 0, me: now.hp[0], rival: now.hp[1], blows: blow, last: b.by };
+  }
+};
+const halfWay = (me, rival) => Math.floor(fight(me, rival).blows / 2);
+const losing = (me, rival) => !fight(me, rival).won; // the magnet comes only then
+
+// How good an end is: a win beats a loss, then the most health left counts.
+const better = (a, b) => b.won - a.won || (b.won ? b.me - a.me : a.rival - b.rival);
+// Every part the magnet could take back in a losing bout, best first.
+const takes = (me, rival) => PART_IDS.filter(id => given(rival, id) > 0).map(id => ({ id, ...fight(me, rival, id) })).sort(better);
+// Which leftover hurt you most? Fight the same bout again without each kind you gave the rival. Worst first.
+const blame = (me, rival) => PART_IDS.filter(id => given(rival, id) > 0).map(id => ({ id, ...fight(me, bolt(rival, id, -given(rival, id))) })).sort(better);
+// One other pick that wins a lost bout. picks = the turns since the last bout, each as [kept, crushed, handed over], and true as well where the rival took both leftovers.
+// First come picks that keep the worst leftover away from the rival, then those that need no magnet, then the most health left.
+const otherPick = (me, rival, picks, worst) => {
+  const found = [];
+  picks.forEach(([kept, crushed, gave, both], i) => {
+    for (const [keep, crush, give] of both ? [[crushed, kept, gave], [gave, kept, crushed]] : [[kept, gave, crushed], [crushed, kept, gave], [crushed, gave, kept], [gave, kept, crushed], [gave, crushed, kept]]) {
+      const m = bolt(bolt(me, kept, -1), keep), r = both ? bolt(bolt(rival, keep, -1), kept) : bolt(bolt(rival, gave, -1), give), end = fight(m, r), best = end.won ? { id: null, ...end } : takes(m, r)[0];
+      const had = gave === worst || both && crushed === worst, has = give === worst || both && crush === worst;
+      if (best && best.won) found.push({ i, keep, crush, give, both: !!both, part: best.id, me: best.me, spares: had && !has ? 1 : 0, robots: [m, r] });
+    }
+  });
+  return found.sort((a, b) => b.spares - a.spares || !!a.part - !!b.part || b.me - a.me)[0] || null;
+};
+// Builds both robots again from the picks of a run, with every bout they fought. Only the picks are ever saved.
+const rebuild = run => {
+  let { me, rival } = startRobots(run.level, run.rules); const bouts = [], n = run.kept.length;
+  for (let turn = 1; turn <= n; turn++) {
+    me = bolt(me, run.kept[turn - 1]); rival = handOver(rival, turn, run.crushed[turn - 1], run.gave[turn - 1]);
+    if (boutAfter(turn) && !(turn === n && run.phase === 'bout')) {
+      const part = run.took[bouts.length], end = fight(me, rival, part); if (bouts.length < run.past) end.won = true; // won under older rules, so it stays won
+      bouts.push({ me, rival, part, end });
+      if (end.won) ({ me, rival } = afterBout(me, rival));
+    }
+  }
+  return { me, rival, bouts };
+};
+// The picks of one bout, as otherPick wants them. since = turns before that round.
+const picksOf = (run, since) => [0, 1, 2].map(i => since + i).map(i => [run.kept[i], run.crushed[i], run.gave[i], takesBoth(levelOf(run), i + 1)]);
+
+/* Two people, one phone. Side 0 is Blue and side 1 is Pink. Four turns, then a bout, and two bouts win the match. */
+const PAIR_TURNS = 4, PAIR_WINS = 2;
+// Who picks on which turn of a round, who swings first in its bout and who starts the next round were chosen by playing tens of thousands of matches of each kind (sim/pairs-fair.mjs): whoever picks first wins 48 to 53 in 100.
+const pairPicks = (starts, i) => i === 0 || i === 3 ? starts : 1 - starts;
+const pairWinner = end => end.me > 0 ? 0 : end.rival > 0 ? 1 : end.last; // if both drop, the last blow decides
+// Builds a match again from its picks. picks = [[kept, crushed, handed over], ...] and starts = who picked first of all.
+const pairMatch = (starts, picks, boutOpen) => {
+  let bots = [newRobot(MY_HEALTH, MY_HIT), newRobot(MY_HEALTH, MY_HIT)], opens = starts; const bouts = [], who = [];
+  picks.forEach(([kept, , gave], i) => {
+    const turn = i % PAIR_TURNS, by = pairPicks(opens, turn); who.push(by);
+    bots[by] = bolt(bots[by], kept); bots[1 - by] = bolt(bots[1 - by], gave);
+    if (turn === PAIR_TURNS - 1 && !(boutOpen && i === picks.length - 1)) {
+      const end = fight(bots[0], bots[1], null, null, 1 - opens), winner = pairWinner(end);
+      bouts.push({ bots, first: 1 - opens, end, winner }); bots = swapSides(...bots);
+      opens = bouts.length === 1 ? 1 - opens : 1 - winner; // the second round starts with the other player, the third with whoever just lost
+    }
+  });
+  const wins = [0, 1].map(i => bouts.filter(b => b.winner === i).length);
+  return { bots, opens, bouts, who, wins, first: 1 - opens, turn: picks.length % PAIR_TURNS, by: pairPicks(opens, picks.length % PAIR_TURNS), over: wins.includes(PAIR_WINS) };
+};
+/* RULES END */
+
+/* ART START. Every drawing is made here from plain shapes. */
+const INK = '#1A1D29';
+const shape = (d, fill, w = 3) => `<path d="${d}" fill="${fill}" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const flat = (d, fill, o = 1) => `<path d="${d}" fill="${fill}"${o < 1 ? ` opacity="${o}"` : ''}/>`;
+const line = (d, color = INK, w = 2.5) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const wire = (d, color, w) => line(d, INK, w + 5) + line(d, color, w);
+const disc = (x, y, r, fill, w = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${w ? ` stroke="${INK}" stroke-width="${w}"` : ''}/>`;
+const box = (x, y, w, h, r, fill, sw = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"${sw ? ` stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"` : ''}/>`;
+const put = (x, y, r, s, art, flip) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${flip ? -s : s} ${s})">${art}</g>`;
+const ring = (n, f) => Array.from({ length: n }, (_, i) => f(i, i / n * Math.PI * 2)).join('');
+const r1 = x => Math.round(x * 10) / 10;
+
+const DOOR_PAINT = ['#36A3E8', '#F2F0E6', '#F48B2A', '#8ED26A', '#F06FA0', '#36A3E8'];
+const PART_ART = {
+  arm: () =>
+    shape('M-27 5 L12 8 L15 31 L-27 27 C-37 26 -37 6 -27 5 Z', '#FFC22E') + flat('M-28 19 L13 22 L14 29.5 L-27 25.5 C-31 25 -33 21 -33 18.5 Z', '#E39A0F') +
+    wire('M-16 4 L-3 -5', '#6C7A89', 7) + wire('M-3 -5 L8 -13', '#DCE5EB', 3) +
+    shape('M4 21 L7 -13 L33 -14 L28 20 C27 32 5 32 4 21 Z', '#FFC22E') + flat('M22 -12 L31.5 -12.5 L26.6 20 C26 27 21 28.5 16 28.6 C20 18 22 4 22 -12 Z', '#E39A0F') +
+    disc(16, 20, 7.5, '#6C7A89') + disc(16, 20, 2, '#1A1D29', 0) + disc(-25, 16, 6, '#6C7A89') +
+    shape('M3 -20 C1 -34 6 -39 13 -38 C15 -41 22 -41 24 -38 C28 -40 34 -38 34 -33 C39 -32 39 -24 37 -18 C36 -12 32 -10 26 -10 L12 -10 C6 -10 4 -13 3 -20 Z', '#6C7A89') +
+    line('M13 -37 L13 -27 M23.5 -37.5 L23.5 -27 M33 -33 L32 -26', INK, 2.4) + shape('M1 -23 C1 -28 6 -28 10 -27 L20 -26 C25 -25 25 -17 20 -17 L8 -17 C3 -17 1 -19 1 -23 Z', '#8D9BA9') + line('M7 -34 L8 -31 M17 -36 L18 -32', '#B9C5CF', 2.4),
+  door: (v = 0) => { const c = DOOR_PAINT[v % DOOR_PAINT.length];
+    return shape('M22 -12 L34 -17 C37 -18 39 -15 39 -12 L38 -6 C37 -3 34 -3 31 -3 L23 -4 Z', c) +
+    shape('M-24 34 C-28 34 -30 32 -30 28 L-30 0 L-26 -31 C-25.5 -35 -23 -37 -19 -37 L6 -37 C10 -37 12 -36 14 -33 L28 -3 C29 -1 29 0 29 2 L29 28 C29 32 27 34 23 34 Z', c) +
+    flat('M-28.5 18 L27.5 18 L27.5 28 C27.5 31 26 32.5 23 32.5 L-24 32.5 C-27 32.5 -28.5 31 -28.5 28 Z', INK, 0.2) +
+    shape('M-21 -26 C-20.6 -29 -19 -30 -17 -30 L5 -30 C7 -30 8 -29 9 -27 L20 -5 L-24 -5 Z', '#D7F3FB', 2.6) + line('M-10 -10 L2 -25 M-1 -9 L7 -19', '#FFFFFF', 3.4) +
+    line('M-28 17.5 L27 17.5', INK, 2) + box(-23, 3, 17, 6.5, 3.2, '#F4F7F9', 2.4) + line('M4 27 L12 23 M9 28 L18 24', '#FFFFFF', 2); },
+  bat: () =>
+    box(-8, -38, 16, 12, 3, '#C9D3DB') + box(-18, -29, 36, 65, 7, '#8268F0') + flat('M-16.5 -22 C-16.5 -26 -15 -27.5 -11 -27.5 L11 -27.5 C15 -27.5 16.5 -26 16.5 -22 L16.5 -11 L-16.5 -11 Z', '#2B2459') + line('M-18 -11 L18 -11', INK, 2.4) +
+    flat('M9 -9.8 L16.5 -9.8 L16.5 29 C16.5 33 15 34.5 11 34.5 L9 34.5 Z', '#5B41C9') + line('M0 -24.5 L0 -14.5 M-5 -19.5 L5 -19.5', '#FFFFFF', 3.2) + line('M-12 -5 L-12 26', '#B9A9FF', 3.4) +
+    shape('M4 -7 L-9 14 L-1.5 14 L-5 31 L9.5 8 L2 8 L6 -7 Z', '#FFE14D', 2.2),
+  spring: () =>
+    wire('M-31 -9 L-26 9 L-21 -10 L-16 10 L-11 -10 L-6 9 L-3 -2', '#C9D3DB', 3.4) + box(-39, -14, 8, 28, 3, '#6C7A89') +
+    shape('M4 -11 C12 -21 28 -21 35 -12 C42 -2 41 11 33 18 C26 24 12 22 4 18 Z', '#EE3B32') + flat('M5.6 13 C16 19 31 15 38.6 2 C38.4 9 36 14 32 17 C25.6 22.2 13 20.6 5.6 17 Z', '#B81F24') +
+    shape('M4 -8 C2 -20 10 -31 20 -30 C29 -29 30 -19 23 -15 C16 -12 14 -8 13 -1 C10 2 6 2 4 0 Z', '#FF5247', 2.8) + line('M11 -20 C13 -23 15 -24.6 18 -25', '#FFB3AA', 3) + line('M29 -9 C32 -6 33.4 -3 33.6 1', '#FFB3AA', 3.6) +
+    shape('M-6 -12 L5 -14 L5 20 L-6 16 Z', '#FFFFFF') + line('M-1 -7 L-1 12', '#C9D3DB', 2.4),
+  cactus: worn =>
+    (worn ? '' : flat('M-14 -33 L14 -33 L8 33 L-8 33 Z', '#174A26')) +
+    line('M-39 -14 L-44 -17 M-42 -3 L-47 -3 M39 -14 L44 -17 M42 -3 L47 -3 M-32 14 L-37 15 M-33 25 L-38 28 M32 14 L37 15 M33 25 L38 28 M-31 -28 L-34 -33 M31 -28 L34 -33', INK, 2.4) +
+    shape('M-20 -32 C-32 -30 -38 -22 -42 -4 C-43 1 -41 4 -37 5 L-30 6 L-24 -12 Z', '#2F8C45') + shape('M20 -32 C32 -30 38 -22 42 -4 C43 1 41 4 37 5 L30 6 L24 -12 Z', '#256F37') +
+    shape('M-12 -35 L-24 -31 C-30 -20 -29 -2 -31 8 L-34 30 C-25 37 -13 37 -4 34 L-3 -12 Z', '#3FA653') + shape('M12 -35 L24 -31 C30 -20 29 -2 31 8 L34 30 C25 37 13 37 4 34 L3 -12 Z', '#3FA653') +
+    flat('M15 -32 L23 -29.6 C28.4 -20 27.4 -2 29.4 8 L32.2 29.2 C29 31.6 26 32.8 22 33.8 C23 10 22 -12 15 -32 Z', '#2B7F41') +
+    line('M-21 -24 C-23 -8 -21 10 -24 29 M-12 -16 C-13 -2 -12 14 -13 31 M13 -14 C14 -2 12 14 13 31', '#1F6433', 2.4) +
+    shape('M-12 -35 C-9 -27 -6 -19 -3 -12 L-10 -9 L-18 -32 Z', '#7BD082', 2.4) + shape('M12 -35 C9 -27 6 -19 3 -12 L10 -9 L18 -32 Z', '#7BD082', 2.4) +
+    line('M-18 5 L-15 2 M-18 5 L-15 8 M-19 21 L-16 18 M-19 21 L-16 24 M-8 12 L-5 9 M-8 12 L-5 15 M20 -3 L17 -6 M20 -3 L17 0 M20 14 L17 11 M20 14 L17 17 M9 24 L6 21 M9 24 L6 27', '#F6FFD9', 2.2) +
+    `<g transform="translate(-19 -12)">${ring(5, (i, a) => disc(r1(Math.sin(a) * 6), r1(-Math.cos(a) * 6), 4.6, '#FF7DB4', 2))}${disc(0, 0, 3.6, '#FFE14D', 2)}</g>`,
+  ball: () =>
+    line('M-20 -9 L-26 -13 M-22 4 L-28 5 M-17 16 L-22 21 M20 -9 L26 -13 M22 4 L28 5 M17 16 L22 21 M-9 -19 L-12 -25 M9 -19 L12 -25', INK, 2.4) +
+    disc(0, 1, 21, '#3FA653') + flat('M6 -18 C19 -12 22 10 10 18.5 C20 14 20.5 -14 6 -18 Z', '#2B7F41') + line('M-8 -17 C-15 -6 -15 9 -8 18 M8 -17 C15 -6 15 9 8 18 M0 -19 L0 21', '#1F6433', 2.4) +
+    line('M-12 -4 L-9 -7 M-12 -4 L-9 -1 M-4 9 L-1 6 M-4 9 L-1 12 M12 -4 L9 -7 M12 -4 L9 -1', '#F6FFD9', 2.2) +
+    `<g transform="translate(0 -21)">${ring(5, (i, a) => disc(r1(Math.sin(a) * 5.4), r1(-Math.cos(a) * 5.4), 4.2, '#FF7DB4', 2))}${disc(0, 0, 3.2, '#FFE14D', 2)}</g>`,
+  crab: () =>
+    wire('M-19 12 L-30 16 L-33 26 M-15 17 L-23 24 L-24 32 M19 12 L30 16 L33 26 M15 17 L23 24 L24 32', '#E2641B', 3) +
+    wire('M-20 2 L-29 -5', '#FF8A3A', 5) + shape('M-35 -4 C-41 -10 -40 -21 -33 -24 L-31 -14 L-24 -22 C-20 -16 -22 -6 -28 -3 C-31 -2 -33 -2 -35 -4 Z', '#FF8A3A') +
+    wire('M20 2 L29 -4', '#FF8A3A', 5) + shape('M27 6 L31 -21 C26 -25 27 -34 33 -37 L33 -29 L38 -28 L40 -36 C44 -31 43 -23 37 -20 L33 7 C32 10 27 10 27 6 Z', '#C9D3DB', 2.6) + disc(30.5, -3, 5.4, '#FF8A3A', 2.6) +
+    wire('M-8 -14 L-9 -25 M8 -14 L9 -25', '#FF8A3A', 3) + disc(-9, -28, 6.4, '#FFFFFF', 2.6) + disc(9, -28, 6.4, '#FFFFFF', 2.6) + disc(-7.6, -27.4, 2.6, INK, 0) + disc(10.4, -27.4, 2.6, INK, 0) +
+    shape('M-24 5 C-25 -11 -12 -18 0 -18 C12 -18 25 -11 24 5 C23 16 12 20 0 20 C-12 20 -23 16 -24 5 Z', '#FF8A3A') + flat('M-22 8 C-10 15 12 15 22.4 7 C20.6 15.4 11 18.4 0 18.4 C-11 18.4 -20.8 15.4 -22 8 Z', '#D95A14') +
+    line('M-7 5 C-3 9 3 9 7 5', INK, 2.6) + disc(-13, -4, 2, INK, 0) + disc(13, -4, 2, INK, 0) + line('M-14 -11 C-9 -14 -5 -15 0 -15', '#FFC899', 3),
+  bump: () =>
+    shape('M-36 -9 C-41 -8 -42 6 -38 10 L-30 11 L-30 -10 Z', '#A9B8C5') + shape('M36 -9 C41 -8 42 6 38 10 L30 11 L30 -10 Z', '#A9B8C5') +
+    shape('M-34 -12 C-12 -8 12 -8 34 -12 C37 -12 38 -10 38 -7 L37 6 C37 10 35 11 32 11 C12 15 -12 15 -32 11 C-35 11 -37 10 -37 6 L-38 -7 C-38 -10 -37 -12 -34 -12 Z', '#EDF3F7') +
+    flat('M-37 0 C-12 4 12 4 37 0 L36 6 C36 9 34 9.6 32 9.6 C12 13.4 -12 13.4 -32 9.6 C-34 9.6 -36 9 -36 6 Z', '#93A7B8') + line('M-32 -7.4 C-14 -4.4 -8 -4 0 -4 C8 -4 14 -4.4 32 -7.4', '#FFFFFF', 2.6) +
+    disc(-30, 0, 5, '#FF9A2E', 2.4) + disc(30, 0, 5, '#FF9A2E', 2.4) +
+    shape('M-22 -14 L-15 -13 L-15 16 L-22 15 Z', '#C3D0DA', 2.6) + shape('M22 -14 L15 -13 L15 16 L22 15 Z', '#C3D0DA', 2.6) +
+    box(-13, 0, 26, 17, 2.5, '#FFE14D', 2.8) + line('M-7 5.4 L-7 11.4 M-2.4 5.4 L-2.4 11.4 M2.4 5.4 L2.4 11.4 M7 5.4 L7 11.4', INK, 2.8),
+  saw: () => {
+    const n = 14, pts = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b = (i + 0.62) / n * Math.PI * 2; pts.push([r1(Math.cos(a) * 30), r1(Math.sin(a) * 30)], [r1(Math.cos(b) * 38.5), r1(Math.sin(b) * 38.5)], [r1(Math.cos(b + 0.07) * 30), r1(Math.sin(b + 0.07) * 30)]); }
+    return shape('M' + pts.map(p => p.join(' ')).join(' L') + ' Z', '#D3DDE4') +
+      flat('M-24 -8 C-16 -14 -12 -4 -16 4 C-19 12 -24 8 -26 2 Z M4 14 C12 8 20 12 18 19 C12 27 2 28 -2 24 C-4 19 0 17 4 14 Z M8 -24 C14 -26 22 -20 20 -14 C15 -12 6 -16 8 -24 Z', '#BE6129') + flat('M-22 -4 C-18 -8 -16 -2 -18 3 C-20 6 -23 3 -23.6 0 Z M7 17 C12 14 16 16 14 20 C10 24 5 23 4 21 Z', '#8E4014') +
+      line('M-8 -23 C-17 -20 -22 -14 -24 -9', '#FFFFFF', 3.2) + disc(0, 0, 10, '#6C7A89') + disc(0, 0, 3, INK, 0) + line('M0 -7 L0 -6 M6 3 L5.5 3.5 M-6 3 L-5.5 3.5', '#C9D3DB', 3); },
+  screw: () =>
+    `<g transform="rotate(16)">` + shape('M-8 -17 L8 -17 L7 20 L0 37 L-7 20 Z', '#F0C765') + flat('M1.5 -15.5 L6.5 -15.5 L5.6 19.6 L1 31 Z', '#C08A24') +
+    line('M-10.5 -5 L10.5 -10 M-10.5 3 L10.5 -2 M-10 11 L10 6 M-9.4 19 L9.4 14 M-6 27 L6 22', INK, 3) +
+    shape('M-18 -20 C-18 -34 -9 -38 0 -38 C9 -38 18 -34 18 -20 C18 -17 16 -16 14 -16 L-14 -16 C-16 -16 -18 -17 -18 -20 Z', '#E2AA3B') + flat('M4 -36 C12 -35 16.4 -30 16.4 -20 C16.4 -18.4 15.4 -17.6 14 -17.6 L2 -17.6 C8 -22 8 -30 4 -36 Z', '#B87F1C') +
+    shape('M-4.5 -39 L4.5 -39 L4.5 -28 L-4.5 -28 Z', '#5F3F0B', 2.4) + line('M-12 -28 C-11 -31 -10 -32 -8.6 -33', '#FFE9AE', 2.8) + '</g>' +
+    line('M-20 -34 C-24 -29 -25 -23 -23 -17 M-28 -33 C-32 -27 -32 -20 -30 -15 M33 -22 C35 -17 34 -11 31 -7', INK, 2.4),
+  open: () =>
+    shape('M-3 -8 L-17 30 C-20 38 -9 42 -6 34 L6 -4 Z', '#17A999') + shape('M3 -8 L13 32 C15 40 26 37 24 29 L12 -10 Z', '#17A999') + flat('M8 -4 L18 32 C19 35 23 33 22 29.5 L11.4 -7 Z', '#0C7468') + flat('M2 -4 L-10 32 C-8 34.4 -7.6 33 -7.4 32.6 L5 -4 Z', '#0C7468') +
+    shape('M-15 -10 L-18 -24 C-16 -34 -2 -40 10 -36 L17 -26 L15 -8 C8 -3 -6 -3 -15 -10 Z', '#D3DDE4') + flat('M10 -34 L15.4 -25.6 L13.6 -9 C11 -7.2 8 -6 5 -5.6 C11 -14 12 -24 10 -34 Z', '#97A9B8') +
+    disc(-9, -23, 11.5, '#F4F8FA') + ring(9, (i, a) => line(`M${r1(-9 + Math.cos(a) * 7)} ${r1(-23 + Math.sin(a) * 7)} L${r1(-9 + Math.cos(a) * 10)} ${r1(-23 + Math.sin(a) * 10)}`, INK, 2)) + disc(-9, -23, 3.6, '#6C7A89', 2.2) +
+    box(14, -24, 12, 7, 2, '#97A9B8', 2.6) + shape('M25 -21 C21 -34 31 -41 37 -35 C41 -30 35 -23 25 -21 C35 -19 41 -11 36 -6 C30 -1 21 -8 25 -21 Z', '#EE3B32') + line('M31 -32 C33 -33 35 -31 34 -29', '#FFB3AA', 2.4) + disc(2, -13, 3.4, '#6C7A89', 2.2),
+  boom: worn =>
+    (worn === true ? '' : line('M-15 -33 C-6 -39 6 -39 15 -33 M-9 -25 C-3 -28 3 -28 9 -25 M-30 20 C-26 27 -22 31 -16 35 M30 20 C26 27 22 31 16 35', INK, 2.4)) +
+    shape('M-39 -24 C-42 -34 -29 -39 -23 -31 L0 2 L23 -31 C29 -39 42 -34 39 -24 C35 -5 21 17 9 29 C3 35 -3 35 -9 29 C-21 17 -35 -5 -39 -24 Z', '#FFE3A8') +
+    flat('M35.6 -33 C38.4 -30.6 38.4 -28 37.6 -24.4 C33.6 -5.6 20 16 8 28 C3 32.6 -3 32.6 -8 28 C10 20 26 -4 31 -20 C32.6 -25 34 -29 35.6 -33 Z', '#E8B768') +
+    shape('M-39 -24 C-42 -34 -29 -39 -23 -31 L-17 -22.4 C-22 -15 -28 -11.6 -35.4 -10.4 C-37 -15 -38.2 -19.6 -39 -24 Z', '#EE3B32', 2.6) + shape('M39 -24 C42 -34 29 -39 23 -31 L17 -22.4 C22 -15 28 -11.6 35.4 -10.4 C37 -15 38.2 -19.6 39 -24 Z', '#EE3B32', 2.6) + line('M-34 -29 C-33 -32 -30 -33 -28 -31', '#FFB3AA', 2.8) +
+    shape('M0 9 L6 17 L0 25 L-6 17 Z', '#17A999', 2.4) + disc(-14.5, 1.5, 3.2, '#17A999', 2.2) + disc(14.5, 1.5, 3.2, '#17A999', 2.2) + disc(-22, -7.4, 2.4, INK, 0) + disc(22, -7.4, 2.4, INK, 0),
+  tire: () =>
+    ring(18, (i, a) => `<g transform="rotate(${i * 20})">${box(-4.6, -40.5, 9.2, 9, 2, '#343A4C', 2.4)}</g>`) + disc(0, 0, 35, '#343A4C') + flat('M12 -32.6 C32 -24 40 2 26 22 C14 36 -10 38 -22 26 C4 30 26 8 12 -32.6 Z', '#23273A') +
+    `<circle r="26" fill="none" stroke="#F4F8FA" stroke-width="4.4"/>` + line('M-29 -11 C-26 -19 -20 -25.6 -12 -29', '#6A7186', 3) + disc(0, 0, 18.5, '#C9D3DB') + flat('M7 -15.4 C17 -10 19 4 11 12.6 C5 18 -5 18.4 -10 14 C4 13 12 0 7 -15.4 Z', '#97A9B8') + disc(0, 0, 6.4, '#6C7A89', 2.6) + ring(5, (i, a) => disc(r1(Math.sin(a) * 12), r1(-Math.cos(a) * 12), 2.1, INK, 0)) +
+    `<g transform="translate(-21 21) rotate(42)">${box(-9, -5, 18, 10, 4, '#F0B27A', 2.4)}${line('M-3 -1.4 L-3 1.8 M3 -1.4 L3 1.8', '#8E4014', 2)}</g>`,
+  belt: () => // a tire as a robot wears it, seen from the front
+    shape('M-50 -13 C-28 -1 28 -1 50 -13 C59 -9 59 9 50 14 C28 27 -28 27 -50 14 C-59 9 -59 -9 -50 -13 Z', '#343A4C') + flat('M-54 3 C-30 18 30 18 54 3 C54 8 52 11 49 12.6 C28 25 -28 25 -49 12.6 C-52 11 -54 8 -54 3 Z', '#23273A') +
+    line('M-49 -5.6 C-28 6 28 6 49 -5.6', '#F4F8FA', 3.6) + line('M-42 9 L-41 15 M-31 12.6 L-30.4 19 M-19.6 15 L-19.2 21.6 M-6.6 16 L-6.4 22.8 M6.6 16 L6.4 22.8 M19.6 15 L19.2 21.6 M31 12.6 L30.4 19 M42 9 L41 15', '#7D8499', 2.8),
+  clock: () =>
+    line('M-8 20 L-8 28 M8 20 L8 32', INK, 2.6) + shape('M-12 27 L-4 27 L-5.4 37 C-6.4 40 -9.6 40 -10.6 37 Z', '#7A4A2B', 2.4) + shape('M4 30 L12 30 L10.6 40 C9.6 43 6.4 43 5.4 40 Z', '#7A4A2B', 2.4) +
+    shape('M-21 -18 L21 -18 L21 21 L-21 21 Z', '#C47A45') + flat('M10 -16.6 L19.6 -16.6 L19.6 19.6 L4 19.6 C12 12 14 -2 10 -16.6 Z', '#99552A') +
+    shape('M-31 -12 L0 -39 L31 -12 L24.6 -5.4 L0 -26.6 L-24.6 -5.4 Z', '#3FA653') + flat('M4 -35.4 L28.8 -13 L24.6 -8.6 L1 -29 Z', '#2B7F41') + line('M-24 -13.4 L-7 -28', '#7BD082', 2.8) +
+    disc(0, 4.6, 12.6, '#FFF6DC') + line('M0 -5 L0 -3.6 M9.6 4.6 L8.2 4.6 M0 14.2 L0 12.8 M-9.6 4.6 L-8.2 4.6', INK, 2.2) + line('M0 4.6 L0 -2.4 M0 4.6 L5 7.4', INK, 2.8) +
+    box(-6.4, -22, 12.8, 9.6, 2, '#5F3014', 2.4) + line('M2 -17 L10 -21 L13 -17 L20 -22', '#C9D3DB', 2.6) +
+    `<g transform="translate(-3.4 0)">${shape('M19 -28 C20 -36 32 -38 36 -30 C39 -23 34 -16 27 -16 C21 -16 18 -21 19 -28 Z', '#FFD93B', 2.8) + shape('M35.4 -29 L44 -26.6 L35.6 -22.6 Z', '#F48B2A', 2.2) + disc(30, -28.4, 2, INK, 0) + shape('M22 -26 C23 -20 28 -19 31 -21 C29 -25 25 -27 22 -26 Z', '#E2AA3B', 2)}</g>`,
+  cat: worn =>
+    (worn === true ? '' : box(-40, -40, 80, 9, 4.4, '#8D9BA9') + line('M-34 -37 L30 -37', '#DCE5EB', 2.6)) +
+    line('M9 25 C22 31 31 22 27 9', INK, 9.6) + line('M9 25 C22 31 31 22 27 9', '#3B4056', 4.4) +
+    line('M-13.6 -31 L-10.6 -2 M13.6 -31 L10.6 -2', INK, 13) + line('M-13.6 -31 L-10.6 -2 M13.6 -31 L10.6 -2', '#3B4056', 7.6) +
+    shape('M-12.4 -2 C-16 10 -15 22 -12 29 L-12 38 C-12 42 -3 42 -3 38 L-2.4 31 L2.4 31 L3 38 C3 42 12 42 12 38 L12 29 C15 22 16 10 12.4 -2 Z', '#3B4056') + flat('M-6.6 2 C-8.6 12 -7 24 0 27 C7 24 8.6 12 6.6 2 Z', '#F4F8FA') + box(-12, 35.6, 9.4, 6.4, 3, '#F4F8FA', 2.4) + box(2.6, 35.6, 9.4, 6.4, 3, '#F4F8FA', 2.4) +
+    box(-19, -39.4, 11, 10.6, 5, '#F4F8FA', 2.6) + box(8, -39.4, 11, 10.6, 5, '#F4F8FA', 2.6) +
+    shape('M-15.6 -14 L-16.6 -29 L-6.4 -23.6 L6.4 -23.6 L16.6 -29 L15.6 -14 C17.4 -3 9 3.4 0 3.4 C-9 3.4 -17.4 -3 -15.6 -14 Z', '#3B4056') + flat('M-13.6 -24 L-9.4 -21.4 L-13.2 -17.6 Z M13.6 -24 L9.4 -21.4 L13.2 -17.6 Z', '#FF9DB5') +
+    flat('M-7 -3.6 C-5 -7.6 5 -7.6 7 -3.6 C6.4 0.4 3 1.8 0 1.8 C-3 1.8 -6.4 0.4 -7 -3.6 Z', '#F4F8FA') + disc(-6.6, -11.6, 5, '#D8F04A', 2.2) + disc(6.6, -11.6, 5, '#D8F04A', 2.2) + flat('M-7.8 -11.6 C-7.8 -15.4 -5.4 -15.4 -5.4 -11.6 C-5.4 -7.8 -7.8 -7.8 -7.8 -11.6 Z M5.4 -11.6 C5.4 -15.4 7.8 -15.4 7.8 -11.6 C7.8 -7.8 5.4 -7.8 5.4 -11.6 Z', INK) + flat('M-2.2 -5.6 L2.2 -5.6 L0 -3 Z', '#FF7DB4') + line('M0 -2.6 L0 -1 M-3 -0.2 C-2 1 -0.6 0.6 0 -0.8 C0.6 0.6 2 1 3 -0.2', INK, 1.6) + line('M-12 -4.4 L-21 -6 M-12 -1.8 L-20 0.6 M12 -4.4 L21 -6 M12 -1.8 L20 0.6', INK, 1.8),
+  safe: worn =>
+    (worn === true ? wire('M30 14 L56 22', '#97A9B8', 2.4) : '') + box(-28, 27, 13, 8, 2, '#2E4A40') + box(15, 27, 13, 8, 2, '#2E4A40') + box(-35, -35, 70, 65, 7, '#5C8C79') +
+    flat('M20 -33.4 L28 -33.4 C31.6 -33.4 33.4 -31.6 33.4 -28 L33.4 23 C33.4 26.6 31.6 28.4 28 28.4 L-28 28.4 C-31.6 28.4 -33.4 26.6 -33.4 23 L-33.4 18 C2 24 24 12 20 -33.4 Z', '#3F6757') +
+    box(-26, -27, 52, 48, 4, '#6FA38E', 2.8) + line('M-22 -22.6 L8 -22.6 M-22 -22.6 L-22 8', '#A9D3C1', 2.8) + box(-31, -19, 7, 11, 2, '#E2AA3B', 2.4) + box(-31, 3, 7, 11, 2, '#E2AA3B', 2.4) +
+    disc(-5, -3, 13, '#F4F8FA') + ring(12, (i, a) => line(`M${r1(-5 + Math.cos(a) * 8.4)} ${r1(-3 + Math.sin(a) * 8.4)} L${r1(-5 + Math.cos(a) * 10.4)} ${r1(-3 + Math.sin(a) * 10.4)}`, INK, 1.7)) + disc(-5, -3, 5.6, '#FFD93B', 2.4) + line('M-5 -3 L-2.4 -7', INK, 2.4) +
+    line('M17 -14 L17 8', INK, 7.6) + line('M17 -14 L17 8', '#FFD93B', 2.8),
+  tool: () =>
+    `<g transform="rotate(-20 -14 0)">` + shape('M-18.4 6 L-18.4 -20 C-25 -24 -25.4 -34 -19 -38 L-19 -29 L-14 -26.6 L-9 -29 L-9 -38 C-2.6 -34 -3 -24 -9.6 -20 L-9.6 6 Z', '#C9D3DB') + flat('M-11.4 5 L-11.4 -21 C-8 -23.6 -6.4 -28 -7.4 -32.6 L-7.4 -27.6 L-14 -24.4 L-14 5 Z', '#97A9B8') + '</g>' +
+    `<g transform="rotate(16 16 0)">` + box(12, -24, 8, 32, 3, '#E2AA3B') + shape('M3 -35 L24 -35 C30 -35 32 -31 32 -27 L25 -25 L3 -23 Z', '#6C7A89') + line('M7 -31 L20 -31.4', '#B9C5CF', 2.6) + '</g>' + box(-4.4, -21, 8.8, 17, 3.4, '#FF9A2E') + box(-1.8, -6, 3.6, 12, 1, '#C9D3DB', 2.2) +
+    wire('M-21 4 L-21 -7 L21 -7 L21 4', '#6C7A89', 4) + shape('M-37 3 L37 3 L34 30 C33.6 33 32 34 29 34 L-29 34 C-32 34 -33.6 33 -34 30 Z', '#C8324A') + flat('M24 4.6 L35.2 4.6 L32.4 30 C32 32 31 32.4 29 32.4 L-29 32.4 C-31 32.4 -32 32 -32.4 30 L-33 26 C2 30 24 24 24 4.6 Z', '#96203A') +
+    box(-40, -1, 80, 10, 4, '#E04A62') + line('M-34 2.4 L20 2.4', '#FFB3BF', 2.6) + box(-7.4, 5, 14.8, 13, 2.5, '#FFD93B', 2.6) + line('M0 10 L0 13', INK, 2.8) + line('M-27 17 L-15 17 M15 17 L25 17', '#E9778B', 3)
+};
+
+// Where each copy of a part sits on a body 220 wide with the ground at 244. Everyone shares these sockets.
+// [layer, x, y, turn, size, mirrored, other drawing]
+const SOCKETS = {
+  arm: { hold: [-25, 16], at: [[72, 151, 121, -4, 0.98], [72, 69, 121, 4, 0.98, 1], [71, 150, 134, 50, 0.9], [71, 70, 134, -50, 0.9, 1], [70, 148, 152, 96, 0.84], [70, 72, 152, -96, 0.84, 1], [6, 138, 108, -34, 0.9], [6, 82, 108, 34, 0.9, 1]] },
+  door: { hold: [0, 0], at: [[76, 36, 160, -5, 0.96], [71, 141, 207, 3, 0.76], [71, 79, 208, -3, 0.76, 1], [62, 110, 145, 0, 0.86], [77, 186, 200, 6, 0.8], [7, 40, 112, -14, 0.8, 1], [7, 180, 112, 14, 0.8], [77, 28, 208, -6, 0.7]] },
+  bat: { hold: [0, 0], at: [[4, 61, 84, -12, 0.84], [3, 37, 98, -27, 0.8], [4, 160, 84, 12, 0.84], [3, 184, 98, 27, 0.8], [2, 110, 34, 0, 0.84], [2, 78, 40, -10, 0.8], [2, 143, 40, 10, 0.8], [1, 30, 60, -34, 0.76]] },
+  spring: { hold: [-37, 0], at: [[74, 147, 154, 3, 0.9], [51, 112, 58, -78, 0.78], [74, 73, 154, -3, 0.9, 1], [73, 142, 186, 26, 0.82], [73, 78, 186, -26, 0.82, 1], [51, 92, 60, 118, 0.7, 1], [73, 146, 126, -18, 0.84], [73, 74, 126, 18, 0.84, 1]] },
+  cactus: { hold: [0, 0], at: [[35, 110, 143, 0, 1.17, 0, 'coat'], [70, 60, 101, -18, 0.86, 0, 'ball'], [70, 160, 101, 18, 0.86, 0, 'ball'], [63, 110, 40, 0, 0.94, 0, 'ball'], [75, 74, 226, -8, 0.76, 0, 'ball'], [75, 148, 226, 8, 0.76, 0, 'ball'], [63, 110, 192, 0, 0.8, 0, 'ball'], [69, 40, 122, -30, 0.7, 0, 'ball']] },
+  crab: { hold: [0, 32], at: [[66, 110, 55, 0, 0.64], [75, 62, 119, -8, 0.56], [79, 150, 241, 0, 0.54], [75, 160, 119, 8, 0.56], [79, 70, 241, 0, 0.54], [67, 110, 186, 0, 0.56], [79, 110, 243, 0, 0.5], [5, 34, 90, -30, 0.5]] },
+  bump: { hold: [0, 0], at: [[61, 110, 187, 0, 1.08], [73, 110, 233, 0, 1.14], [62, 110, 113, 0, 0.98], [72, 110, 210, 0, 1.0], [65, 110, 95, 0, 0.72], [62, 110, 138, 0, 0.98], [62, 110, 162, 0, 0.98], [51, 110, 46, 0, 0.8]] },
+  saw: { hold: [0, 0], at: [[78, 184, 202, 0, 0.72], [78, 36, 204, 20, 0.72], [0, 110, 66, 8, 1.32], [5, 48, 106, 0, 0.74], [5, 172, 106, 14, 0.74], [63, 110, 146, 0, 0.66], [2, 158, 38, 0, 0.66], [2, 62, 38, 0, 0.66]] },
+  screw: { hold: [0, 36], at: [[50, 86, 62, -46, 0.8], [50, 104, 56, -24, 0.78], [50, 124, 56, -4, 0.78], [50, 136, 64, 20, 0.8], [29, 78, 168, -100, 0.7], [29, 142, 170, 70, 0.7], [50, 82, 78, -72, 0.7], [50, 138, 80, 42, 0.7]] },
+  open: { hold: [0, 36], at: [[4, 144, 106, 12, 0.96], [77, 84, 192, -118, 0.8], [51, 116, 62, -6, 0.8], [4, 76, 112, -20, 0.9, 1], [77, 134, 196, 112, 0.78], [2, 160, 120, 44, 0.8], [2, 60, 120, -44, 0.8, 1], [64, 110, 176, 0, 0.7]] },
+  boom: { hold: [0, 0], at: [[53, 110, 42, 0, 1.14, 0, 'horns'], [52, 110, 38, 0, 1.52, 0, 'horns'], [5, 46, 112, -76, 1.05, 0, 'horns'], [5, 174, 112, 76, 1.05, 0, 'horns'], [8, 60, 196, -128, 0.9, 0, 'horns'], [8, 160, 196, 128, 0.9, 0, 'horns'], [63, 110, 152, 0, 0.7, 0, 'horns'], [51, 110, 30, 0, 1.8, 0, 'horns']] },
+  tire: { hold: [0, 0], at: [[57, 110, 105, 0, 0.98, 0, 'belt'], [59, 110, 171, 0, 0.98, 0, 'belt'], [58, 110, 137, 0, 0.98, 0, 'belt'], [63, 110, 46, 0, 0.74, 0, 'belt'], [28, 110, 206, 0, 0.8, 0, 'belt'], [63, 110, 28, 0, 0.62, 0, 'belt'], [28, 110, 226, 0, 0.8, 0, 'belt'], [59, 110, 190, 0, 0.98, 0, 'belt']] },
+  clock: { hold: [0, 0], at: [[60, 110, 147, 0, 0.7], [54, 64, 66, -16, 0.66, 1], [54, 156, 64, 16, 0.66], [60, 110, 178, 0, 0.6], [77, 48, 196, -8, 0.62, 1], [77, 172, 196, 8, 0.62], [63, 110, 26, 0, 0.62], [77, 110, 222, 0, 0.6]] },
+  cat: { hold: [0, -34], at: [[77.5, 61, 168, 4, 0.82, 0, 'cling'], [77.5, 160, 168, -4, 0.82, 1, 'cling'], [54, 76, 38, -8, 0.7, 0, 'cling'], [77.5, 110, 176, 0, 0.76, 0, 'cling'], [77.5, 34, 128, 10, 0.72, 0, 'cling'], [77.5, 188, 128, -10, 0.72, 1, 'cling'], [54, 146, 38, 8, 0.7, 1, 'cling'], [77.5, 110, 120, 0, 0.7, 0, 'cling']] },
+  safe: { hold: [0, 35], at: [[8, 40, 243, -3, 0.8, 0, 'chained'], [8, 180, 243, 3, 0.8, 1, 'chained'], [6, 110, 90, 0, 1.06], [8, 28, 190, -5, 0.66], [8, 192, 190, 5, 0.66], [60, 110, 176, 0, 0.6], [6, 60, 100, -12, 0.8], [6, 160, 100, 12, 0.8]] },
+  tool: { hold: [0, 34], at: [[80, 110, 247, 0, 0.66], [80, 66, 247, -3, 0.58], [80, 154, 247, 3, 0.58, 1], [63, 110, 54, 0, 0.62], [77, 34, 184, -6, 0.6], [77, 188, 184, 6, 0.6, 1], [80, 26, 247, 0, 0.54], [80, 194, 247, 0, 0.54, 1]] }
+};
+// Some parts look different once they are on a robot. The number is how far the drawing reaches, for the ring around a new part.
+const WORN = { ball: [PART_ART.ball, 27], coat: [() => PART_ART.cactus(true), 40], horns: [() => PART_ART.boom(true), 40], belt: [PART_ART.belt, 50], cling: [() => PART_ART.cat(true), 40], chained: [() => PART_ART.safe(true), 38] };
+const SHIELD_ARM = [[134, 188, 184, 202], [86, 190, 36, 204]];
+
+// Eyes. a and b are the two eye centres, k is the look of the lamp behind them.
+const eyes = (ax, ay, bx, by, r, k, mood) => {
+  const both = f => f(ax, ay, -1) + f(bx, by, 1);
+  if (mood === 'out') return both((x, y) => line(`M${x - r * 0.62} ${y - r * 0.62} L${x + r * 0.62} ${y + r * 0.62} M${x + r * 0.62} ${y - r * 0.62} L${x - r * 0.62} ${y + r * 0.62}`, k.line, 4));
+  if (mood === 'ouch') return both((x, y, d) => line(`M${x + d * r * 0.55} ${y - r * 0.62} L${x - d * r * 0.55} ${y} L${x + d * r * 0.55} ${y + r * 0.62}`, k.line, 4));
+  if (mood === 'glad') return both((x, y) => line(`M${x - r * 0.75} ${y + r * 0.3} C${x - r * 0.5} ${y - r * 0.75} ${x + r * 0.5} ${y - r * 0.75} ${x + r * 0.75} ${y + r * 0.3}`, k.line, 4));
+  const look = k.slit ? '' : both((x, y) => disc(x + r * 0.3, y + r * 0.1, r * 0.42, INK, 0) + disc(x + r * 0.16, y - r * 0.14, r * 0.14, '#FFFFFF', 0));
+  if (k.slit) { const t = mood === 'mad' ? 0.55 : 0.3; return both((x, y, d) => flat(`M${x - r} ${r1(y - r * (d < 0 ? 0.62 : 0.62 - t * 2 + 0.3))} L${x + r} ${r1(y - r * (d < 0 ? 0.62 - t * 2 + 0.3 : 0.62))} L${x + r * 0.8} ${y + r * 0.62} L${x - r * 0.8} ${y + r * 0.62} Z`, k.lamp)); }
+  const lid = mood === 'mad' ? both((x, y, d) => shape(`M${x - r - 1.5} ${y - r - 1} L${x + r + 1.5} ${y - r - 1} L${x + r + 1.5} ${r1(y - (d < 0 ? 0.05 : 0.6) * r)} L${x - r - 1.5} ${r1(y - (d < 0 ? 0.6 : 0.05) * r)} Z`, k.lid, 2.6)) : '';
+  return both((x, y) => disc(x, y, r, k.lamp)) + look + lid;
+};
+
+const hose = (side, color, dark) => { const m = side < 0 ? 'translate(220 0) scale(-1 1)' : ''; return `<g${m ? ` transform="${m}"` : ''}>` + wire('M148 122 C166 122 176 138 170 160', color, 8) + line('M157 126 L161 117 M166 134 L174 129 M168 146 L177 146', dark, 2.4) + shape('M160 160 L180 160 L182 170 L177 180 L173 170 L167 170 L163 180 L158 170 Z', '#6C7A89', 2.8) + '</g>'; };
+const leg = (x, color, dark, foot, w = 15) => box(x - w / 2, 178, w, 50, 4, color) + line(`M${x - w / 2 + 2} 194 L${x + w / 2 - 2} 194 M${x - w / 2 + 2} 204 L${x + w / 2 - 2} 204 M${x - w / 2 + 2} 214 L${x + w / 2 - 2} 214`, dark, 2.4) + shape(`M${x - 17} 244 C${x - 18} 230 ${x - 11} 224 ${x} 224 L${x + 4} 224 C${x + 15} 225 ${x + 21} 232 ${x + 21} 244 Z`, foot);
+
+const BODIES = {
+  // A washing machine with headlamps for eyes.
+  you: {
+    legs: () => leg(90, '#AEBBC6', '#7D8C9A', '#2F6FED') + leg(130, '#AEBBC6', '#7D8C9A', '#2F6FED'),
+    hose: ['#AEBBC6', '#7D8C9A'],
+    torso: () => box(71, 102, 78, 84, 13, '#FBFCFC') + flat('M134 103.6 L137 103.6 C144 103.6 147.4 108 147.4 114 L147.4 174 C147.4 181 143 184.4 137 184.4 L84 184.4 C78 184.4 74 182 73 177 C92 182 128 182 132 172 C135 160 135 120 134 103.6 Z', '#CFDAE1') +
+      line('M72 121 L148 121', INK, 2.4) + disc(83, 112, 4, '#2F6FED', 2.2) + disc(95, 112, 4, '#FFE14D', 2.2) + box(107, 108, 33, 8, 3, '#22304A', 2.2) + line('M111 112 L119 112 M123 112 L128 112', '#7FE0C2', 2.4) +
+      disc(110, 152, 25, '#AEBBC6') + disc(110, 152, 17.5, '#57B7E8') + flat('M93.6 154 C99 149 104 159 110 154 C116 149 121 158 126.4 153 C126 163 119 168.4 110 168.4 C101 168.4 94 163 93.6 154 Z', '#2383C4') + line('M99 146 C101 141.6 105 139.6 109 139.4', '#FFFFFF', 3.4) + disc(117, 160, 2.4, '#D7F3FB', 0) + disc(106, 162, 1.8, '#D7F3FB', 0),
+    head: () => box(99, 90, 22, 14, 3, '#7D8C9A') + line('M100 97 L120 97', INK, 2) + box(72, 64, 9, 18, 4, '#2F6FED') + box(139, 64, 9, 18, 4, '#2F6FED') + box(79, 49, 62, 45, 15, '#FBFCFC') + flat('M128 50.6 C136 51 139.4 56 139.4 64 L139.4 79 C139.4 87 135 92.4 126 92.4 L94 92.4 C88 92.4 84 90.6 82 87 C100 90 122 90 127 83 C130 76 130 60 128 50.6 Z', '#CFDAE1'),
+    face: mood => eyes(97, 69, 124, 69, 10.5, { lamp: '#FFE98A', line: INK, lid: '#AEBBC6' }, mood) + (mood === 'glad' ? shape('M101 82 L119 82 C118 89 102 89 101 82 Z', '#EE3B32', 2.4) : mood === 'out' || mood === 'ouch' ? line('M102 86 C105 82 108 88 111 84 C114 81 116 87 119 84', INK, 2.6) : mood === 'mad' ? line('M102 86 L119 84', INK, 2.8) : line('M103 84 C107 88 114 88 118 84', INK, 2.6))
+  },
+  // Easy: a dented bin with a bean tin for a head, lid still hanging on.
+  oops: {
+    legs: () => leg(92, '#C98AA6', '#8E5470', '#7B4A63', 12) + leg(128, '#C98AA6', '#8E5470', '#7B4A63', 12),
+    hose: ['#C98AA6', '#8E5470'],
+    torso: () => shape('M73 108 L147 108 L141 180 C140 186 137 188 132 188 L88 188 C83 188 80 186 79 180 Z', '#F08DB2') + flat('M128 110 L145.4 110 L139.6 180 C139 185 136 186.4 132 186.4 L110 186.4 C124 178 129 150 128 110 Z', '#CE6791') +
+      line('M90 122 L93 178 M104 122 L105 180 M118 122 L117 180 M131 122 L128 178', '#A84B74', 3) + box(68, 100, 84, 12, 5, '#FFC3D8') + shape('M96 140 L108 134 L113 143 L104 151 L95 148 Z', '#CE6791', 2.4),
+    head: () => box(101, 88, 18, 14, 3, '#8E5470') + shape('M84 54 C72 46 66 30 76 24 C84 20 98 36 102 50 Z', '#E3EAEF') + line('M79 32 C82 30 90 40 93 48', '#9FB0BE', 2.6) + box(82, 50, 56, 44, 5, '#E3EAEF') + shape('M82 60 L138 60 L138 88 L82 88 Z', '#FFF3C9', 2.4) + flat('M126 61.4 L136.6 61.4 L136.6 86.6 L122 86.6 C126 80 127 70 126 61.4 Z', '#EBCF8B') + line('M83 55 L137 55', '#9FB0BE', 2.4),
+    face: mood => mood === 'dizzy' ? disc(97, 71, 11.5, '#FFFFFF') + disc(124, 73, 8.5, '#FFFFFF') + line('M97 71 C97 68.4 101 68.6 101 71.6 C101 76 93 76 92.6 71 C92.2 64.8 103.6 63.6 104.6 70.6', INK, 2.4) + line('M124 73 C124 71 127.2 71.2 127.2 73.6 C127.2 77 121 77 120.6 73 C120.4 68.6 127.4 67.4 129.6 71', INK, 2.2) + shape('M104 83.6 C108 80.6 115 80.6 119 84 C119 89.4 104.6 89.6 104 83.6 Z', '#EE3B32', 2.4) +
+      [[70, 44, 1], [110, 33, 1.2], [148, 46, 0.95]].map(q => put(q[0], q[1], q[0], q[2], shape('M0 -8 L2.4 -2.8 L8 -2.2 L3.8 1.6 L5 7.2 L0 4.3 L-5 7.2 L-3.8 1.6 L-8 -2.2 L-2.4 -2.8 Z', '#FFD93B', 2.4))).join('')
+      : mood === 'ok' || mood === 'mad' ? disc(97, 71, 11.5, '#FFFFFF') + disc(124, 73, 7.5, '#FFFFFF') + disc(100, 73, 4.4, INK, 0) + disc(126, 74, 3.4, INK, 0) + (mood === 'mad' ? line('M86 60 L104 65 M131 63 L118 66', INK, 4) : line('M88 56 C92 53 98 53 102 55', INK, 2.8)) + line(mood === 'mad' ? 'M105 86 L122 84' : 'M104 84 C108 88 113 82 119 85', INK, 2.8) : eyes(97, 71, 124, 72, 10, { lamp: '#FFFFFF', line: INK, lid: '#FFF3C9' }, mood) + (mood === 'glad' ? shape('M103 81 L119 81 C118 89 104 89 103 81 Z', '#EE3B32', 2.4) : line('M103 85 C107 81 112 88 118 84', INK, 2.8))
+  },
+  // Normal: a fridge with a television for a head.
+  doubt: {
+    legs: () => leg(89, '#7E6A94', '#4B3B5E', '#33263F', 18) + leg(131, '#7E6A94', '#4B3B5E', '#33263F', 18),
+    hose: ['#7E6A94', '#4B3B5E'],
+    torso: () => box(69, 100, 82, 88, 7, '#6F4E8C') + flat('M136 101.6 L145 101.6 C148 101.6 149.4 103 149.4 106 L149.4 182 C149.4 185 148 186.4 145 186.4 L76 186.4 C73.6 186.4 72 185.6 71 183 C96 184 130 184 134 176 C137 160 137 120 136 101.6 Z', '#503667') +
+      line('M70 126 L150 126', INK, 3) + box(77, 106, 5.5, 15, 2.6, '#DCE5EB', 2.2) + box(77, 132, 5.5, 28, 2.6, '#DCE5EB', 2.2) + shape('M108 112 L111 106 L114 112 L120 113 L115.6 117 L117 123 L111 120 L105 123 L106.4 117 L102 113 Z', '#FFE14D', 2) + shape('M112 142 L132 139 L134 157 L114 160 Z', '#F2F0E6', 2.2) + line('M117 147 L128 145.4 M118 152 L126 151', INK, 2.2) + disc(122, 139, 2.6, '#EE3B32', 1.8),
+    head: () => line('M104 48 L88 24 M116 48 L136 22', INK, 6) + line('M104 48 L88 24 M116 48 L136 22', '#DCE5EB', 2) + disc(88, 23, 4, '#EE3B32', 2.4) + disc(136, 21, 4, '#EE3B32', 2.4) + box(98, 90, 24, 12, 3, '#4B3B5E') + box(74, 47, 72, 48, 9, '#6F4E8C') + flat('M136 48.6 L138 48.6 C142 48.6 144.4 51 144.4 55 L144.4 86 C144.4 91 142 93.4 137 93.4 L82 93.4 C79 93.4 77 92 76 90 C96 91.6 130 92 134 86 C137 78 137 60 136 48.6 Z', '#503667') + box(80, 53, 48, 36, 10, '#1F1730') + disc(137, 62, 3.6, '#FFE14D', 2) + disc(137, 73, 3.6, '#DCE5EB', 2) + line('M134 82 L140 82 M134 86 L140 86', INK, 2),
+    face: mood => mood === 'wait' ? [92, 104, 116].map((x, i) => disc(x, 71, 4.4 - i * 0.3, i < 2 ? '#FFC04D' : '#8A6A35', 0)).join('') :
+      mood === 'ok' ? flat('M85 67 L101 67 L99.6 74 L86.4 74 Z', '#FFC04D') + disc(96.6, 70.6, 2.6, '#1F1730', 0) + disc(115.4, 69, 7.6, '#FFC04D', 0) + disc(117.8, 70.4, 3, '#1F1730', 0) + line('M108.6 59.4 C112 56.6 118 56.6 122 59.6 M86 62.6 L100 63.8', '#FFC04D', 2.8) + line('M97 83.4 C100 80.6 103 85 106.4 82.6 C109 80.8 111 82 113 80.4', '#FFC04D', 2.8) :
+      eyes(93, 68, 115, 68, 8.6, { slit: 1, lamp: '#FF5C4D', line: '#FF5C4D' }, mood) + line(mood === 'glad' ? 'M94 79 C98 85 110 85 114 79' : mood === 'mad' ? 'M94 82 L99 79 L104 82 L109 79 L114 82' : mood === 'ok' ? 'M96 82 C101 78 107 78 112 82' : 'M95 81 C98 78 102 84 106 81 C109 78 111 83 114 81', '#FF5C4D', 3)
+  },
+  // Hard: a furnace in a welding mask.
+  regret: {
+    legs: () => leg(87, '#4A5061', '#262A36', '#1F222D', 22) + leg(133, '#4A5061', '#262A36', '#1F222D', 22),
+    hose: ['#4A5061', '#262A36'],
+    torso: () => box(70, 76, 14, 34, 3, '#4A5061') + box(136, 76, 14, 34, 3, '#4A5061') + box(66, 72, 22, 9, 3, '#6A7186') + box(132, 72, 22, 9, 3, '#6A7186') +
+      shape('M62 112 C62 102 70 98 82 98 L138 98 C150 98 158 102 158 112 L152 180 C151 186 148 188 143 188 L77 188 C72 188 69 186 68 180 Z', '#3A3F50') + flat('M140 99.6 C150 100 156.4 104 156.4 112 L150.6 180 C150 185 147 186.4 143 186.4 L96 186.4 C124 184 140 160 140 99.6 Z', '#282C3A') +
+      box(84, 122, 52, 48, 8, '#15171F') + flat('M89 128 L131 128 L131 134 L89 134 Z M89 140 L131 140 L131 146 L89 146 Z M89 152 L131 152 L131 158 L89 158 Z', '#FF7A2B') + flat('M96 128 L118 128 L114 134 L100 134 Z M94 140 L122 140 L118 146 L98 146 Z M96 152 L116 152 L112 158 L100 158 Z', '#FFD34D') + line('M88 165 L132 165', '#FF7A2B', 3) +
+      [[73, 112], [147, 112], [76, 146], [144, 146], [79, 178], [141, 178]].map(p => disc(p[0], p[1], 2.4, '#8D95AB', 0)).join(''),
+    head: () => shape('M80 60 C80 46 92 40 110 40 C128 40 140 46 140 60 L139 80 C137 92 126 100 110 100 C94 100 83 92 81 80 Z', '#565D72') + flat('M122 42 C134 45 138.4 51 138.4 60 L137.4 80 C135.6 90.6 125.6 98.4 111 98.4 C124 90 128 66 122 42 Z', '#3A3F50') + shape('M85 58 L135 58 L133 77 L87 77 Z', '#15171F') + line('M100 86 L100 93 M107 87 L107 95 M114 87 L114 95 M121 86 L121 93', INK, 2.8) + disc(86, 52, 2, '#8D95AB', 0) + disc(134, 52, 2, '#8D95AB', 0),
+    face: mood => mood === 'ok' ? flat('M89 71.4 L105.4 62.6 L105.4 69.6 L91 74.6 Z M131 71.4 L114.6 62.6 L114.6 69.6 L129 74.6 Z', '#FF8A2B') + flat('M95 70.6 L103.4 66 L103.4 68.6 L96 71.4 Z M125 70.6 L116.6 66 L116.6 68.6 L124 71.4 Z', '#FFD34D') + shape('M92.6 77 C90 82 88.6 84.6 88.6 87 C88.6 92 96.8 92 96.8 87 C96.8 84.6 95.2 82 92.6 77 Z', '#FF9A2E', 2.2) + flat('M92 82 C91 84 90.8 85.4 91 87 L92.8 87 Z', '#FFE98A') :
+      eyes(98, 67.6, 122, 67.6, 8, { slit: 1, lamp: '#FF8A2B', line: '#FFB02B' }, mood)
+  }
+};
+
+// The whole robot. wears = {arm: 2, ...}. fresh and spot name a part to point out, and fresh can name two.
+const robotArt = (who, wears, o = {}) => {
+  const b = BODIES[who], layers = [], add = (z, art) => layers.push([z, art]), mood = o.mood || 'ok', marks = [];
+  add(10, b.legs()); add(30, b.torso()); add(55, b.head()); add(60, `<g class="face">${b.face(mood)}</g>`);
+  if (!(wears.arm > 0)) add(68, hose(1, ...b.hose)); if (!(wears.arm > 1)) add(68, hose(-1, ...b.hose));
+  for (const id of Object.keys(SOCKETS)) {
+    const s = SOCKETS[id], n = wears[id] || 0;
+    for (let i = 0; i < n; i++) {
+      const [z, x, y, turn, size, flip, other] = s.at[i % s.at.length], again = Math.floor(i / s.at.length) * 7;
+      const art = other ? WORN[other][0]() : PART_ART[id](i);
+      const [hx, hy] = s.hold, inner = `<g transform="translate(${-hx} ${-hy})">${art}</g>`;
+      if (id === 'saw' && i < 2) add(z - 1, line(`M${SHIELD_ARM[i][0]} ${SHIELD_ARM[i][1]} L${SHIELD_ARM[i][2]} ${SHIELD_ARM[i][3]}`, INK, 11) + line(`M${SHIELD_ARM[i][0]} ${SHIELD_ARM[i][1]} L${SHIELD_ARM[i][2]} ${SHIELD_ARM[i][3]}`, '#6C7A89', 6));
+      add(z + i * 0.01, put(x + again, y - again, turn, size, inner, flip));
+      if (([].concat(o.fresh || []).includes(id) && i === n - 1) || o.spot === id) { // centre of the drawing, for a marker
+        const a = turn * Math.PI / 180, cx = -hx * size * (flip ? -1 : 1), cy = -hy * size;
+        marks.push([r1(x + again + cx * Math.cos(a) - cy * Math.sin(a)), r1(y - again + cx * Math.sin(a) + cy * Math.cos(a)), r1((other ? WORN[other][1] : 38) * size + 5)]);
+      }
+    }
+  }
+  layers.sort((p, q) => p[0] - q[0]);
+  return layers.map(l => l[1]).join('') + marks.map(m => `<circle cx="${m[0]}" cy="${m[1]}" r="${m[2]}" fill="none" stroke="#FFFFFF" stroke-width="7"/><circle cx="${m[0]}" cy="${m[1]}" r="${m[2]}" fill="none" stroke="${o.spot ? '#EE3B32' : '#2F6FED'}" stroke-width="3.4" stroke-dasharray="7 6" stroke-linecap="round"/>`).join('');
+};
+// The yard. One drawing, two sets of paint.
+const PAINT = {
+  day: { sky: '#7FD3DA', ray: '#93DDE2', orb: '#C6F0EE', far: '#5DBAC5', near: '#3C9DAC', deep: '#2F8797', dirt: '#EE8F5E', dirt2: '#D97744', dots: '#6CC6CF' },
+  night: { sky: '#2B5C7A', ray: '#326787', orb: '#5F96AE', far: '#234D68', near: '#1B3F57', deep: '#153349', dirt: '#6E4854', dirt2: '#5B3A46', dots: '#24506C' }
+};
+const car = (x, y, c, d, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 26 L2 12 C3 8 6 7 10 7 L20 6 L30 -6 C32 -8 34 -9 38 -9 L62 -9 C66 -9 69 -8 71 -5 L80 6 L94 8 C99 9 101 12 101 16 L101 26 Z" fill="${c}"/><path d="M28 5 L36 -4 L48 -4 L48 5 Z M53 5 L53 -4 L63 -4 L70 5 Z" fill="${d}"/><path d="M14 26 A9 9 0 0 1 32 26 Z M70 26 A9 9 0 0 1 88 26 Z" fill="${d}"/></g>`;
+const tyre = (x, y, r, c, d) => disc(x, y, r, c, 0) + disc(x, y, r * 0.45, d, 0);
+const yard = p => {
+  let rays = ''; for (let i = 0; i < 18; i += 2) { const a = Math.PI + i / 18 * Math.PI, b = Math.PI + (i + 1) / 18 * Math.PI; rays += `M400 300 L${r1(400 + Math.cos(a) * 700)} ${r1(300 + Math.sin(a) * 700)} L${r1(400 + Math.cos(b) * 700)} ${r1(300 + Math.sin(b) * 700)} Z `; }
+  return `<svg viewBox="0 0 800 340" preserveAspectRatio="xMidYMax slice" width="100%" height="100%" aria-hidden="true" focusable="false"><rect y="-400" width="800" height="740" fill="${p.sky}"/>${flat(rays, p.ray)}${disc(400, 190, 118, p.orb, 0)}` +
+    (p === PAINT.night ? [[212, 40], [262, 96], [318, 30], [498, 52], [560, 24], [604, 88], [120, 70], [690, 50], [176, 118]].map((q, i) => disc(q[0], q[1], i % 3 ? 2 : 3, '#CFE6F0', 0)).join('') : '') +
+    // far heap and its crane
+    flat('M0 300 L0 196 L34 190 L46 168 L78 172 L92 150 L122 146 L140 122 L172 128 L186 152 L214 156 L228 182 L262 190 L276 214 L322 224 L338 246 L372 252 L380 262 L430 262 L444 246 L470 240 L486 214 L528 206 L546 180 L574 176 L588 148 L618 142 L634 116 L664 122 L680 150 L712 156 L726 184 L760 190 L800 200 L800 300 Z', p.far) +
+    line('M556 178 L556 40 M570 178 L570 40 M556 60 L570 76 L556 92 L570 108 L556 124 L570 140 L556 156 M470 46 L640 46 M470 46 L563 26 L640 46 M492 46 L492 92', p.far, 5) + flat('M480 92 L504 92 L508 106 L476 106 Z', p.far) + line('M152 124 L146 84 M152 100 L166 92', p.far, 5) +
+    car(196, 150, p.far, p.sky, 0.72) + car(604, 118, p.far, p.sky, 0.7) +
+    // near heap
+    flat('M0 300 L0 236 L60 226 L84 206 L128 202 L150 216 L196 220 L212 244 L262 250 L282 272 L330 278 L346 300 Z M800 300 L800 230 L742 222 L720 200 L676 204 L654 222 L606 224 L590 246 L544 252 L524 272 L474 280 L456 300 Z', p.near) +
+    car(172, 212, p.near, p.deep, 1) + car(544, 214, p.near, p.deep, 1) + car(60, 184, p.near, p.deep, 1.05) + car(652, 176, p.near, p.deep, 1.05) +
+    tyre(300, 276, 17, p.near, p.deep) + tyre(326, 284, 12, p.near, p.deep) + tyre(504, 278, 16, p.near, p.deep) + tyre(478, 286, 11, p.near, p.deep) + tyre(148, 208, 14, p.near, p.deep) + tyre(664, 210, 13, p.near, p.deep) +
+    flat('M0 300 L0 270 C100 262 240 284 400 284 C560 284 700 262 800 270 L800 300 Z', p.deep) +
+    // dirt
+    `<rect y="296" width="800" height="46" fill="${p.dirt}"/>` + line('M-5 296 L805 296', INK, 3.5) + flat('M0 298 L800 298 L800 303 C600 306 200 306 0 303 Z', p.dirt2) +
+    flat('M214 318 l12 -3 l10 4 l-9 4 z M386 330 l9 -3 l8 3 l-7 3 z M566 320 l11 -3 l9 3 l-8 4 z M330 312 l7 -2 l6 2 l-6 3 z M480 328 l7 -2 l6 2 l-6 3 z M110 326 l12 -3 l10 4 l-9 4 z M690 324 l12 -3 l10 4 l-9 4 z', p.dirt2) + '</svg>';
+};
+
+// The crusher stands between the robots. jaw 0 is open, 1 is shut. Each cube is a part you crushed.
+const PART_COLOR = { arm: '#FFC22E', door: '#36A3E8', bat: '#8268F0', spring: '#EE3B32', cactus: '#3FA653', crab: '#FF8A3A', bump: '#DCE5EB', saw: '#BE6129', screw: '#E2AA3B', open: '#17A999', boom: '#FFE3A8', tire: '#4B5263', clock: '#C47A45', cat: '#3B4056', safe: '#5C8C79', tool: '#C8324A' };
+const cube = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">` + shape('M-9 -7 L9 -7 L9 8 L-9 8 Z', c, 2.4) + shape('M-9 -7 L-5 -12 L13 -12 L9 -7 Z', '#FFFFFF', 2.4) + flat('M-7.8 -7.6 L-4.6 -10.8 L10.6 -10.8 L8.4 -7.6 Z', c, 0.55) + shape('M9 -7 L13 -12 L13 3 L9 8 Z', c, 2.4) + flat('M10 -6.6 L12 -9.4 L12 2.4 L10 5.4 Z', INK, 0.3) + line('M-5 -3 L1 1 M4 -3 L-1 4', INK, 1.8) + '</g>';
+const stripes = (x, y, w, h) => { let d = ''; for (let i = x; i < x + w - 4; i += 16) d += `M${i} ${y + h} L${i + 8} ${y} L${Math.min(i + 16, x + w)} ${y} L${Math.min(i + 8, x + w)} ${y + h} Z `; return flat(d, INK); };
+const crusherArt = (cubes, art, flatOut) => `<svg viewBox="0 0 140 214" aria-hidden="true" focusable="false" width="100%" height="100%">` +
+  box(24, 26, 13, 160, 2, '#8D9BA9') + box(103, 26, 13, 160, 2, '#8D9BA9') + line('M30.5 44 L30.5 170 M109.5 44 L109.5 170', '#C9D3DB', 2.4) +
+  (art ? `<g class="victim" transform="translate(70 ${flatOut ? 160 : 136}) scale(${flatOut ? '.8 .24' : '.62'})">${art}</g>` : '') +
+  `<g class="jaw">` + box(62, -50, 16, 126, 2, '#C9D3DB') + line('M67 -46 L67 70', '#FFFFFF', 2.4) + box(32, 72, 76, 20, 4, '#6C7A89') + line('M39 78 L101 78', '#9FB0BE', 2.6) + flat('M38 92 L44 98 L50 92 L56 98 L62 92 L68 98 L74 92 L80 98 L86 92 L92 98 L98 92 L102 92 L102 90 L38 90 Z', '#6C7A89') + line('M38 92 L44 98 L50 92 L56 98 L62 92 L68 98 L74 92 L80 98 L86 92 L92 98 L98 92', INK, 3) + `</g>` +
+  box(12, 6, 116, 26, 5, '#FFD93B') + stripes(16, 9.5, 108, 19) + box(12, 6, 116, 26, 5, 'none') +
+  box(18, 168, 104, 26, 5, '#6C7A89') + line('M26 176 L114 176', '#9FB0BE', 2.6) + box(8, 190, 124, 14, 4, '#4B5766') +
+  cubes.slice(0, 12).map((id, i) => { const row = i < 5 ? 0 : i < 9 ? 1 : 2, col = row === 0 ? i : row === 1 ? i - 5 : i - 9; return cube(22 + col * 23 + row * 11, 204 - row * 15, PART_COLOR[id], 0.98); }).join('') + '</svg>';
+// The yard magnet hangs on a cable from high up. With a part, that part hangs from its tips.
+const magnetArt = part => `<svg viewBox="0 0 100 124" aria-hidden="true" focusable="false">` + wire('M50 -260 L50 14', '#6C7A89', 3) + disc(50, 15, 7, '#6C7A89') +
+  shape('M10 84 L10 60 C10 6 90 6 90 60 L90 84 L65 84 L65 60 C65 39 35 39 35 60 L35 84 Z', '#EE3B32') + flat('M66 25 C80 31 88.4 43 88.4 60 L88.4 82.4 L78 82.4 L78 60 C78 44 75 33 66 25 Z', '#B81F24') + line('M18 60 C18 42 26 31 38 26', '#FFB3AA', 4) +
+  shape('M10 84 L35 84 L35 104 L10 104 Z', '#DCE5EB') + shape('M65 84 L90 84 L90 104 L65 104 Z', '#DCE5EB') + flat('M27 85.6 L33.4 85.6 L33.4 102.4 L27 102.4 Z M82 85.6 L88.4 85.6 L88.4 102.4 L82 102.4 Z', '#97A9B8') +
+  (part ? `<g class="load" transform="translate(50 136)">${PART_ART[part]()}</g>` : '') + '</svg>';
+/* ART END */
+
+const $ = id => document.getElementById(id);
+const PARTS = {
+  arm: { name: 'Heavy Arm', many: 'Heavy Arms', does: '1 more hit.', take: 'You hit 1 harder.', full: 'Every blow does 1 more damage.', two: 'With two, 2 more.' },
+  door: { name: 'Door Panel', many: 'Door Panels', does: '1 block and 2 more health.', take: '1 block and 2 health for you.', full: 'Takes 1 off every blow against it, and adds 2 health. A blow still does at least 1.', two: 'With two, 2 off every blow and 4 health.' },
+  bat: { name: 'Spare Battery', many: 'Spare Batteries', does: '5 more health.', take: '5 more health for you.', full: 'Adds 5 health.', two: 'With two, 10 more health.' },
+  spring: { name: 'Spring Fist', many: 'Spring Fists', does: 'First blow of each bout does double.', take: 'Your next blow does double.', full: 'Its first blow of each bout does double damage.', two: 'A second one doubles its second blow too.', again: 'With two, the second blow doubles too.' },
+  cactus: { name: 'Cactus Coat', many: 'Cactus Coats', does: 'Whoever hurts it loses 1. Adds 1 health.', take: 'Whoever hurts you loses 1.', full: 'Whoever hurts it loses 1 health. It also adds 1 health.', two: 'With two, they lose 2.' },
+  crab: { name: 'Repair Crab', many: 'Repair Crabs', does: 'Heals 1 after each of its own blows.', take: 'Heals you 1 after your blows.', full: 'Heals 1 health after each of its own blows, never above full.', two: 'With two, it heals 2.' },
+  bump: { name: 'Bumper', many: 'Bumpers', does: 'First blow against it does nothing.', take: 'Stops the next blow at you.', full: 'The first blow against it in each bout does nothing.', two: 'A second one stops the second blow too.', again: 'With two, the second blow does nothing too.' },
+  saw: { name: 'Rusty Saw', many: 'Rusty Saws', does: '2 more hit, but each swing costs it 1 health.', take: '2 more hit. Costs you 1 a swing.', full: 'Every blow does 2 more damage, but every swing costs it 1 health.', two: 'With two, 4 more damage and it costs 2.' },
+  screw: { name: 'Loose Screw', many: 'Loose Screws', does: '1 more hit each time a blow hurts it, up to 3.', take: '1 more hit each time a blow hurts you.', full: 'Hits 1 harder each time a blow hurts it, up to 3 harder. Cactus pricks and saws do not count. It calms down after the bout.', two: 'With two, 2 harder each time, up to 6.' },
+  open: { name: 'Can Opener', many: 'Can Openers', does: 'Ignores 2 block. First blow does 2 more.', take: 'Ignores 2 block. Next blow does 2 more.', full: 'Ignores 2 block, and its first blow of each bout does 2 more.', two: 'A second one ignores 2 more block and adds 2 more.' },
+  boom: { name: 'Boomerang', many: 'Boomerangs', does: '2 more hit. It swaps sides after every bout.', take: 'You hit 2 harder.', full: 'Every blow does 2 more damage. After every bout it flies over to the other robot.', two: 'With two, 4 more damage.' },
+  tire: { name: 'Spare Tire', many: 'Spare Tires', does: 'No blow does more than 6 to it.', take: 'No blow does more than 6 to you.', full: 'No single blow does more than 6 damage to it.', two: 'With two, no more than 5.', again: 'With two, no blow does more than 5 to it.' },
+  clock: { name: 'Cuckoo Clock', many: 'Cuckoo Clocks', does: 'Every third blow does double.', take: 'Every third blow of yours does double.', full: 'Its third, sixth and ninth blow of a bout do double damage.', two: 'With two, they do triple.', again: 'With two, every third blow does triple.' },
+  cat: { name: 'Stray Cat', many: 'Stray Cats', does: 'Once a bout it hangs on with 1 health.', take: 'Once, you hang on with 1 health.', full: 'The first time it would drop in a bout, it hangs on with 1 health.', two: 'With two, it does that twice.', again: 'With two, it hangs on twice a bout.' },
+  safe: { name: 'Old Safe', many: 'Old Safes', does: '9 more health, but 1 less hit.', take: '9 more health for you, but 1 less hit.', full: 'Adds 9 health, but every blow does 1 less damage. A blow still does at least 1.', two: 'With two, 18 health and 2 less hit.' },
+  tool: { name: 'Toolbox', many: 'Toolboxes', does: '1 more health for each kind of part it wears.', take: '1 more health for each kind you wear.', full: 'Adds 1 health for each kind of part the robot wears, the Toolbox too.', two: 'With two, 2 health for each kind.' }
+};
+const LEVEL_IDS = ['easy', 'normal', 'hard'];
+/* The three rivals. trait and way say how they fight, in short and in full. The rest is what they say: hello on the first turn of a run, before each of the four bouts,
+   hurt after each bout they lose but the last, gone each time the magnet takes a part off them, and a word for every part they get. again is for a part they already have: a new line each time, and then nothing. */
+const RIVALS = {
+  easy: { id: 'oops', name: 'Oops', level: 'Easy', mood: 'clumsy', trait: 'One swing in three, it hits itself.', way: 'Oops trips. Its second swing of every bout goes into itself, and so does every third swing after that. It hits itself half as hard as it would hit you.',
+    wins: 'Oops. Was that your best robot?', loses: 'Can I keep the parts?', hello: 'Hello. I already lost a screw.', before: ['Sorry in advance.', 'Which end do I hold?', 'I have been practicing. On myself.', 'This time I read the manual.'], hurt: ['I meant to do that.', 'Ow. Most of that was me.', 'Did I win? No? Fine.'], gone: ['Hey. I was using that.', 'Careful. That was holding me up.', 'Again? I just got it working.', 'Fine. I was done with it.'], trips: 'Oops.',
+    says: { arm: 'I needed a hand.', door: 'Is this the front or the back?', bat: 'I feel so alive.', spring: 'It keeps going off by itself.', cactus: 'Give me a hug.', crab: 'The crab says I look great.', bump: 'Now I can fall over safely.', saw: 'What could go wrong?', screw: 'Oh good. A spare.', open: 'Please keep it away from my head.', boom: 'I threw it away. It came back.', tire: 'It is not a belly.', clock: 'There is a bird in my chest.', cat: 'It followed me home.', safe: 'I locked the key inside.', tool: 'Which one is the hammer?' }, again: ['Another one? You are too kind.', 'This is my favorite shop.', 'Where do I put this one?', 'I am running out of arms.', 'I dropped the last one. Thanks.'] },
+  normal: { id: 'doubt', name: 'Doubt', level: 'Normal', mood: 'unsure', trait: 'It waits a swing, then hits twice as hard.', way: 'Doubt cannot decide. On its first swing of every bout it does nothing, and then on every other swing. The swings in between do double, after your block is taken off.',
+    wins: 'I had my doubts about you.', loses: 'I doubt that just happened.', hello: 'Who is it? I am not home.', before: ['Are you sure about this?', 'Give me a moment to think.', 'What if we both just left?', 'I have decided. No. Wait.'], hurt: ['I knew it. Or did I?', 'I had a plan. I had several.', 'Maybe I should have moved.'], gone: ['I knew you would want it back.', 'I never really trusted that one.', 'So it was only a loan.', 'Take it. I was not sure about it.'], waits: ['Hm.', 'Wait.', 'Or maybe not.', 'Let me think.'],
+    says: { arm: 'Is it on the right way round?', door: 'Good. One more door to hide behind.', bat: 'Is this one even charged?', spring: 'What if it goes off in here?', cactus: 'Good. Nobody will come near me.', crab: 'Does it bite?', bump: 'I would rather not be hit at all.', saw: 'This rust cannot be healthy.', screw: 'Is this one of mine?', open: 'I would rather stay closed.', boom: 'It will come back. They always do.', tire: 'A spare? So you expect trouble.', clock: 'Now I can worry on the hour.', cat: 'It is looking at me.', safe: 'Who else has the code?', tool: 'Do I look broken to you?' }, again: ['Why would you give me another?', 'This has to be a trick.', 'I have this already. I think.', 'What do you know that I do not?', 'Fine. But I am not happy.'] },
+  hard: { id: 'regret', name: 'Regret', level: 'Hard', mood: 'clingy', trait: 'Before every bout it takes both parts you leave.', way: 'Regret cannot let go. On turns 3, 6, 9 and 12 nothing is crushed, and it takes both of the parts you do not keep.',
+    wins: 'You built me. Remember that.', loses: 'I only regret losing.', hello: 'There you are. I kept your things.', before: ['You threw all this away. I kept it.', 'I remember every part.', 'You will want this back.', 'All of this was yours once.'], hurt: ['I will remember that.', 'I am not letting go.', 'That hurt. I will keep that too.'], gone: ['Let go. It is mine.', 'You gave that to me.', 'You always come back for something.', 'I will find it again.'], grabs: ['Do not crush those. I want both.', 'Crush nothing. Give it to me.', 'I will take what you leave.', 'All of it. I want all of it.'],
+    says: { arm: 'It still remembers your grip.', door: 'You left this one open.', bat: 'There is still life in it.', spring: 'I have something for you.', cactus: 'Come a little closer.', crab: 'Even the crab chose me.', bump: 'I have been hurt before.', saw: 'You were just giving this away?', screw: 'I am fine. I am totally fine.', open: 'Funny. You look like a can.', boom: 'You will get it back. Hard.', tire: 'You will wish you had a spare.', clock: 'Count to three for me.', cat: 'You left it out in the rain.', safe: 'Nobody knows the code.', tool: 'Now I can fix you.' }, again: ['You gave me another. I kept it.', 'I have a whole shelf of these.', 'One day you will miss this one.', 'They belong together. With me.', 'You never knew what you had.'] }
+};
+const FIRST_DROP = ['bat', 'arm', 'door']; // the very first drop on a phone, so turn one is easy to read
+const PAIR = ['Blue', 'Pink'], PAIR_BODIES = ['you', 'oops'];
+const DAY_LEVELS = ['normal', 'easy', 'normal', 'hard', 'easy', 'normal', 'hard']; // who waits in today's yard, from Sunday on
+
+const named = (id, n = 1) => n > 1 ? `${n} ${PARTS[id].many}` : PARTS[id].name;
+const wearing = r => PART_IDS.filter(id => r[id] > 0).map(id => named(id, r[id])).join(', ') || 'no parts yet';
+const listed = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const some = id => (/^[AEIOU]/.test(PARTS[id].name) ? 'an ' : 'a ') + PARTS[id].name;
+const label = (r, id) => given(r, id) > 1 ? PARTS[id].many : PARTS[id].name; // of the ones that came from you
+const partSvg = (id, copy = 0) => `<svg viewBox="-45 -45 90 90" aria-hidden="true" focusable="false">${PART_ART[id](copy)}</svg>`;
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* What is kept on the phone. Only the picks are saved; the robots are built again from them.
+   Three games can wait side by side: run is a run of your own, day is today's yard and duo is a match for two. at says which one is open. */
+const KEY = 'leftovers-v1';
+let canSave = true, dropped = false;
+const three = a => Array.isArray(a) && a.length === 3 && new Set(a).size === 3 && a.every(id => PART_IDS.includes(id));
+const goodRun = run => {
+  try {
+    const n = run.kept.length;
+    if (!LEVEL_IDS.includes(run.level) || n > TURNS || run.gave.length !== n || run.crushed.length !== n) return false;
+    if (!run.kept.every((id, i) => three([id, run.crushed[i], run.gave[i]])) || !run.took.every(id => id === null || PART_IDS.includes(id))) return false;
+    if (run.yard.length !== YARD || new Set(run.yard).size !== YARD || !run.yard.every(id => PART_IDS.includes(id))) return false;
+    const { me, rival, bouts } = rebuild(run), lostAt = bouts.findIndex(b => !b.end.won), more = run.took.length - bouts.length;
+    const fair = (b, id) => id ? losing(b.me, b.rival) && given(b.rival, id) > 0 : !losing(b.me, b.rival); // the magnet comes in a losing bout, and only then
+    if (!bouts.every((b, i) => i < run.past || fair(b, run.took[i])) || more && !(more === 1 && run.phase === 'bout' && run.took[bouts.length] && fair({ me, rival }, run.took[bouts.length]))) return false;
+    if (run.phase === 'pick') return n < TURNS && lostAt < 0 && three(run.drop);
+    if (n === 0 || !boutAfter(n)) return false;
+    if (run.phase === 'bout') return lostAt < 0;
+    return run.phase === 'over' && (lostAt < 0 ? n === TURNS : lostAt === bouts.length - 1);
+  } catch { return false; }
+};
+const whole = n => Number.isInteger(n) && n >= 0 ? n : 0;
+const goodDuo = d => {
+  try {
+    if (![0, 1].includes(d.starts) || !d.picks.every(three) || new Set(d.yard).size !== YARD || !d.yard.every(id => PART_IDS.includes(id))) return false;
+    const n = d.picks.length, m = pairMatch(d.starts, d.picks, d.phase === 'bout'), before = m.bouts.slice(0, -1).map(b => b.winner);
+    if (before.filter(w => w).length >= PAIR_WINS || before.filter(w => !w).length >= PAIR_WINS) return false;
+    return d.phase === 'over' ? m.over && m.turn === 0 : !m.over && (d.phase === 'bout' ? n > 0 && m.turn === 0 : ['pick', 'pass'].includes(d.phase) && three(d.drop));
+  } catch { return false; }
+};
+const isDay = d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d);
+// A run saved before the rivals had ways of their own has no rules number, and is played on as it was. One from before parts could be dug up has no yard, and one from before the magnet has no list of what came back. Its bouts were won, and stay won.
+const upToDate = r => {
+  if (!r || typeof r !== 'object' || !Array.isArray(r.kept)) return r;
+  const run = { ...r, rules: r.rules === RULES ? RULES : 1, yard: r.yard || FIRST_TEN.slice(), past: whole(r.past) };
+  if (!r.took) { run.past = Math.max(0, Math.floor(r.kept.length / TURNS_PER_BOUT) - (r.phase === 'bout' ? 1 : 0)); run.took = Array(run.past).fill(null); if (r.phase === 'over') return null; }
+  return run;
+};
+const load = () => {
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem(KEY)); } catch (e) { if (e instanceof SyntaxError) dropped = true; else canSave = false; }
+  const d = { level: 'easy', started: false, taught: false, magnet: false, at: 'run', run: null, day: null, duo: null, rec: {}, fought: 0, shown: 0, days: [], pair: [0, 0] };
+  const from = old && typeof old === 'object' ? old : {};
+  if (LEVEL_IDS.includes(from.level)) d.level = from.level;
+  d.started = from.started === true; d.taught = from.taught === true; d.magnet = from.magnet === true;
+  for (const id of LEVEL_IDS) { const r = from.rec && from.rec[id] || {}; d.rec[id] = { wins: whole(r.wins), streak: whole(r.streak), best: Math.max(whole(r.best), whole(r.streak)), clean: Math.min(whole(r.clean), whole(r.wins)), daily: whole(r.daily) }; } // clean = won without the magnet, daily = beaten in today's yard
+  // Bouts fought dig up parts. A phone that played before this was counted gets four for every run it won.
+  d.fought = Math.max(whole(from.fought), d.taught ? 1 : 0, 4 * LEVEL_IDS.reduce((n, id) => n + d.rec[id].wins, 0));
+  d.shown = Math.min(whole(from.shown), knownBy(d.fought));
+  if (Array.isArray(from.pair)) d.pair = [whole(from.pair[0]), whole(from.pair[1])];
+  if (Array.isArray(from.days)) d.days = from.days.filter(x => x && isDay(x.d) && LEVEL_IDS.includes(x.level)).slice(0, 14).map(x => ({ d: x.d, level: x.level, won: Math.min(BOUTS, whole(x.won)), left: whole(x.left), over: x.over === true }));
+  const spot = i => [0, 1, 2].includes(i) ? i : null;
+  const picked = g => { const keep = g.phase === 'pick' ? spot(g.keep) : null; return { keep, crush: keep === null || g.crush === keep ? null : spot(g.crush) }; };
+  for (const at of ['run', 'day']) {
+    const r = upToDate(from[at]); if (!r) continue;
+    if (goodRun(r) && (at === 'run' || isDay(r.day))) d[at] = { level: r.level, rules: r.rules, phase: r.phase, yard: PART_IDS.filter(id => r.yard.includes(id)), day: at === 'day' ? r.day : null, kept: r.kept.slice(), crushed: r.crushed.slice(), gave: r.gave.slice(), took: r.took.slice(), past: r.past, drop: r.phase === 'pick' ? r.drop.slice() : [], ...picked(r), fresh: BURIED.includes(r.fresh) ? r.fresh : null, dug: BURIED.includes(r.dug) ? r.dug : null, ended: whole(r.ended) };
+    else dropped = true;
+  }
+  if (from.duo) {
+    const g = from.duo;
+    if (goodDuo(g)) d.duo = { starts: g.starts, phase: g.phase, yard: PART_IDS.filter(id => g.yard.includes(id)), picks: g.picks.map(p => p.slice()), drop: ['pick', 'pass'].includes(g.phase) ? g.drop.slice() : [], ...picked(g), dug: BURIED.includes(g.dug) ? g.dug : null, ended: whole(g.ended) };
+    else dropped = true;
+  }
+  if (['day', 'duo'].includes(from.at) && d[from.at]) d.at = from.at;
+  return d;
+};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); canSave = true; } catch { canSave = false; } };
+const data = load();
+const G = () => data[data.at], paired = () => data.at === 'duo';
+const two = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+const dateOf = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayName = day => dateOf(day).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const nextDrop = g => paired() ? dropThree(Math.random, g.yard) : g.day ? dayDrop(g.day, g.kept.length + 1) : dropThree(Math.random, g.yard);
+const newest = () => data.shown < knownBy(data.fought) ? BURIED[data.shown] : null; // dug up, but not dropped yet
+const matchOf = g => pairMatch(g.starts, g.picks, g.phase === 'bout');
+
+/* The stage */
+const stage = $('stage'), floor = $('floor');
+let guard = 0, timer = 0, busy = false, bout = null, other = null, armed = null, lastTap = { i: -1, at: 0 };
+const say = text => { $('say').textContent = text; };
+const rivalOf = level => RIVALS[level];
+const drawn = {};
+const drawBot = (side, who, wears, o = {}, pose = '') => {
+  const art = robotArt(who, wears, o), el = $(side), name = paired() ? `${PAIR[side === 'me' ? 0 : 1]}'s robot` : side === 'me' ? 'Your robot' : BODY_NAMES[who];
+  if (drawn[side] !== name + art) {
+    drawn[side] = name + art;
+    el.innerHTML = `<svg viewBox="-14 -16 248 268" role="img" aria-label="${name}, wearing ${wearing(wears)}.">${side === 'rival' ? `<g transform="translate(220 0) scale(-1 1)">${art}</g>` : art}</svg>`;
+  }
+  el.className = `bot ${side} ${pose}`;
+};
+const BODY_NAMES = { oops: 'Oops, a dented bin', doubt: 'Doubt, an old fridge', regret: 'Regret, a furnace in a mask' };
+const face = (side, who, mood) => { drawn[side] = ''; const f = $(side).querySelector('.face'); if (f) f.innerHTML = BODIES[who].face(mood); };
+const pose = (side, name) => { $(side).className = `bot ${side} ${name}`; };
+const drawCrusher = (cubes, victim, flatOut, slam) => { const c = $('crusher'); c.innerHTML = crusherArt(cubes, victim ? PART_ART[victim]() : '', flatOut); c.classList.toggle('slam', !!slam); };
+
+// What the rival says, in a bubble beside its head. low = its head is on the ground.
+const speak = (line, low) => { $('said').innerHTML = line ? `<p class="bubble big${low ? ' low' : ''}"><span class="sr">${rivalOf(G() ? G().level : data.level).name} says: </span>${line}</p>` : ''; };
+// The cubes under the crusher: everything crushed so far, which is nothing on the turns where the rival took both leftovers
+const cubes = g => g.picks ? g.picks.map(p => p[1]).slice(-12) : g.crushed.filter((id, i) => !takesBoth(levelOf(g), i + 1));
+
+const spikes = (n, big, small) => { let d = ''; for (let i = 0; i < n * 2; i++) { const r = i % 2 ? small : big * (i % 4 ? 0.9 : 1), a = i / n * Math.PI - 0.2; d += `${i ? 'L' : 'M'}${r1(Math.cos(a) * r)} ${r1(Math.sin(a) * r)} `; } return d + 'Z'; };
+const burst = color => `<svg viewBox="-52 -52 104 104" aria-hidden="true" focusable="false">${shape(spikes(11, 49, 33), color, 3)}</svg>`;
+const STAR = 'M0 -8 L2.4 -2.8 L8 -2.2 L3.8 1.6 L5 7.2 L0 4.3 L-5 7.2 L-3.8 1.6 L-8 -2.2 L-2.4 -2.8 Z';
+const NUT = 'M0 -9 L7.8 -4.5 L7.8 4.5 L0 9 L-7.8 4.5 L-7.8 -4.5 Z';
+const TROPHY = shape('M-22 -26 C-40 -28 -40 0 -18 2 L-16 -5 C-28 -6 -28 -20 -21 -19 Z', '#E2AA3B') + shape('M22 -26 C40 -28 40 0 18 2 L16 -5 C28 -6 28 -20 21 -19 Z', '#E2AA3B') +
+  shape('M-24 -34 L24 -34 L20 -2 C18 10 10 14 0 14 C-10 14 -18 10 -20 -2 Z', '#FFD93B') + flat('M10 -32.4 L22 -32.4 L18.4 -3 C16.6 7 10 11.6 2 12.4 C10 2 12 -14 10 -32.4 Z', '#E2AA3B') +
+  box(-6, 14, 12, 10, 1, '#E2AA3B') + box(-19, 23, 38, 13, 3, '#6C7A89') + `<g transform="translate(-2 -13) scale(1.35)">${shape(STAR, '#FFFFFF', 2)}</g>`;
+
+const nutSvg = color => `<svg class="nut" viewBox="-11 -11 22 22">${shape(NUT, color, 2.8)}${disc(0, 0, 2.2, INK, 0)}</svg>`;
+const PAIR_PAINT = ['#4C86F0', '#F06FA0'];
+const topPair = title => { // a nut for every bout in the colour of who won it, and a dot for every turn in the colour of who picks
+  const g = G(), m = matchOf(g), picking = ['pick', 'pass'].includes(g.phase); let dots = m.bouts.map(b => nutSvg(PAIR_PAINT[b.winner])).join('');
+  if (picking) for (let i = 0; i < PAIR_TURNS; i++) dots += `<span class="dot duo${i < m.turn ? ' done' : i === m.turn ? ' now' : ''}" style="background:${PAIR_PAINT[pairPicks(m.opens, i)]}"></span>`;
+  if (g.phase !== 'over') dots += nutSvg('#FFFFFF');
+  $('bar').hidden = false; $('where').innerHTML = `<b class="big">${title}</b><span class="dots" aria-hidden="true">${dots}</span>`;
+};
+const top = (title, run) => {
+  if (paired()) return topPair(title);
+  const n = run.kept.length, { bouts } = rebuild(run), round = run.phase === 'pick' ? Math.floor(n / TURNS_PER_BOUT) : -1; let dots = '';
+  for (let b = 0; b < BOUTS; b++) { // four nuts for the four bouts, and three dots for the turns before the next one
+    if (b === round) for (let i = b * TURNS_PER_BOUT; i < (b + 1) * TURNS_PER_BOUT; i++) dots += `<span class="dot${i < n ? ' done' : i === n ? ' now' : ''}"></span>`;
+    dots += nutSvg(bouts[b] ? bouts[b].end.won ? '#FFD93B' : '#EE3B32' : '#FFFFFF');
+  }
+  $('bar').hidden = false;
+  $('where').innerHTML = `<b class="big">${title}</b><span class="dots" aria-hidden="true">${dots}</span>`;
+};
+
+/* The two plates */
+const plates = () => `<div class="plates">${['me', 'rival'].map(side => `<section class="plate ${side}" id="plate-${side}"><div class="who"><span class="tag"></span><span class="mood"></span></div><div class="track"><div class="life"><i></i></div></div><dl class="nums"></dl><button class="wears" type="button" data-do="list"></button></section>`).join('')}</div>`;
+// A robot as a plate shows it: r is what it wears, hp its health now, mad its extra hit from anger, gone the fists and bumpers it has used up.
+const rested = r => ({ r, hp: fullHealth(r), mad: 0, gone: {} });
+const seenAt = (now, i) => ({ r: now.bots[i], hp: now.hp[i], mad: now.mad[i], gone: { spring: !now.springs[i], bump: !now.bumpers[i], cat: !now.cats[i] } });
+// o: was = the same robot before a change, fresh = its newest part or parts, bout = show health out of full health
+const fillPlate = (side, name, now, foe, o = {}) => {
+  const p = $('plate-' + side), was = o.was || now, r = now.r, isNew = id => [].concat(o.fresh || []).includes(id), full = fullHealth(r), hp = Math.max(0, now.hp), kinds = PART_IDS.filter(id => r[id] > 0);
+  p.setAttribute('aria-label', name === 'You' ? 'Your robot' : name);
+  p.querySelector('.tag').textContent = name; p.querySelector('.mood').textContent = r.way ? Object.values(RIVALS).find(R => R.name === name).mood : '';
+  p.querySelector('.life').style.width = full / Math.max(full, fullHealth(foe)) * 100 + '%';
+  p.querySelector('.life i').style.width = hp / full * 100 + '%';
+  const num = (label, n, change, of = '') => `<div><dt>${label}</dt><dd class="big">${n}${change ? `<em>${change > 0 ? '+' : ''}${change}</em>` : of}</dd></div>`;
+  p.querySelector('.nums').innerHTML = num('Health', hp, hp - Math.max(0, was.hp), o.bout ? `<small>/${full}</small>` : '') + num(r.way === 'waits' ? 'Hit x2' : 'Hit', fullHit(r) + now.mad, fullHit(r) + now.mad - fullHit(was.r) - was.mad) + num('Block', r.door, r.door - was.r.door);
+  const w = p.querySelector('.wears');
+  w.classList.toggle('many', kinds.length > 4);
+  w.innerHTML = kinds.map(id => `<span class="${isNew(id) ? 'new' : ''}${now.gone[id] ? ' spent' : ''}">${partSvg(id)}${r[id] > 1 ? `<b>${r[id]}</b>` : ''}</span>`).join('') || 'No parts yet';
+  w.setAttribute('aria-label', `${name === 'You' ? 'You wear' : name + ' wears'} ${wearing(r)}. Open the parts list.`);
+};
+const note = () => !canSave ? '<p class="note">Your phone is not saving this game. Keep the page open to finish your run.</p>' : dropped ? '<p class="note">Your last run could not be read, so it was cleared. Your next one will be saved.</p>' : '';
+
+// Every new screen starts here. Taps in the first moment are ignored, so a double tap cannot fall through to the next screen.
+const enter = (mode, html, opts = {}) => {
+  clearTimeout(timer); busy = false; armed = null;
+  stage.dataset.mode = mode; $('fx').innerHTML = ''; speak('');
+  floor.innerHTML = html;
+  if (opts.quiet) return;
+  guard = performance.now() + 320;
+  if (!opts.stay) window.scrollTo(0, 0);
+  const head = floor.querySelector('[data-head]'); if (head) head.focus({ preventScroll: true });
+};
+
+/* Home */
+const DEMO = { me: { arm: 1, bat: 1, crab: 1, bump: 1 }, rival: { saw: 1, cactus: 1, screw: 1, door: 1 }, easy: { screw: 1, saw: 1, cactus: 1, door: 1 }, normal: { door: 1, spring: 1, screw: 1, arm: 1 }, hard: { bump: 1, saw: 1, cactus: 1, arm: 2 } };
+const liveRun = () => data.run && data.run.phase !== 'over' ? data.run : null;
+const begun = () => { const r = liveRun(); return r && r.kept.length > 0 ? r : null; };
+const placeOf = run => run.phase === 'bout' ? `bout ${run.kept.length / TURNS_PER_BOUT} of ${BOUTS}` : `turn ${run.kept.length + 1} of ${TURNS}`;
+const homeStage = () => {
+  const run = begun();
+  if (run) { const { me, rival } = rebuild(run); drawBot('me', 'you', me); drawBot('rival', rivalOf(run.level).id, rival); document.body.dataset.rival = rivalOf(run.level).id; drawCrusher(cubes(run)); }
+  else { const id = rivalOf(data.level).id; drawBot('me', 'you', DEMO.me); drawBot('rival', id, DEMO[data.level]); document.body.dataset.rival = id; drawCrusher(['spring', 'open']); }
+};
+const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
+const starsOf = rec => [rec.wins, rec.clean].map(n => `<svg class="star" viewBox="-10 -10 20 20">${shape(STAR, n ? '#FFD93B' : '#8A90A3', 2.6)}</svg>`).join('');
+const aboutRival = () => {
+  const { name, mood, trait } = rivalOf(data.level), rec = data.rec[data.level];
+  return `${name} is ${mood}. ${trait} It starts with ${some(LEVELS[data.level].own)}.` + (!rec.wins ? `<b>${rec.daily ? `You beat ${name} in today's yard. Win a run of your own for a star.` : `You have not beaten ${name} yet.`}</b>` : `<b>You have beaten ${name} ${times(rec.wins)}. ${rec.clean ? `Best streak ${rec.best}.` : 'Win without the magnet for the second star.'}</b>`);
+};
+const startButton = () => {
+  const run = begun(), name = rivalOf(data.level).name;
+  if (armed === 'start' && run) return `<div class="sure" role="group" aria-label="Stop this run?"><p>This stops your run against ${rivalOf(run.level).name} at ${placeOf(run)}. It counts as a loss.</p><div class="pair"><button class="btn go" type="button" data-do="keepRun">Keep it</button><button class="btn" type="button" data-do="stopRun">Stop it</button></div></div>`;
+  return `<button class="btn ${run ? '' : 'go'} solo gap" type="button" data-do="start">Fight ${name}</button>`;
+};
+const twoLine = (act, name, small) => `<button class="btn two" type="button" data-do="${act}"><span>${name}</span><small>${small}</small></button>`;
+const duoButton = () => {
+  const g = data.duo, [blue, pink] = data.pair;
+  return twoLine('duo', 'Two players', g && g.phase !== 'over' && g.picks.length ? `Carry on, bout ${matchOf(g).bouts.length + 1}` : blue + pink ? `Blue ${blue}, Pink ${pink}` : 'One phone, one friend');
+};
+const dayGame = () => data.day && data.day.day === today() ? data.day : null;
+const dayLevel = day => DAY_LEVELS[dateOf(day).getDay()];
+const dayButton = () => {
+  const g = dayGame();
+  return twoLine('day', "Today's yard", !g ? `${dayName(today())}, against ${rivalOf(dayLevel(today())).name}` : g.phase === 'over' ? `${rebuild(g).bouts.filter(b => b.end.won).length} of ${BOUTS} bouts won` : `Carry on, ${placeOf(g)}`);
+};
+const buried = () => BURIED.length - knownBy(data.fought);
+let shownOn = ''; // the day the front page was drawn
+const home = quiet => {
+  const run = begun(), seen = data.fought > 0; bout = null; shownOn = today(); if (data.at !== 'run') { data.at = 'run'; save(); }
+  const about = `<p class="about" id="about">${aboutRival()}</p>`, parts = small => twoLine('list', data.fought ? 'The parts' : 'The ten parts', small);
+  enter('home', (run ? `<button class="btn go solo" type="button" data-do="carryOn" data-head>Carry on, ${placeOf(run)}</button><h2 class="head">Or start a new run</h2>` : seen ? '<h2 class="sr" tabindex="-1" data-head>Pick your rival</h2>' : `<p class="lead" tabindex="-1" data-head>Every turn three parts drop. Keep one, crush one, and your rival bolts on the last.</p>`) +
+    `<fieldset><legend class="sr">Pick your rival</legend><div class="rivals">${LEVEL_IDS.map(id => { const r = rivalOf(id); return `<div><input type="radio" name="level" id="lv-${id}" value="${id}"${id === data.level ? ' checked' : ''}><label for="lv-${id}"><svg class="bust" viewBox="42 12 136 99" aria-hidden="true" focusable="false">${robotArt(r.id, { [LEVELS[id].own]: 1 }, { mood: 'ok' })}</svg><svg class="tick" viewBox="-13 -13 26 26" aria-hidden="true">${disc(0, 0, 11, '#FFD93B', 2.6)}${line('M-5 0 L-1.5 4 L5.5 -4', INK, 3)}</svg>${data.rec[id].wins ? `<span class="stars" aria-hidden="true">${starsOf(data.rec[id])}</span>` : ''}<b class="big">${r.name}</b><small>${r.level}</small>${data.rec[id].wins ? `<span class="sr">, ${data.rec[id].clean ? 'both stars' : '1 of 2 stars'}</span>` : ''}</label></div>`; }).join('')}</div></fieldset>` +
+    `<div id="starter">${startButton()}</div>` + (seen ? `<div class="pair">${dayButton()}${duoButton()}</div>${about}<div class="solo gap">${parts(buried() ? `${PART_IDS.length - buried()} found, ${buried()} still buried` : 'All sixteen found')}</div>` : `${about}<div class="pair">${duoButton()}${parts('What each one does')}</div>`) + note(), { quiet });
+  $('bar').hidden = true; homeStage();
+};
+const freshRun = (level, yard, drop, more) => ({ level, rules: RULES, phase: 'pick', yard, day: null, kept: [], crushed: [], gave: [], took: [], past: 0, drop, keep: null, crush: null, fresh: null, dug: null, ended: 0, ...more });
+const newRun = () => {
+  const old = liveRun(), fresh = newest(), same = old && !old.kept.length ? old : null; // an untouched first drop is kept, so restarting cannot fish for a better one
+  if (begun()) data.rec[old.level].streak = 0;
+  if (same) data.run = freshRun(data.level, same.yard, same.drop, { fresh: same.fresh });
+  else { // a part you just dug up is certain to be in the first drop
+    const yard = newYard(Math.random, Math.min(knownBy(data.fought), data.shown + 1), fresh), rest = yard.filter(id => id !== fresh);
+    data.run = freshRun(data.level, yard, fresh ? pickSome([fresh, ...pickSome(rest, 2, Math.random)], 3, Math.random) : data.started ? dropThree(Math.random, yard) : FIRST_DROP.slice(), { fresh });
+  }
+  data.at = 'run'; data.started = true; dropped = false;
+  save(); turn(true);
+};
+// Open whatever is waiting in the game that is open now.
+const resume = quiet => { const { phase } = G(); if (phase === 'over') (paired() ? pairEnding : ending)(quiet); else if (phase === 'bout') openBout({ quiet }); else if (phase === 'pass') pass(quiet); else turn(false, quiet); };
+
+/* Today's yard: the same ten parts, the same drops and the same rival for everybody, and one try */
+const noteDay = g => {
+  const { bouts } = rebuild(g), won = bouts.filter(b => b.end.won);
+  data.days = [{ d: g.day, level: g.level, won: won.length, left: won.reduce((n, b) => n + b.end.me, 0), over: g.phase === 'over' }, ...data.days.filter(x => x.d !== g.day)].slice(0, 14);
+};
+const openDay = () => {
+  const day = today(); data.at = 'day';
+  if (dayGame()) { save(); return resume(); }
+  data.day = freshRun(dayLevel(day), dayYard(day), dayDrop(day, 1), { day }); noteDay(data.day); save(); turn(true);
+};
+const dayText = g => { // the result as plain words, to send to somebody
+  const { bouts } = rebuild(g), N = rivalOf(g.level).name, last = bouts.at(-1), left = bouts.filter(b => b.end.won).map(b => b.end.me), pulls = bouts.map((b, i) => b.part && b.end.won ? i + 1 : 0).filter(Boolean);
+  return [`Your Leftovers Fight Back, ${dayName(g.day)}`, ...(last.end.won ? [`I beat ${N}. Health left after each bout: ${left.join(', ')}.`, pulls.length ? `The magnet saved me in ${pulls.length > 1 ? 'bouts' : 'bout'} ${listed(pulls)}.` : 'I never needed the magnet.']
+    : [`${N} beat me in bout ${bouts.length} with my own ${label(last.rival, worstOf(last).id)}.`, left.length ? `Health left before that: ${left.join(', ')}.` : 'I did not win a single bout.'])].join('\n');
+};
+
+/* Two players */
+const pairScore = () => `Blue ${data.pair[0]}, Pink ${data.pair[1]}`;
+const nextStarts = () => data.duo && data.duo.phase === 'over' ? 1 - matchOf(data.duo).bouts.at(-1).winner : 0; // whoever lost picks first next time
+const scoreLine = () => !(data.pair[0] + data.pair[1]) ? '' : armed === 'score' ? `<div class="sure" role="group" aria-label="Clear the score?"><p>This sets ${pairScore()} back to nothing.</p><div class="pair"><button class="btn go" type="button" data-do="keepScore">Keep it</button><button class="btn" type="button" data-do="wipeScore">Clear it</button></div></div>` : `<button class="btn solo gap" type="button" data-do="clearScore">Clear the score, ${pairScore()}</button>`;
+const liveDuo = () => data.duo && data.duo.phase !== 'over' && data.duo.picks.length ? data.duo : null;
+const duoPlace = g => { const m = matchOf(g); return `bout ${m.bouts.length + 1}${g.phase === 'bout' ? '' : `, turn ${m.turn + 1}`}`; };
+const newMatch = () => armed === 'duo' ? `<div class="sure" role="group" aria-label="Stop this match?"><p>This stops the match at ${duoPlace(data.duo)}. Nobody wins it.</p><div class="pair"><button class="btn go" type="button" data-do="keepDuo">Keep it</button><button class="btn" type="button" data-do="startDuo">Stop it</button></div></div>` : '<button class="btn solo gap" type="button" data-do="stopDuo">Start a new match</button>';
+const pairHome = quiet => {
+  data.at = 'duo'; bout = null; save(); document.body.dataset.rival = 'oops';
+  enter('pair', `<div class="call"><h1 tabindex="-1" data-head>Two players, one phone</h1><p class="left">Blue is on the left and Pink is on the right. Keep one part, crush one, and the last is bolted onto your friend.</p><p class="left">After four turns the robots fight. The first to win two bouts wins.</p></div>${liveDuo() ? `<button class="btn go solo gap" type="button" data-do="onDuo">Carry on, ${duoPlace(data.duo)}</button><div id="again">${newMatch()}</div>` : `<button class="btn go solo gap" type="button" data-do="startDuo">Start, ${PAIR[nextStarts()]} picks first</button>`}<div id="score">${scoreLine()}</div>${note()}`, { quiet });
+  $('bar').hidden = false; $('where').innerHTML = '<b class="big">Two players</b>';
+  drawBot('me', 'you', DEMO.me); drawBot('rival', 'oops', DEMO.rival); drawCrusher(['spring', 'open']);
+};
+const newDuo = () => {
+  const yard = newYard(Math.random, knownBy(data.fought));
+  data.duo = { starts: nextStarts(), phase: 'pick', yard, picks: [], drop: dropThree(Math.random, yard), keep: null, crush: null, dug: null, ended: 0 };
+  data.at = 'duo'; dropped = false; save(); turn(true);
+};
+// Which part that the loser handed over did the winner most good? The bout again without each of them.
+const pairBlame = (g, m, b) => {
+  const w = b.winner, l = 1 - w, handed = PART_IDS.filter(id => id !== 'boom' && b.bots[w][id] > 0 && g.picks.some((p, i) => m.who[i] === l && p[2] === id)), gap = end => l ? end.rival - end.me : end.me - end.rival;
+  const found = handed.map(id => { const bots = b.bots.slice(); bots[w] = { ...bots[w], [id]: 0 }; const end = fight(bots[0], bots[1], null, null, b.first); return { id, turns: pairWinner(end) === l, gap: gap(end) }; }).sort((p, q) => q.turns - p.turns || q.gap - p.gap)[0];
+  return found && (found.turns || found.gap > gap(b.end)) ? found.id : null;
+};
+
+/* A turn. The same screen serves one player and two: by is the side that picks, and the leftover goes to the other side. */
+const seats = () => {
+  const g = G();
+  if (paired()) { const m = matchOf(g); return { g, m, bots: m.bots, by: m.by, names: PAIR, ids: PAIR_BODIES, n: g.picks.length, fights: m.turn === PAIR_TURNS - 1 }; }
+  const { me, rival } = rebuild(g), R = rivalOf(g.level), n = g.kept.length;
+  return { g, R, bots: [me, rival], by: 0, names: ['You', R.name], ids: ['you', R.id], n, fights: boutAfter(n + 1), both: takesBoth(rival, n + 1) }; // both = the rival takes whatever you do not keep
+};
+const SIDES = ['me', 'rival'];
+const tint = () => { document.body.dataset.rival = paired() ? 'oops' : rivalOf(G().level).id; };
+// What the rival says at the start of a turn: hello, or a word about the last part it got. After a bout it has just had its say.
+const wordOn = ({ g, R, bots, n, both }) => {
+  if (!n) return data.taught ? R.hello : '';
+  if (both && R.grabs) return R.grabs[Math.floor(n / TURNS_PER_BOUT)];
+  let word = '', seconds = 0; const seen = {};
+  g.gave.forEach((id, i) => {
+    for (const x of takesBoth(bots[1], i + 1) ? [id, g.crushed[i]] : [id]) seen[x] = (seen[x] || 0) + 1;
+    word = boutAfter(i + 1) ? '' : seen[id] > 1 ? R.again[seconds++] || '' : R.says[id];
+  });
+  return word;
+};
+// What a part does, on its card. Where a second one does something you could not guess, the card says so once somebody has one from this yard.
+const cardWords = (id, bots) => PARTS[id].again && bots.some(r => given(r, id) > 0) ? PARTS[id].again : PARTS[id].does;
+const strip = g => g.yard.every(id => FIRST_TEN.includes(id)) ? '' : `<button class="strip" type="button" data-do="list" aria-label="This yard has ten kinds of part: ${listed(g.yard.map(id => PARTS[id].name))}. Open the parts list."><span>In this yard</span><span class="row">${g.yard.map(id => partSvg(id)).join('')}</span></button>`;
+const turn = (landing, quiet) => {
+  const { g, m, n, fights, by, bots } = seats(); bout = null; tint();
+  enter('turn', plates() + `<div class="panel" data-by="${by}"><div class="slot"><h1 class="ask" id="ask" tabindex="-1" data-head></h1><p class="hint" id="hint"></p><button class="btn go solo" id="go" type="button" data-do="commit" hidden>${fights ? 'Bolt on and fight' : 'Bolt them on'}</button></div><div class="drop">${g.drop.map((id, i) => `<button class="part${landing ? ' landing' : ''}" type="button" data-do="tap" data-i="${i}"><span class="fate" hidden></span>${n === 0 && g.fresh === id ? '<span class="fresh big">New</span>' : ''}${partSvg(id)}<span class="name big">${PARTS[id].name}</span><span class="does">${cardWords(id, bots)}</span></button>`).join('')}</div><p class="hint after" id="after"></p>${n === 0 ? strip(g) : ''}${note()}</div>`, { quiet, stay: landing && !paired() && n % TURNS_PER_BOUT !== 0 });
+  top(m ? `Bout ${m.bouts.length + 1}, turn ${m.turn + 1} of ${PAIR_TURNS}` : g.day ? `${dayName(g.day)}, turn ${n + 1} of ${TURNS}` : `Turn ${n + 1} of ${TURNS}`, g); turnNow();
+  if (!quiet && !$('go').hidden) $('go').focus({ preventScroll: true });
+};
+const turnNow = moved => {
+  const all = seats(), { g, m, R, bots, by, names, ids, n, fights, both } = all, { keep } = g, crush = both ? null : g.crush, to = 1 - by, P = names[by], O = names[to];
+  const others = [0, 1, 2].filter(i => i !== keep), gifts = keep === null ? [] : both ? others : crush === null ? [] : [3 - keep - crush], ready = gifts.length > 0;
+  const mine = keep === null ? null : g.drop[keep], theirs = gifts.map(i => g.drop[i]), fresh = [null, null], then = bots.slice();
+  if (mine) { fresh[by] = mine; then[by] = bolt(bots[by], mine); }
+  if (ready) { fresh[to] = theirs; then[to] = theirs.reduce((r, id) => bolt(r, id), bots[to]); }
+  SIDES.forEach((side, i) => {
+    drawBot(side, ids[i], then[i], { fresh: fresh[i], mood: fresh[i] ? 'glad' : 'ok' }, moved === i ? 'pop' : '');
+    fillPlate(side, names[i], rested(then[i]), then[1 - i], { was: rested(bots[i]), fresh: fresh[i] });
+    $('plate-' + side).classList.toggle('turn', !!m && i === by);
+  });
+  drawCrusher(cubes(g), crush === null ? null : g.drop[crush]); speak(m || keep !== null ? '' : wordOn(all));
+  floor.querySelectorAll('.part').forEach((b, i) => {
+    const fate = i === keep ? 'keep' : i === crush ? 'crush' : gifts.includes(i) ? 'rival' : '', tag = b.querySelector('.fate'), text = { keep: 'Yours', crush: 'Crushed', rival: `${O} gets it` }[fate] || '', isNew = b.querySelector('.fresh');
+    if (fate) b.dataset.fate = fate; else delete b.dataset.fate;
+    tag.hidden = !fate; tag.textContent = text; if (isNew) isNew.hidden = !!fate;
+    b.setAttribute('aria-pressed', fate === 'keep' || fate === 'crush' ? 'true' : 'false');
+  });
+  const coach = !m && !data.taught, again = m && m.turn > 0 && m.who[n - 1] === by, gets = `${O} gets ${listed(theirs.map(id => 'the ' + PARTS[id].name))}`;
+  const ask = keep === null ? (m ? `${P}, keep one` : n === 0 ? 'Tap the part you want' : 'Keep one') : ready ? gets : 'Now crush one';
+  const hint = keep === null ? (m ? (m.turn === 0 ? `${O} gets the one you leave, and swings first.` : again ? `${P} picks twice in a row.` : fights ? 'After this turn the robots fight.' : `${O} gets the one you leave.`)
+    : both ? `${O} takes both of the others before a bout.` : fights ? 'After this turn the robots fight.' : n === 0 ? (g.day ? 'One try, and everybody gets these drops.' : coach || !bots[1].way ? 'It stays on your robot for good.' : R.trait) : coach ? (g.day ? 'It stays on your robot for good.' : `${O} gets the one you leave.`) : g.day && n === 1 && bots[1].way ? R.trait : '')
+    : ready ? '' : coach ? `${O} bolts on the one you leave, for good.` : `${O} gets the one you leave.`;
+  $('ask').textContent = ask; $('hint').textContent = hint;
+  $('ask').hidden = ready; $('hint').hidden = ready || !hint; $('go').hidden = !ready;
+  $('after').textContent = !ready ? '' : both ? 'Tap another part to keep that one instead.' : n === 0 ? 'Look at both robots first. Tap a part to change your mind.' : 'Tap a part to change your mind.';
+  if (moved !== undefined) say(mine ? `${m ? P + ' keeps' : 'You keep'} the ${PARTS[mine].name}. ${crush === null ? '' : `The ${PARTS[g.drop[crush]].name} is crushed. `}${ask}.` : `Nothing picked. ${ask}.`);
+};
+// A picked part flies from its card to where it is going, and a Boomerang from robot to robot. Only for show.
+const fly = (from, to, spin) => {
+  if (calm() || !from.animate) return;
+  const card = from.querySelector('svg'), a = spin ? { ...boxOf(from, 70), width: 70, height: 70 } : card.getBoundingClientRect(), b = to.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'fly'; f.style.width = a.width + 'px'; f.style.height = a.height + 'px'; if (spin) f.innerHTML = partSvg(spin); else f.append(card.cloneNode(true)); document.body.append(f);
+  const x = b.left + b.width / 2 - a.width / 2, y = b.top + b.height * (spin ? 0.2 : 0.55) - a.height / 2, turns = spin ? 1080 : 0;
+  const go = f.animate([{ transform: `translate(${a.left}px, ${a.top}px)` }, { transform: `translate(${(a.left + x) / 2}px, ${Math.min(a.top, y) - 30}px) rotate(${turns / 2 || 20}deg)`, offset: 0.5 }, { transform: `translate(${x}px, ${y}px) rotate(${turns}deg) scale(.8)` }], { duration: spin ? 900 : 240, easing: spin ? 'ease-in-out' : 'ease-in' });
+  const gone = () => f.remove(); go.finished.then(gone, gone); setTimeout(gone, spin ? 1400 : 600);
+};
+const boxOf = (el, size) => { const r = el.getBoundingClientRect(); return { left: r.left + r.width / 2 - size / 2, top: r.top + r.height * 0.2 - size / 2 }; };
+const tap = b => {
+  const g = G(), i = +b.dataset.i, now = performance.now(), { by, both } = seats();
+  if (busy || (lastTap.i === i && now - lastTap.at < 300)) return; // a fast double tap counts once
+  lastTap = { i, at: now };
+  const cards = [...floor.querySelectorAll('.part')]; let moved = -1;
+  if (g.keep === i) { g.keep = g.crush = null; }
+  else if (g.keep === null || both) { g.keep = i; g.crush = null; moved = by; fly(b, $(SIDES[by])); if (both) cards.forEach((c, k) => { if (k !== i) fly(c, $(SIDES[1 - by])); }); }
+  else {
+    g.crush = g.crush === null ? i : 3 - g.keep - g.crush; moved = 1 - by;
+    fly(cards[g.crush], $('crusher')); fly(cards[3 - g.keep - g.crush], $(SIDES[1 - by]));
+  }
+  save(); turnNow(moved);
+};
+const commit = () => {
+  const g = G(), { m, fights, by, both } = seats(); if (busy || g.keep === null || !both && g.crush === null) return;
+  const crush = both ? +(g.keep === 0) : g.crush, [kept, crushed, gave] = [g.keep, crush, 3 - g.keep - crush].map(i => g.drop[i]), before = cubes(g);
+  if (m) g.picks.push([kept, crushed, gave]); else { g.kept.push(kept); g.gave.push(gave); g.crushed.push(crushed); } // where the rival takes both, its other one is written down as crushed
+  g.keep = g.crush = null; if (g.fresh && g.fresh === newest()) data.shown++; // the new part has had its first drop
+  if (fights) { g.phase = 'bout'; g.drop = []; } else { g.drop = nextDrop(g); if (m && seats().by !== by) g.phase = 'pass'; }
+  save(); // written down before anything moves
+  const next = () => fights ? openBout({ go: true }) : g.phase === 'pass' ? pass() : turn(true);
+  if (calm()) return next();
+  busy = true; pose('me', 'pop'); pose('rival', 'pop');
+  if (both) { timer = setTimeout(next, 420); return; }
+  $('crusher').classList.add('slam');
+  timer = setTimeout(() => { drawCrusher(before, crushed, true, true); timer = setTimeout(next, 330); }, 160);
+};
+// Two players: the phone changes hands, and the first thing you see is what your friend just bolted on you.
+const pass = quiet => {
+  const { g, m, bots, by } = seats(), P = PAIR[by], O = PAIR[1 - by], got = g.picks.at(-1)[2]; bout = null; tint();
+  enter('turn', plates() + `<div class="call gap"><h1 tabindex="-1" data-head>Pass the phone to ${P}</h1><div class="told got">${partSvg(got)}<p><b>${P}, ${O} bolted ${some(got)} on you.</b> ${PARTS[got].does}</p></div></div><button class="btn go solo gap" type="button" data-do="mine">${P} has the phone</button>${note()}`, { quiet });
+  top(`Bout ${m.bouts.length + 1}, turn ${m.turn + 1} of ${PAIR_TURNS}`, g);
+  SIDES.forEach((side, i) => { drawBot(side, PAIR_BODIES[i], bots[i], { mood: i === by ? 'ouch' : 'glad', fresh: i === by ? got : null }); fillPlate(side, PAIR[i], rested(bots[i]), bots[1 - i], { fresh: i === by ? got : null }); $('plate-' + side).classList.toggle('turn', i === by); });
+  drawCrusher(cubes(g));
+};
+
+/* A bout. It is worked out in full before the first blow and then shown. If you are losing, it stops half way and the magnet comes. */
+const nowOf = B => B.at ? B.log[B.at - 1].after : begin(B.me, B.rival, B.first);
+const workOut = B => { B.log = []; B.end = fight(B.me, B.rival, B.part, B.log, B.first); };
+const dress = (B, now, mood) => { B.bots = now.bots; SIDES.forEach((side, i) => drawBot(side, B.ids[i], now.bots[i], { mood })); };
+const showPlates = (B, now) => SIDES.forEach((side, i) => fillPlate(side, B.names[i], seenAt(now, i), now.bots[1 - i], { bout: true }));
+const wins = (name, end) => end.rival > 0 ? `${name} wins with ${end.rival} health left` : 'Both robots drop, which is a loss';
+// alt = another end to the lost bout, from the end screen: other robots or another part taken back. go = you have just pressed fight.
+const openBout = ({ alt, go, quiet } = {}) => {
+  const g = G(), duo = paired(), m = duo ? matchOf(g) : null, R = duo ? null : rivalOf(g.level), no = duo ? m.bouts.length + 1 : g.kept.length / TURNS_PER_BOUT;
+  const { me, rival } = alt || (duo ? { me: m.bots[0], rival: m.bots[1] } : rebuild(g)), line = duo || alt ? '' : R.before[no - 1], part = alt ? alt.part : duo ? null : g.took[no - 1] || null;
+  const B = bout = { me, rival, part, R, no, alt, duo, first: duo ? m.first : 0, names: duo ? PAIR : ['You', R.name], ids: duo ? PAIR_BODIES : ['you', R.id], half: !duo && losing(me, rival) ? halfWay(me, rival) : -1, at: 0, auto: false, done: false, stop: false, pulled: false, pick: null, known: new Set() };
+  workOut(B); if (alt && !alt.pick) B.at = B.half; // the first half is what you have already seen
+  const now = nowOf(B), ready = go && (duo ? no > 1 : data.taught); tint();
+  enter('bout', plates() + `<div class="call gap" id="call"></div><div id="keys"></div><section class="blows" id="blows" hidden><div class="top"><span class="tag">${B.names[0]}</span><p>Newest blow first</p><span class="tag r">${B.names[1]}</span></div><ol id="log"></ol></section>`, { quiet });
+  top(alt ? 'What if' : duo ? `Bout ${no}` : `${g.day ? dayName(g.day) + ', bout' : 'Bout'} ${no} of ${BOUTS}`, g);
+  dress(B, now, 'mad'); drawCrusher(cubes(g)); showPlates(B, now); speak(line);
+  if (B.at) { $('blows').hidden = false; $('log').innerHTML = rows(B); }
+  $('call').innerHTML = `<h1 tabindex="-1" data-head>${alt ? alt.pick ? `Bout ${no} with the other pick` : `Take back the ${PARTS[part].name} instead` : duo ? `Bout ${no}` : `Bout ${no} of ${BOUTS}`}</h1><p class="left">${alt ? alt.pick ? 'Everything else is as it was.' : `Bout ${no} again, from half way.` : duo ? `${PAIR[B.first]} swings first. The first to win two bouts wins the match.` : data.taught ? 'You swing first. Lose and the run is over.' : 'Every third turn the robots fight. You swing first. Lose and the run is over.'}</p>`;
+  if (ready) { playKeys(); if (!calm()) setAuto(true, line ? 1800 : 1000); } else $('keys').innerHTML = '<button class="btn go solo gap" type="button" data-do="fight">Fight</button>';
+  if (!quiet) (ready ? floor.querySelector('[data-do="next"]') : $('call').querySelector('h1')).focus({ preventScroll: true });
+  if (line) say(`${R.name} says: ${line}`);
+};
+// Sentences about a side: "You hit Oops", "Oops hits you", "Blue hits Pink"
+const isYou = (B, i) => B.names[i] === 'You';
+const who = (B, i, first) => isYou(B, i) && !first ? 'you' : B.names[i];
+const does = (B, i, verb) => isYou(B, i) ? verb : verb + 's';
+const effects = (b, B) => { // what each part did in this blow: [part, words]. No part means it is the rival's own way, or that the bout has gone on too long.
+  const s = b.by, t = b.at, S = who(B, s), out = [];
+  if (b.waited) return [['', 'Its next swing does double']];
+  if (b.self) out.push(['', 'One swing in three goes wrong']);
+  if (b.extra) out.push(['open', `adds ${b.extra}`]);
+  if (b.dodged) out.push(['open', `ignores ${b.dodged} block`]);
+  if (b.cut > 0) out.push(['door', `blocks ${b.cut}`]);
+  if (b.pent) out.push(['', 'Double after the wait']);
+  if (b.doubled) out.push(['spring', 'doubles it']);
+  if (b.struck) out.push(['clock', b.struck === 2 ? 'doubles it' : b.struck === 3 ? 'triples it' : `makes it ${b.struck} times as much`]);
+  if (b.soaked) out.push(['tire', `soaks up ${b.soaked}`]);
+  if (b.stopped) out.push(['bump', `stops all ${b.stopped}`]);
+  if (b.prick) out.push(['cactus', `pricks ${S} for ${b.prick}`]);
+  if (b.madder) out.push(['screw', `${who(B, t)} ${does(B, t, 'hit')} ${b.madder} harder now`]);
+  if (b.rust) out.push(['saw', `costs ${S} ${b.rust}`]);
+  if (b.tired) out.push(['', `Worn out, so swinging costs ${S} 1`]);
+  for (const i of b.saved) out.push(['cat', `saves ${who(B, i)} with 1 left`]);
+  if (b.healed) out.push(['crab', `heals ${S} ${b.healed}`]);
+  return out;
+};
+const headline = (b, B) => {
+  const s = b.by, t = b.at, S = who(B, s, true), T = who(B, t), sDown = b.after.hp[s] <= 0, tDown = b.after.hp[t] <= 0, drop = i => `${who(B, i)} ${does(B, i, 'drop')}`;
+  if (b.waited) return `${S} cannot decide`;
+  if (b.self) return b.stopped ? `${S} swings at itself, but feels nothing${sDown ? `, and ${drop(s)}` : ''}` : `${S} hits itself for ${b.damage}${sDown ? ' and drops' : ''}`;
+  if (b.stopped) return `${S} ${does(B, s, 'swing')}, but ${T} ${does(B, t, 'feel')} nothing${sDown ? `, and ${drop(s)}` : ''}`;
+  const hit = `${S} ${does(B, s, 'hit')} ${T} for ${b.damage}`;
+  if (sDown && tDown) return hit + ', and both drop';
+  if (tDown) return hit + (isYou(B, s) ? ', and it drops' : `, and ${drop(t)}`);
+  return hit + (sDown ? `, but ${drop(s)}` : '');
+};
+const BANGS = [[12, 'CRUNCH'], [8, 'WHAM'], [5, 'CLANG'], [3, 'BONK'], [1, 'TINK'], [0, 'BOING']];
+const row = (b, B) => {
+  const mine = b.by === 0, fx = effects(b, B), [me, rival] = b.after.hp.map(n => Math.max(0, n));
+  const hp = i => `<span class="hp big${b.after.hp[i] !== b.before.hp[i] ? ' cut' : ''}">${i ? rival : me}</span>`;
+  const ids = [...new Set(fx.map(f => f[0]).filter(Boolean))];
+  if (b.waited) return `<li class="idle"><span class="sr">Blow ${b.blow}. </span><span>${B.names[b.by]} waits</span></li>`;
+  return `<li class="${mine ? '' : 'byrival'}${b.self ? ' itself' : ''}"><span class="sr">Blow ${b.blow}. ${headline(b, B)}. ${fx.map(f => (f[0] ? PARTS[f[0]].name + ' ' : '') + f[1]).join('. ')}${fx.length ? '. ' : ''}${B.names[0]} ${me}, ${B.names[1]} ${rival}.</span><div class="line" aria-hidden="true">${hp(0)}<span class="swing"><span class="shaft big">${b.damage}${ids.map(id => partSvg(id)).join('')}</span>${b.self ? `<svg class="back" viewBox="0 0 24 29" aria-hidden="true">${line('M24 8 C11 8 5 10 5 15 C5 19 8 21 13 21', 'currentColor', 4.5)}${flat('M12 14 L22 21 L12 28 Z', 'currentColor')}</svg>` : '<span class="tip"></span>'}</span>${hp(1)}</div></li>`;
+};
+const pullRow = B => `<li class="pulled">${partSvg(B.part)}<span>You take back the ${PARTS[B.part].name}</span></li>`;
+const rows = B => { // every blow shown so far, newest first, with the magnet where it came
+  let html = B.pulled && B.at === B.half ? pullRow(B) : '';
+  for (let i = B.at; i > 0; i--) html += row(B.log[i - 1], B) + (B.part && i - 1 === B.half ? pullRow(B) : '');
+  return html;
+};
+const showBlow = () => { // draws blow number bout.at (counted from 1)
+  const B = bout, b = B.log[B.at - 1], now = b.after, by = SIDES[b.by], at = SIDES[b.at], body = side => B.ids[SIDES.indexOf(side)], nth = Math.ceil(b.blow / 2);
+  if (B.bots !== now.bots) dress(B, now, 'mad');
+  SIDES.forEach(side => pose(side, side === by ? b.waited ? '' : b.self ? b.stopped ? 'strike' : 'trip' : 'strike' : side === at && !b.stopped && !b.waited ? 'hurt' : ''));
+  if (b.waited) { face(by, body(by), 'wait'); face(at, body(at), 'mad'); $('fx').innerHTML = ''; }
+  else {
+    face(by, body(by), 'mad'); face(at, body(at), b.stopped ? 'glad' : b.self ? 'dizzy' : 'ouch'); if (b.self) face('me', body('me'), 'glad');
+    const pops = [b.prick && -b.prick, b.rust && -b.rust, b.tired && -b.tired, b.healed].filter(Boolean);
+    $('fx').innerHTML = `<div class="boom on${b.at}${b.self ? ' own' : ''}">${burst(b.stopped ? '#D7F3FB' : '#FFE14D')}<b class="big">${b.damage}</b><small class="big">${b.self ? 'oops' : BANGS.find(x => b.damage >= x[0])[1].toLowerCase()}</small></div>${pops.length ? `<div class="pops on${b.by}${b.self ? ' own' : ''}">${pops.map(p => `<span class="big${p > 0 ? ' up' : ''}">${p > 0 ? '+' : ''}${p}</span>`).join('')}</div>` : ''}`;
+  }
+  speak(b.waited ? B.R.waits[(nth - 1) / 2 % B.R.waits.length] : ''); showPlates(B, now);
+  // What a part does is put in words the first time it does it in a bout. After that its picture is enough, and the bout moves faster.
+  const fx = effects(b, B).map(f => { const key = f[0] + b.by + f[1].split(' ')[0], fresh = !B.known.has(key); B.known.add(key); return [...f, fresh]; }).filter(f => f[0] || f[2] || b.tired), fresh = fx.filter(f => f[2]).length;
+  $('call').className = 'call gap play'; $('call').innerHTML = `<h2>${headline(b, B)}</h2>${fx.length ? `<ul class="fx">${fx.map(([id, words, first]) => `<li>${id ? partSvg(id) : ''}<span${first || !id ? '' : ' class="sr"'}>${id ? `<span class="sr">${PARTS[id].name} </span>` : ''}${words}</span></li>`).join('')}</ul>` : ''}`;
+  $('blows').hidden = false; $('log').insertAdjacentHTML('afterbegin', row(b, B));
+  say(b.waited ? `${headline(b, B)}.` : `${headline(b, B)}. ${B.names[0]} ${Math.max(0, now.hp[0])}, ${B.names[1]} ${Math.max(0, now.hp[1])}.`);
+  // A long bout speeds up, and so do all of your own once you have seen a dozen, except where your newest part says what it does. Never more than two and a half flashes a second.
+  const quick = !B.duo && data.fought > 12 && !fx.some(f => f[2] && f[0] === BURIED[knownBy(data.fought) - 1]);
+  return Math.max(400, ((B.at < 3 ? 1150 : B.at < 8 ? 850 : B.at < 16 ? 600 : 420) * (b.waited ? .7 : 1) + 450 * fresh) * (quick ? .75 : 1));
+};
+const playKeys = () => { $('keys').innerHTML = `<div class="keys"><button class="btn" type="button" data-do="pause">${bout.auto ? 'Pause' : 'Play'}</button><button class="btn go" type="button" data-do="next">Next blow</button><button class="btn" type="button" data-do="skip">Skip</button></div>`; };
+const step = () => {
+  clearTimeout(timer);
+  const B = bout; if (!B || B.done || B.stop) return;
+  if (B.at === B.half && !B.pulled) return B.part ? pull() : halfTime();
+  if (B.at >= B.log.length) return result();
+  B.at++; const wait = showBlow();
+  if (B.auto) timer = setTimeout(step, wait);
+};
+const setAuto = (on, wait = 250) => { if (!bout || bout.done || bout.stop) return; bout.auto = on; clearTimeout(timer); const b = floor.querySelector('[data-do="pause"]'); if (b) b.textContent = on ? 'Pause' : 'Play'; if (on) timer = setTimeout(step, wait); };
+const skip = () => { const B = bout; if (B.half < 0 || B.part) return result(); B.at = B.half; const now = nowOf(B); showPlates(B, now); $('blows').hidden = !B.at; $('log').innerHTML = rows(B); halfTime(); }; // a bout you are losing can be skipped only as far as the magnet
+
+/* Half way through a bout you are losing: one part comes back to you until the bout ends */
+const halfTime = () => {
+  const B = bout, N = B.R.name, now = nowOf(B), worn = PART_IDS.filter(id => given(now.bots[1], id) > 0);
+  clearTimeout(timer); B.hand = !B.auto; B.auto = false; B.stop = true; guard = performance.now() + 320;
+  $('fx').innerHTML = `<div class="magnet" id="magnet">${magnetArt()}</div>`; $('call').hidden = true; speak('');
+  $('keys').innerHTML = `<div class="panel"><div class="slot tall"><h1 class="ask" id="ask" tabindex="-1">You are losing</h1><p class="hint" id="hint">${wins(N, B.end)}, unless you take one part back for this bout.</p><button class="btn go solo" id="go" type="button" data-do="take" hidden></button></div><div class="pull" role="group" aria-label="What you gave ${N}">${worn.map(id => `<button class="part" type="button" data-do="choose" data-part="${id}"><span class="in">${partSvg(id)}<span><span class="name big">${PARTS[id].name}</span><span class="does">${PARTS[id].take}</span></span></span></button>`).join('')}</div><p class="hint after" id="after"></p></div>`;
+  lookBack(); window.scrollTo(0, 0); $('ask').focus({ preventScroll: true });
+  say(`You are losing. ${wins(N, B.end)}, unless you take one part back for this bout.`);
+};
+const lookBack = moved => { // the numbers show the bout with the picked part on you, before you say yes
+  const B = bout, N = B.R.name, now = nowOf(B), id = B.pick, then = id ? takeBack(now, id) : now;
+  drawBot('me', 'you', now.bots[0], { mood: id ? 'glad' : 'ouch' }); drawBot('rival', B.R.id, now.bots[1], { mood: id ? 'ouch' : 'glad', spot: id });
+  fillPlate('me', 'You', seenAt(then, 0), then.bots[1], { was: seenAt(now, 0), fresh: id, bout: true }); fillPlate('rival', N, seenAt(then, 1), then.bots[0], { was: seenAt(now, 1), bout: true });
+  $('magnet').classList.toggle('over', !!id);
+  floor.querySelectorAll('.pull .part').forEach(b => { const on = b.dataset.part === id; if (on) b.dataset.fate = 'keep'; else delete b.dataset.fate; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  $('ask').hidden = $('hint').hidden = !!id; $('go').hidden = !id; if (id) $('go').textContent = `Take back the ${PARTS[id].name}`;
+  const b = B.log[B.at], next = b.by === 0 ? 'You swing next.' : `${N} ${b.waited ? 'waits' : b.self ? 'hits itself' : 'swings'} next.`;
+  $('after').textContent = id ? 'Look at both robots first. Tap another part to compare.' : (data.magnet ? '' : 'The yard magnet only comes when you are losing. ') + next;
+  if (moved) { const a = seenAt(then, 0), b = seenAt(then, 1); say(id ? `${PARTS[id].name}. ${PARTS[id].take} You ${a.hp} health, ${fullHit(a.r) + a.mad} hit. ${N} ${b.hp} health, ${fullHit(b.r) + b.mad} hit.` : 'Nothing picked.'); }
+};
+const choose = b => {
+  const B = bout, id = b.dataset.part, now = performance.now();
+  if (!B || !B.stop || (lastTap.i === id && now - lastTap.at < 300)) return; // a fast double tap counts once
+  lastTap = { i: id, at: now }; B.pick = B.pick === id ? null : id; lookBack(true);
+};
+const take = () => {
+  const B = bout; if (!B || !B.stop || !B.pick) return;
+  B.part = B.pick; B.stop = false; G().took.push(B.part); data.magnet = true; save(); // written down before anything moves
+  guard = performance.now() + 320;
+  workOut(B); B.auto = !B.hand; pull(); // going blow by blow by hand stays that way
+  window.scrollTo(0, 0); floor.querySelector('[data-do="next"]').focus({ preventScroll: true });
+};
+const pull = () => { // the part goes from the rival to you, and the bout goes on
+  const B = bout, id = B.part, before = nowOf(B), now = B.log[B.half].before, N = B.R.name;
+  const later = (ms, f) => setTimeout(() => { if (bout === B && B.at === B.half && !B.done) f(); }, ms); // a blow or a skip that comes first draws all of this itself
+  const gone = () => drawBot('rival', B.R.id, now.bots[1], { mood: 'ouch' }, 'hurt');
+  const land = () => { B.bots = now.bots; drawBot('me', 'you', now.bots[0], { mood: 'glad', fresh: id }, 'pop'); pose('rival', ''); $('fx').innerHTML = `<div class="boom on0">${burst('#D7F3FB')}<b>${partSvg(id)}</b><small class="big">yoink</small></div>`; };
+  B.pulled = true; $('call').hidden = false; playKeys();
+  $('call').className = 'call gap play'; $('call').innerHTML = `<h2>You take back the ${PARTS[id].name}</h2><ul class="fx"><li>${partSvg(id)}<span>${PARTS[id].take}</span></li></ul>`;
+  $('blows').hidden = false; $('log').insertAdjacentHTML('afterbegin', pullRow(B));
+  speak(B.alt ? '' : B.R.gone[G().took.filter(Boolean).length - 1]);
+  if (calm()) { gone(); land(); } else { pose('me', ''); $('fx').innerHTML = `<div class="magnet go">${magnetArt(id)}</div>`; later(230, gone); later(860, land); }
+  fillPlate('me', 'You', seenAt(now, 0), now.bots[1], { was: seenAt(before, 0), fresh: id, bout: true }); fillPlate('rival', N, seenAt(now, 1), now.bots[0], { was: seenAt(before, 1), bout: true });
+  say(`You take back the ${PARTS[id].name}. ${PARTS[id].take}`);
+  if (B.auto) timer = setTimeout(step, 2000);
+};
+const settle = () => { // write a finished bout down, once
+  const g = G(); if (bout.alt || g.phase !== 'bout') return;
+  const known = knownBy(data.fought); data.fought++; if (knownBy(data.fought) > known) g.dug = BURIED[known]; // every bout digs, won or lost
+  if (bout.duo) {
+    g.phase = 'pick'; const m = matchOf(g);
+    if (m.over) { g.phase = 'over'; data.pair[bout.winner]++; } else g.drop = nextDrop(g);
+  } else {
+    const rec = data.rec[g.level], won = bout.end.won, all = won && g.kept.length === TURNS;
+    if (g.took.length < bout.no) g.took.push(null);
+    if (!g.day && all) { rec.wins++; rec.streak++; rec.best = Math.max(rec.best, rec.streak); if (!g.took.some(Boolean)) rec.clean++; }
+    if (g.day && all) rec.daily++;
+    if (!g.day && !won) rec.streak = 0;
+    g.phase = !won || all ? 'over' : 'pick'; if (g.phase === 'pick') g.drop = nextDrop(g);
+    if (g.day) noteDay(g);
+    data.taught = true;
+  }
+  if (g.phase === 'over') g.ended = Date.now();
+  save();
+};
+const gains = r => `${r.grows[0]} health${r.grows[1] ? ` and ${r.grows[1]} hit` : ''}`;
+const tell = (id, words) => `<div class="told">${partSvg(id)}<p>${words}</p></div>`;
+// Boomerangs change sides after every bout. Says so, and shows it.
+const boomLine = (bots, names) => {
+  const [a, b] = bots.map(r => r.boom); if (!a && !b) return '';
+  const to = a ? 1 : 0, n = a || b;
+  return tell('boom', a && b ? 'The Boomerangs swap sides now.' : `The ${n > 1 ? 'Boomerangs fly' : 'Boomerang flies'} over to ${names[to] === 'You' ? 'you' : names[to]} now.`);
+};
+const boomFly = bots => { if (bots[0].boom) fly($('me'), $('rival'), 'boom'); if (bots[1].boom) fly($('rival'), $('me'), 'boom'); };
+const result = () => {
+  const B = bout, first = !data.taught; if (B.duo) B.winner = pairWinner(B.end);
+  clearTimeout(timer); B.done = true; B.auto = false; B.at = B.log.length; guard = performance.now() + 320; settle();
+  $('fx').innerHTML = ''; $('call').hidden = $('blows').hidden = false; $('log').innerHTML = rows(B); $('call').className = 'call gap';
+  if (B.duo) return pairResult(B);
+  const N = B.R.name, { won, me, rival } = B.end, run = G(), both = me <= 0 && rival <= 0;
+  const now = nowOf(B), next = won && !B.alt && B.no < BOUTS ? afterBout(B.me, B.rival) : null, moves = next && (B.me.boom || B.rival.boom);
+  drawBot('me', 'you', moves ? next.me : now.bots[0], { mood: won ? 'glad' : 'out' }, won ? '' : 'down'); drawBot('rival', B.R.id, moves ? next.rival : now.bots[1], { mood: won || both ? 'out' : 'glad' }, won || both ? 'down' : '');
+  showPlates(B, now); if (next) fillPlate('rival', N, rested(next.rival), next.me, { was: rested(B.rival) }); if (moves) { fillPlate('me', 'You', rested(next.me), next.rival, { was: rested(B.me) }); boomFly([B.me, B.rival]); }
+  const worst = won && !B.part && !B.alt && !moves ? blame(B.me, B.rival)[0] : null, // a Boomerang on the move matters more, and one note is enough
+    back = B.part === 'boom' && moves && !B.me.boom && B.rival.boom === 1; // the only one there is: it was yours for the bout, and now it really is
+  const told = B.alt ? '' : B.part ? tell(B.part, !won ? `The ${PARTS[B.part].name} was not enough.` : back ? 'The Boomerang saved you, and now it swaps sides, so it stays with you.' : `The ${PARTS[B.part].name} saved you.${next && !(B.part === 'boom' && moves) ? ` ${N} gets it back now.` : ''}`) : worst && worst.me > me ? tell(worst.id, `The ${label(B.rival, worst.id)} ${worst.id === 'boom' ? `on ${N}` : `you gave ${N}`} hurt you most.`) : '';
+  const score = both ? 'Both robots dropped, and that counts as a loss.' : won ? `You ${B.alt ? 'finish with' : 'had'} ${me} health left.` : `${N} had ${rival} health left.`;
+  $('call').innerHTML = B.alt ? `<h1 tabindex="-1" data-head>That way, you win</h1><p class="left">${score}</p>` :
+    `<h1 tabindex="-1" data-head>${won ? `You win bout ${B.no}` : `${N} wins bout ${B.no}`}</h1><p class="left">${score}${next ? ` ${N} now gains ${gains(B.rival)}.` : ''}${next && first ? ' Both robots are mended before the next bout.' : ''}</p>${told}${moves && !back ? boomLine([B.me, B.rival], B.names) : ''}`;
+  const line = B.alt ? '' : !won ? B.R.wins : B.no < BOUTS ? B.R.hurt[B.no - 1] : B.R.loses; speak(line, won || both);
+  $('keys').innerHTML = B.alt ? '<button class="btn go solo gap" type="button" data-do="ending">Back to your result</button>' : run.phase === 'over' ? `<button class="btn go solo gap" type="button" data-do="ending">${won ? 'See your result' : 'See what beat you'}</button>` : '<button class="btn go solo gap" type="button" data-do="more">Next three parts</button>';
+  if (!B.alt) top(`${run.day ? dayName(run.day) + ', bout' : 'Bout'} ${B.no} of ${BOUTS}`, run.phase === 'pick' ? { ...run, phase: '' } : run);
+  $('call').querySelector('h1').focus({ preventScroll: true }); say(`${$('call').querySelector('h1').textContent}. ${score}${line ? ` ${N} says: ${line}` : ''}`);
+};
+const pairResult = B => {
+  const g = G(), m = matchOf(g), w = B.winner, W = PAIR[w], O = PAIR[1 - w], hp = [B.end.me, B.end.rival], both = hp[0] <= 0 && hp[1] <= 0, bots = [B.me, B.rival], over = g.phase === 'over', moves = !over && (B.me.boom || B.rival.boom), next = moves ? swapSides(...bots) : bots;
+  SIDES.forEach((side, i) => drawBot(side, PAIR_BODIES[i], next[i], { mood: i === w ? 'glad' : 'out' }, i === w ? '' : 'down')); showPlates(B, nowOf(B));
+  if (moves) { SIDES.forEach((side, i) => fillPlate(side, PAIR[i], rested(next[i]), next[1 - i], { was: rested(bots[i]) })); boomFly(bots); }
+  const worst = pairBlame(g, m, m.bouts.at(-1)), score = both ? `Both robots dropped, but ${W} landed the last blow.` : `${W} had ${hp[w]} health left.`;
+  $('call').innerHTML = `<h1 tabindex="-1" data-head>${W} wins bout ${B.no}</h1><p class="left">${score}${over ? '' : ` Bouts won: Blue ${m.wins[0]}, Pink ${m.wins[1]}.`}</p>${worst ? tell(worst, `The ${label(bots[w], worst)} that ${O} handed over did the most harm.`) : ''}${moves ? boomLine(bots, PAIR) : ''}`;
+  $('keys').innerHTML = over ? '<button class="btn go solo gap" type="button" data-do="ending">See who won the match</button>' : `<button class="btn go solo gap" type="button" data-do="more">Next parts, ${PAIR[m.by]} picks first</button>`;
+  topPair(`Bout ${B.no}`); $('call').querySelector('h1').focus({ preventScroll: true }); say(`${W} wins bout ${B.no}. ${score}`);
+};
+
+/* The end of a run */
+// What beat you: the part the magnet should have taken back, or else the one the rival would have missed most.
+const worstOf = last => { const all = takes(last.me, last.rival), best = all[0]; return { all, best, id: best.won ? best.id : blame(last.me, last.rival)[0].id }; };
+const dugUp = g => !g.dug ? '' : `<section class="dug">${partSvg(g.dug)}<div><h2>You dug up ${some(g.dug)}</h2><p>${PARTS[g.dug].does}</p><small>${newest() === g.dug ? 'It drops first in your next run.' : 'It is in the yard from now on.'}</small></div></section>`;
+const digLine = g => { const at = DUG_AT.find(n => n > data.fought), n = at - data.fought; return g.dug || !at ? '' : `<p class="dig">${plural(n, 'more bout')} ${n === 1 ? 'digs' : 'dig'} up a new part.</p>`; };
+// One cell of a table of picks: a part, two parts where the rival took both, or nothing where nothing was crushed
+const cell = ids => { const a = [].concat(ids || []); return `<span${a.length > 1 ? ' class="twin"' : ''}>${a.map(p => partSvg(p)).join('')}<small>${a.length ? listed(a.map(p => PARTS[p].name)) : 'Nothing'}</small></span>`; };
+const pickCells = ([kept, crushed, gave, both]) => both ? [kept, null, [crushed, gave]].map(cell).join('') : [kept, crushed, gave].map(cell).join('');
+const pickRow = (first, pick) => `<div class="row">${first}${pickCells(pick)}</div>`;
+const endStage = (worst, long) => { stage.classList.toggle('low', !!long); $('fx').innerHTML = `<div class="hero">${burst(worst ? '#FF8A7A' : '#FFE14D')}<svg class="item" viewBox="-45 -45 90 90" aria-hidden="true" focusable="false">${worst ? PART_ART[worst]() : TROPHY}</svg></div>`; };
+const ending = quiet => {
+  const run = G(), R = rivalOf(run.level), N = R.name, { bouts } = rebuild(run), last = bouts.at(-1), won = last.end.won, rec = data.rec[run.level], no = bouts.length;
+  let title, body, worst = null, watch = '', detail = ''; bout = other = null; copies = 0;
+  if (won) {
+    const saved = bouts.map((b, i) => b.part ? i + 1 : 0).filter(Boolean);
+    title = `You beat ${N}`;
+    body = `${run.day ? '' : `<p class="stars" aria-hidden="true">${starsOf(rec)}</p>`}<p>${saved.length ? `All four bouts won. The magnet saved you in ${saved.length > 1 ? 'bouts' : 'bout'} ${listed(saved)}.` : 'All four bouts won, and you never needed the magnet.'}</p>${run.day ? '' : rec.clean ? saved.length ? '' : `<p class="key">${LEVEL_IDS.every(id => data.rec[id].clean) ? 'That is all six stars.' : `That is both stars for ${N}.`}</p>` : '<p class="key">Win without it for the second star.</p>'}`;
+  } else {
+    const { all, best, id } = worstOf(last), since = run.kept.length - TURNS_PER_BOUT; worst = id;
+    const got = i => [run.gave[i], takesBoth(last.rival, i + 1) && run.crushed[i]], many = given(last.rival, worst) > 1; // what the rival got on a turn
+    const turns = run.gave.map((p, i) => got(i).includes(worst) && (worst !== 'boom' || i >= since) ? i + 1 : 0).filter(Boolean), flew = worst === 'boom' && last.rival.boom > turns.length; // a Boomerang you kept earlier comes back to beat you
+    const how = flew ? `<p>${many ? 'They swap' : 'It swaps'} sides after every bout, and this time ${N} had ${many ? 'them' : 'it'}.</p>` : `<p>You handed ${many ? 'them' : 'it'} over on ${turns.length > 1 ? 'turns' : 'turn'} ${listed(turns)}.</p>`;
+    title = `Beaten by your own ${label(last.rival, worst)}`;
+    if (best.won) {
+      other = { me: last.me, rival: last.rival, part: best.id }; watch = `Watch it with the ${PARTS[best.id].name}`;
+      body = how + `<p class="key">Take ${many ? 'one' : 'it'} back instead of the ${PARTS[last.part].name} and you win bout ${no} with ${best.me} health left.</p>`;
+    } else {
+      const picks = picksOf(run, since), p = otherPick(last.me, last.rival, picks, worst);
+      if (p) {
+        other = { me: p.robots[0], rival: p.robots[1], part: p.part, pick: true }; watch = 'Watch it that way';
+        const at = since + p.i + 1;
+        body = (turns.join() === String(at) && !flew ? '' : how) + `<p class="key">Pick differently on turn ${at}${p.part ? `, take back the ${PARTS[p.part].name}` : ''} and you win bout ${no} with ${p.me} health left.</p><div class="picks swap"><div class="row cap"><span></span><span>You keep</span><span>Crush</span><span>${N} gets</span></div><div class="row"><span>You did</span>${pickCells(picks[p.i])}</div><div class="row yes"><span>This wins</span>${pickCells([p.keep, p.crush, p.give, p.both])}</div></div>`;
+      } else { // too far behind for one change: say how far, and whether the right part came back
+        const left = n => Math.max(0, n), end = last.end.rival;
+        body = how + `<p>${left(end) === left(best.rival) ? `You took back the best part, and ${end > 0 ? `${N} still had ${end} health left` : 'both robots still dropped'}.` : `Even with the ${PARTS[best.id].name} taken back instead, ${best.rival > 0 ? `${N} wins with ${best.rival} health left` : 'both robots drop'}.`}</p><p class="key">No other single pick${since ? ` since bout ${no - 1}` : ''} would have saved you.</p>`;
+      }
+    }
+    detail = `<details class="more"><summary>What each part would have done</summary><ul class="costs">${all.map(t => `<li><span>${partSvg(t.id)}</span><span>${PARTS[t.id].name}${t.id === last.part ? '<small>You took this</small>' : ''}</span><b class="${t.won ? 'yes' : ''}">${t.won ? `You win with ${t.me} left` : t.rival > 0 ? `${N} wins with ${t.rival} left` : 'Both drop'}</b></li>`).join('')}<li class="cap">How bout ${no} ends with each part you could have taken back.</li></ul></details>`;
+  }
+  const nextUp = LEVEL_IDS[LEVEL_IDS.indexOf(run.level) + 1], watchIt = other ? `<button class="btn solo gap" type="button" data-do="whatIf">${watch}</button>` : '';
+  const picks = `<details class="more"><summary>All your picks</summary><div class="picks"><div class="row cap"><span>Turn</span><span>You kept</span><span>Crushed</span><span>${N} got</span></div>${run.kept.map((id, i) => pickRow(`<span class="big">${i + 1}</span>`, [id, run.crushed[i], run.gave[i], takesBoth(last.rival, i + 1)])).join('')}</div></details>`;
+  // Numbers only once there is something to count: nobody needs a row of zeros after a first loss
+  const tally = !run.day && rec.wins > (won ? 1 : 0) ? `<dl class="score">${[won ? ['In a row', rec.streak] : ['Bouts won', `${no - 1} of ${BOUTS}`], ['Runs won', rec.wins], ['Best streak', rec.best]].map(([name, n]) => `<div><dt>${name}</dt><dd class="big">${n}</dd></div>`).join('')}</dl>` : '';
+  const days = run.day && data.days.length > 1 ? `<details class="more"><summary>Your last yards</summary><ul class="costs days">${data.days.map(x => `<li><span>${dayName(x.d)}</span><span>${rivalOf(x.level).name}</span><b>${x.won} of ${BOUTS} bouts, ${x.left} health left</b></li>`).join('')}</ul></details>` : '';
+  const doors = run.day ? `<section class="share"><p id="result">${dayText(run).split('\n').join('<br>')}</p><button class="btn go solo" type="button" data-do="copy" id="copy">Copy your result</button><p class="hint" id="copied">Everybody gets this yard today. The next one opens tomorrow.</p></section>${watchIt}<button class="btn solo gap" type="button" data-do="home">Pick a rival</button>`
+    : won && nextUp ? `<button class="btn go solo gap" type="button" data-do="again" data-level="${nextUp}">Take on ${rivalOf(nextUp).name}</button><div class="pair"><button class="btn" type="button" data-do="again" data-level="${run.level}">${N} again</button><button class="btn" type="button" data-do="home">Pick a rival</button></div>`
+      : `<button class="btn go solo gap" type="button" data-do="again" data-level="${run.level}">Fight ${N} again</button>${watchIt}<button class="btn solo gap" type="button" data-do="home">Pick a rival</button>`;
+  enter('end', `<section class="verdict"><h1 tabindex="-1" data-head>${title}</h1>${body}</section>${dugUp(run)}${doors}${digLine(run)}${tally}${detail}${picks}${days}${note()}`, { quiet });
+  tint(); top(won ? 'All four won' : `Out in bout ${no}`, run);
+  drawBot('me', 'you', last.me, { mood: won ? 'glad' : 'out' }, won ? '' : 'down'); drawBot('rival', R.id, last.rival, { mood: won ? 'out' : 'glad', spot: worst }, won ? 'down' : ''); drawCrusher(cubes(run));
+  endStage(worst, other && other.pick || run.dug); // the longest endings, so the picture makes room for the button
+};
+const pairEnding = quiet => {
+  const g = G(), m = matchOf(g), b = m.bouts.at(-1), w = b.winner, l = 1 - w, W = PAIR[w], O = PAIR[l], worst = pairBlame(g, m, b); bout = other = null;
+  const turns = g.picks.map((p, i) => m.who[i] === l && p[2] === worst ? `turn ${i % PAIR_TURNS + 1} of bout ${Math.floor(i / PAIR_TURNS) + 1}` : '').filter(Boolean);
+  const body = (worst ? `<p class="key">${O}'s own ${label(b.bots[w], worst)} did the most harm.</p><p>${O} handed ${turns.length > 1 ? 'them' : 'it'} over on ${listed(turns)}.</p>` : `<p>Nothing that ${O} handed over decided it.</p>`) + `<p>Matches won: ${pairScore()}.</p>`;
+  const picks = `<details class="more"><summary>All the picks</summary><div class="picks duo"><div class="row cap"><span>Who</span><span>Kept</span><span>Crushed</span><span>Handed over</span></div>${g.picks.map((p, i) => pickRow(`<span class="tag${m.who[i] ? ' r' : ''}">${PAIR[m.who[i]]}</span>`, p)).join('')}</div></details>`;
+  enter('end', `<section class="verdict"><h1 tabindex="-1" data-head>${W} wins, ${m.wins[w]} to ${m.wins[l]}</h1>${body}</section>${dugUp(g)}<button class="btn go solo gap" type="button" data-do="startDuo">Play again, ${O} picks first</button><button class="btn solo gap" type="button" data-do="home">Play alone</button>${digLine(g)}${picks}${note()}`, { quiet });
+  tint(); topPair('Match over'); SIDES.forEach((side, i) => drawBot(side, PAIR_BODIES[i], b.bots[i], { mood: i === w ? 'glad' : 'out', spot: i === w ? worst : null }, i === w ? '' : 'down')); drawCrusher(cubes(g));
+  endStage(worst, g.dug);
+};
+let copies = 0;
+const copyDay = () => { // only ever from a tap. If the phone says no, the words are there to copy by hand.
+  const text = dayText(G()), done = words => { const p = $('copied'); if (p) p.textContent = words; say(words); };
+  const byHand = () => { const p = $('result'); if (!p) return; const box = document.createElement('textarea'); box.readOnly = true; box.rows = 5; box.value = text; box.id = 'result'; box.setAttribute('aria-label', 'Your result'); p.replaceWith(box); box.focus(); box.select(); done('Your phone did not allow copying. The words are selected, so copy them by hand.'); };
+  try { navigator.clipboard.writeText(text).then(() => done(++copies > 1 ? `Copied ${times(copies)}.` : 'Copied. Paste it to somebody.'), byHand); } catch { byHand(); }
+};
+
+/* The parts list */
+const openList = () => {
+  setAuto(false);
+  const g = ['home', 'pair'].includes(stage.dataset.mode) ? null : G(), duo = !!g && paired(), level = g && !duo ? g.level : data.level, R = rivalOf(level), N = duo ? PAIR[1] : R.name, L = levelOf(g && !duo ? g : { level, rules: RULES });
+  const live = bout && !bout.done ? (bout.pulled && bout.at === bout.half ? bout.log[bout.half].before : nowOf(bout)).bots : null, solo = g && !duo && (g.phase === 'over' ? rebuild(g).bouts.at(-1) : rebuild(g));
+  const now = live || (!g ? null : duo ? g.phase === 'over' ? matchOf(g).bouts.at(-1).bots : matchOf(g).bots : [solo.me, solo.rival]);
+  const has = id => now && (now[0][id] || now[1][id]) ? `<p class="has">${now[0][id] ? `<span>${duo ? PAIR[0] + ' has' : 'You have'} ${now[0][id]}</span>` : ''}${now[1][id] ? `<span class="r">${N} has ${now[1][id]}</span>` : ''}</p>` : '';
+  const list = ids => `<ul class="all">${ids.map(id => `<li><span>${partSvg(id)}</span><div><h3>${PARTS[id].name}</h3><p>${PARTS[id].full} ${PARTS[id].two}</p>${has(id)}</div></li>`).join('')}</ul>`;
+  const found = PART_IDS.slice(0, FIRST_TEN.length + knownBy(data.fought)), here = g ? g.yard : found, rest = found.filter(id => !here.includes(id)), hidden = PART_IDS.filter(id => !here.includes(id) && !found.includes(id)), next = DUG_AT.find(n => n > data.fought) - data.fought;
+  $('list').innerHTML = `<div class="dhead"><h2 id="listHead">${rest.length ? 'In this yard' : `The ${found.length === 10 && here.length === 10 ? 'ten ' : ''}parts`}</h2><button class="chip big" type="button" data-do="close">Close</button></div>${list(here)}` + (rest.length ? `<h3 class="sub">Not in this yard</h3>${list(rest)}` : '') +
+    (hidden.length ? `<div class="hid"><div class="row" aria-hidden="true">${hidden.map(id => partSvg(id)).join('')}</div><p>${data.fought ? `${hidden.length === 1 ? 'One more is' : `${hidden.length} more are`} still buried. ${plural(next, 'more bout')} ${next === 1 ? 'digs' : 'dig'} up the next one.` : 'Six more are buried in the yard. Your first bout digs one up.'}</p></div>` : '') +
+    `<div class="how"><h3>How a bout goes</h3>${duo ? '<p>Both robots start at full health, and whoever picked second swings first. Then they take turns. A blow does the hit of the robot swinging, minus the block of the other one, and never less than 1.</p><p>There is a bout after every four turns. If both robots drop, the last one to land a blow wins. The first to win two bouts wins the match.</p><p>After 20 blows nobody heals and every swing costs 1 health.</p>' :
+      `<p>Both robots start at full health. You swing first, and then you take turns. A blow does the hit of the robot swinging, minus the block of the other one, and never less than 1.</p>${L.way ? `<p><b>${R.way}</b></p>` : ''}<p>If you are losing half way, the yard magnet lets you take one part back from ${N}. It works like new for you until the bout ends, and then ${N} gets it back.${L.own ? ` ${N} came with ${some(L.own)} that was never yours, so that one stays.` : ''}</p><p>There is a bout after turns 3, 6, 9 and 12. Lose one and the run is over. Win all four and you win. If both drop, you lose.</p><p>After 20 swings nobody heals and every blow costs 1 health to strike.</p><p>You start with ${MY_HEALTH} health and ${MY_HIT} hit. ${N} starts with ${L.health} health and ${L.hit} hit, and gains ${gains({ grows: [L.moreHealth, L.moreHit] })} after every bout.</p>`}</div>`;
+  $('list').showModal(); $('list').scrollTop = 0;
+};
+
+const redo = (id, html) => { $(id).innerHTML = html; const b = $(id).querySelector('button'); if (b) b.focus(); };
+const acts = {
+  tap, commit, choose, take, skip, home: () => home(), list: openList, close: () => $('list').close(),
+  carryOn: () => resume(),
+  start: () => { if (begun()) { armed = 'start'; redo('starter', startButton()); } else newRun(); },
+  keepRun: () => { armed = null; redo('starter', startButton()); },
+  stopRun: newRun,
+  again: b => { data.level = b.dataset.level; newRun(); },
+  day: openDay, copy: copyDay, duo: () => pairHome(), startDuo: newDuo, onDuo: () => resume(),
+  stopDuo: () => { armed = 'duo'; $('score').innerHTML = scoreLine(); redo('again', newMatch()); }, keepDuo: () => { armed = null; redo('again', newMatch()); },
+  mine: () => { G().phase = 'pick'; save(); turn(true); },
+  clearScore: () => { armed = 'score'; if (liveDuo()) $('again').innerHTML = newMatch(); redo('score', scoreLine()); }, keepScore: () => { armed = null; redo('score', scoreLine()); },
+  wipeScore: () => { armed = null; data.pair = [0, 0]; save(); redo('score', ''); floor.querySelector('.btn.go').focus(); },
+  fight: () => { bout.auto = !calm(); playKeys(); floor.querySelector('[data-do="next"]').focus({ preventScroll: true }); step(); },
+  pause: () => setAuto(!bout.auto),
+  next: () => { if (bout.auto) setAuto(false); step(); },
+  more: () => turn(true), ending: () => resume(), whatIf: () => openBout({ alt: other })
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]');
+  if (e.target === $('list')) { const r = $('list').getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $('list').close(); return; } // a tap outside the list closes it
+  if (b && !b.disabled && performance.now() >= guard) acts[b.dataset.do](b);
+});
+floor.addEventListener('change', e => { if (e.target.name !== 'level') return; data.level = e.target.value; armed = null; save(); homeStage(); $('about').innerHTML = aboutRival(); $('starter').innerHTML = startButton(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) setAuto(false); else if (stage.dataset.mode === 'home' && shownOn !== today()) home(true); }); // coming back may be another day
+
+$('day').innerHTML = yard(PAINT.day); $('night').innerHTML = yard(PAINT.night);
+// A finished run is shown again after a reload, but a visit later on starts at the front door. So does a visit after the day of an unfinished yard.
+{ const g = G(); if (!g || (g.phase === 'over' && Date.now() - g.ended > 6e5) || (data.at === 'day' && Date.now() - dateOf(g.day) > 36 * 36e5)) home(true); else resume(true); }
+}</script>
+</body>
+</html>

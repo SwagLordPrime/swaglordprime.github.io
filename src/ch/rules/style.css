@@ -1,0 +1,40 @@
+/* HOUSE RULES: four steps, four pictures, nothing to press. Red is me, blue is an AI. Each picture is drawn in two moments (art.py): in the middle of its work, and just before.
+   --ty: how high the title is, --n: which step, --axis: where the middle of its picture is */
+#rules .pic { --red: #cc1111; --dark: #860b0b; --blue: #1144bb; --deep: #0b2b78; --ty: 17; background: #ddddcc; overflow: hidden; }
+#rules h2 { position: absolute; left: var(--m); top: calc(6 * var(--dot)); width: calc(111 * var(--dot)); height: calc(var(--ty) * var(--dot)); background: url(images/rules-title.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+#rules .show { position: absolute; left: 0; right: 0; top: calc((6 + var(--ty) + 5) * var(--dot)); bottom: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); counter-reset: show; color: var(--cream); }
+#rules .show li { --tone: var(--blue); --bar: var(--deep); position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; background: var(--tone); counter-increment: show; } #rules .show .me { --tone: var(--red); --bar: var(--dark); }
+#rules .show li:nth-child(even) { box-shadow: calc(-1 * var(--dot)) 0 var(--rim); }
+#rules .show b { padding: var(--dot) 0 0 calc(4 * var(--dot)); height: calc(10 * var(--dot)); background: var(--bar); font: 400 var(--small)/calc(8 * var(--dot)) var(--pixel); white-space: nowrap; } #rules .show b::before { content: counter(show) "\2002"; } #rules .show li:nth-child(odd) b { padding-left: var(--m); }
+#rules .show i { position: relative; display: block; overflow: hidden; }
+#rules .show i::before { content: ""; position: absolute; left: calc(var(--axis, 50%) - 136 * var(--dot)); bottom: 0; width: calc(272 * var(--dot)); height: calc(132 * var(--dot)); background: url(images/rules-steps.png) calc(var(--n) * -274 * var(--dot)) 0 / calc(1094 * var(--dot)) calc(266 * var(--dot)) no-repeat; image-rendering: pixelated; }
+#rules .show li:nth-child(1) { --n: 0; } #rules .show li:nth-child(2) { --n: 1; } #rules .show li:nth-child(3) { --n: 2; } #rules .show li:nth-child(4) { --n: 3; }
+#rules .show p { display: none; }
+
+/* one after the other they do their work, and the name of the step lights up */
+@media (prefers-reduced-motion: no-preference) {
+  #rules .on .show i::before { animation: rules-work 6.4s step-end calc(0.8s + var(--n) * 1.6s) infinite; } @keyframes rules-work { 0%, 9%, 100% { background-position-y: calc(-134 * var(--dot)); } 4.5%, 13.5% { background-position-y: 0; } }
+  #rules .on .show b { animation: rules-turn 6.4s step-end calc(0.8s + var(--n) * 1.6s) infinite; } @keyframes rules-turn { 0% { background: #ffcc33; color: #16101c; } 25% { background: var(--bar); color: var(--cream); } }
+}
+
+@media (max-aspect-ratio: 1/2) { #rules .pic { --ty: 53; } #rules h2 { background-image: url(images/rules-title-high.png); } }
+@media (min-aspect-ratio: 9/10) {
+  #rules .pic { --ty: 27; } #rules h2 { width: calc(284 * var(--dot)); background-image: url(images/rules-title-wide.png); }
+  #rules .show { grid-template: minmax(0, 1fr) / calc(var(--m) + 71 * var(--dot)) calc(71 * var(--dot)) calc(71 * var(--dot)) minmax(0, 1fr); }
+  #rules .show li { grid-template-rows: auto minmax(0, 1fr) auto; } #rules .show li + li { box-shadow: calc(-1 * var(--dot)) 0 var(--rim); }
+  #rules .show li { --axis: calc(35.5 * var(--dot)); } #rules .show li:first-child { --axis: calc(var(--m) + 21 * var(--dot)); }
+  #rules .show b { height: calc(15 * var(--dot)); padding: 0 0 0 calc(4 * var(--dot)); font-size: var(--big); line-height: calc(13 * var(--dot)); } #rules .show li:nth-child(3) b { padding-left: calc(4 * var(--dot)); }
+  #rules .show b::before { position: absolute; z-index: 1; left: calc(4 * var(--dot)); top: calc(18 * var(--dot)); content: counter(show); color: var(--bar); font-size: var(--huge); line-height: calc(24 * var(--dot)); } #rules .show li:first-child b::before { left: var(--m); } /* here the number stands large on the wall */
+  #rules .show p { display: block; min-height: calc(6 * var(--dot) + 3 * max(20px, 6.2 * var(--dot))); padding: calc(3 * var(--dot)) calc(4 * var(--dot)); background: var(--bar); font-size: max(15px, calc(4.6 * var(--dot))); line-height: max(20px, calc(6.2 * var(--dot))); text-wrap: balance; } #rules .show li:first-child p { padding-left: var(--m); } #rules .show li:last-child p { padding-right: var(--e); }
+}
+
+#rules .mark { --w: 173; --h: 19; --art: url(images/rules-title-mark.png); }
+/* the sheet: the steps in words, two and two on a phone, all four in a row on a wide screen */
+#rules .how { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(6 * var(--dot)) calc(5 * var(--dot)); } #rules .how li { padding: 0; } #rules .sheet li span { white-space: nowrap; } #rules .how li::before { content: none; }
+#rules .how b { display: block; width: fit-content; margin-bottom: calc(1.5 * var(--dot)); padding: 0 calc(3 * var(--dot)); background: #1144bb; color: #fff6df; font: 400 var(--small)/calc(9 * var(--dot)) var(--pixel); } #rules .how b::before { content: counter(step) "\2002"; } #rules .how .me b { background: #cc1111; }
+#rules .sheet table { width: 100%; margin: calc(3 * var(--dot)) 0; border-collapse: collapse; } #rules .sheet table + p { margin-top: 0; } #rules .sheet :is(th, td) { padding: calc(2 * var(--dot)) 0; border-bottom: var(--dot) solid var(--thin); text-align: right; font-weight: 400; } #rules .sheet tr > :first-child { text-align: left; } #rules .sheet thead :is(th, td) { padding: 0 0 var(--dot); color: var(--tone); font: 400 var(--label)/1.2 var(--pixel); text-align: right; } #rules .sheet tbody th { font-weight: 560; } #rules .sheet small { display: block; font-size: inherit; font-weight: 400; } #rules .sheet tbody td { font: 400 var(--big)/1 var(--pixel); } #rules .sheet .bad { color: #cc1111; }
+#rules .runs li { padding: 0 0 calc(2 * var(--dot)); border-bottom: var(--dot) solid var(--thin); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 calc(4 * var(--dot)); } #rules .runs li::before { content: none; } #rules .runs b { font-weight: 560; } #rules .sheet .runs span { flex: 1 0 100%; white-space: normal; } #rules .runs + p { margin-top: calc(3 * var(--dot)); } #rules .sheet p + .runs { margin-top: calc(3 * var(--dot)); }
+@media (min-aspect-ratio: 9/10) {
+  #rules .how { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(8 * var(--dot)); }
+  #rules .sheet section > ul:not(.runs) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(3 * var(--dot)) calc(12 * var(--dot)); }
+}

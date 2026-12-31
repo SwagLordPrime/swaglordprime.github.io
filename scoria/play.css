@@ -1,0 +1,97 @@
+/* The page around the playable copy of SCORIA. It is SCORIA's channel again: the same name, ruins, fighters and strip, the same dots, letters and keys
+   (src/ch/scoria/style.css and src/base.css hold the originals), with the game beside it, or on a phone behind it.
+   index.html works out the sizes (--dot, --g and --gh the game). On a touch screen the game places itself and brings its own buttons. */
+/* The game asks for this font by name. A heavier one, on exactly the same widths, so its words can be read. Its arrows and small signs come from another */
+@font-face { font-family: Consolas; src: url(../fonts/plex-mono-600.woff2) format("woff2"); size-adjust: 92%; }
+@font-face { font-family: Consolas; src: url(assets/signs.woff2) format("woff2"); size-adjust: 110%; unicode-range: U+2190-21FF, U+25A0-27BF; }
+@font-face { font-family: Archivo; src: url(../fonts/archivo-var.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+/* until it has come: Arial or Roboto, as wide as Archivo */
+@font-face { font-family: Wait; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"); font-weight: 400; size-adjust: 98.3%; ascent-override: 89.3%; descent-override: 21.4%; line-gap-override: 0%; }
+@font-face { font-family: "Wait too"; src: local("Roboto"), local("Roboto-Regular"); font-weight: 400; size-adjust: 98.7%; ascent-override: 89.0%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: "Jersey 10"; src: url(../fonts/jersey10.woff2) format("woff2"); font-display: swap; }
+
+:root { color-scheme: dark; --dot: 2px; --half: 1px; --g: min(100vw, 800px); --gh: calc(var(--g) * 0.75); --card: 3px; --pixel: "Jersey 10", Archivo, monospace; --rim: #16101c; --cream: #fff6df; --hot: #ff5a1f; }
+*, *::before, *::after { box-sizing: border-box; }
+html { height: 100%; background: #140a08; color: #fbe9d2; font: 400 16px/24px Archivo, Wait, "Wait too", "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body { margin: 0; min-height: 100%; }
+.stage, .card { --small: calc(var(--half) * 56 / 3); --big: calc(var(--dot) * 56 / 3); --label: max(var(--small), 18.6667px); --high: calc(16 * var(--dot)); } /* the pixel face, only where its own pixels are whole */
+h1, p, dl, dd { margin: 0; }
+a { color: inherit; text-underline-offset: 0.18em; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--ring, var(--cream)); outline-offset: 2px; }
+
+/* a key to press: light along the top, shade along the bottom, one pixel down when pressed */
+.key { --cap: var(--cream); --capc: var(--rim); position: relative; display: inline-flex; align-items: center; justify-content: center; height: var(--high); min-height: 44px; padding: 0 calc(5 * var(--dot)); border: 0; color: var(--capc); font: 400 var(--label)/1 var(--pixel); white-space: nowrap; text-decoration: none; cursor: pointer; touch-action: manipulation;
+  background: linear-gradient(rgb(255 255 255 / 0.45) 0 0) var(--dot) var(--dot) / calc(100% - 2 * var(--dot)) var(--dot) no-repeat, linear-gradient(rgb(22 16 28 / 0.28) 0 0) var(--dot) calc(100% - var(--dot)) / calc(100% - 2 * var(--dot)) calc(2 * var(--dot)) no-repeat, linear-gradient(var(--cap) 0 0) var(--dot) var(--dot) / calc(100% - 2 * var(--dot)) calc(100% - 2 * var(--dot)) no-repeat, var(--rim); }
+/* everything on this page that is cut out of a sheet has lost the dot at each corner */
+.key, kbd, .say { clip-path: polygon(0 var(--dot), var(--dot) var(--dot), var(--dot) 0, calc(100% - var(--dot)) 0, calc(100% - var(--dot)) var(--dot), 100% var(--dot), 100% calc(100% - var(--dot)), calc(100% - var(--dot)) calc(100% - var(--dot)), calc(100% - var(--dot)) 100%, var(--dot) 100%, var(--dot) calc(100% - var(--dot)), 0 calc(100% - var(--dot))); }
+.key.main { --cap: var(--rim); --capc: var(--cream); }
+.key:active, .key.on { translate: 0 var(--dot); } .key.on { --cap: #ffc74a; }
+.key:focus-visible { clip-path: none; outline: var(--dot) solid var(--ring, var(--cream)); outline-offset: var(--dot); }
+@media (hover: hover) { .key:hover { text-decoration: underline; text-decoration-thickness: var(--dot); text-underline-offset: var(--dot); } }
+
+/* ── the game ── */
+.screen { position: relative; flex: none; width: var(--g); height: var(--gh); background: #0a0c08; overflow: hidden; }
+#game { position: absolute; inset: 0; touch-action: none; cursor: crosshair; } #game:focus-visible { outline-offset: -2px; z-index: 1; }
+#game canvas { display: block; width: 100% !important; height: 100% !important; margin: 0 !important; image-rendering: auto; box-shadow: none; } /* it already has as many pixels as the screen, or more */
+#game canvas:is([data-screen=walk], [data-screen=menu], [data-screen=talk]) { filter: brightness(1.16); } /* the story starts in a dark room, and this page is a bright one */
+.wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: calc(5 * var(--dot)); padding: 0 24px; background: #140a08; text-align: center; text-wrap: balance; font: 400 var(--big)/1 var(--pixel); }
+#wait:not(.bad)::after { content: ""; width: calc(48 * var(--dot)); height: calc(5 * var(--dot)); background: repeating-linear-gradient(90deg, var(--hot) 0 calc(5 * var(--dot)), transparent calc(5 * var(--dot)) calc(7 * var(--dot))); clip-path: inset(0 100% 0 0); animation: wait 1.4s steps(7, jump-none) infinite; } @keyframes wait { to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { #wait:not(.bad)::after { animation: none; clip-path: none; } }
+
+/* ── the one thing to know just now, in a fight: over the bottom of the picture, in the same large letters as the strip ── */
+.say { position: absolute; z-index: 2; left: 50%; bottom: calc(23.4% + 3 * var(--dot)); translate: -50% 0; width: max-content; max-width: 90%; padding: calc(2 * var(--dot)) calc(6 * var(--dot)) calc(3 * var(--dot)); background: var(--rim); color: var(--cream); font: 400 var(--big)/1 var(--pixel); text-align: center; text-wrap: balance; pointer-events: none; }
+.say b { font-weight: 400; background: linear-gradient(#b3ab97 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat, var(--cream); color: var(--rim); padding: 0 calc(4 * var(--dot)); }
+
+/* ── the channel: its picture and its strip. On a desk beside the game, on a phone the first thing you see ── */
+.card { display: flex; flex-direction: column; overflow: hidden; }
+.pic { --more: 0px; position: relative; flex: 1; min-height: calc(136 * var(--dot)); overflow: hidden; background: #140a08; container-type: size; }
+@supports (height: round(down, 1px, 1px)) { .pic > * { --more: round(down, max(0px, (100cqh - 142 * var(--dot)) * 0.68), var(--dot)); } } /* what a high window has to spare goes between the two who fight */
+.pic > i { position: absolute; display: block; image-rendering: pixelated; } .pic > * { --m: calc((100cqw - 111 * var(--dot)) / 2); --mid: calc(var(--m) + 56 * var(--dot)); --edge: calc(31 * var(--dot) + var(--more)); }
+.pic > h1 { position: absolute; left: calc(var(--m) - var(--dot)); top: calc(7 * var(--dot)); }
+.name { display: block; width: calc(113 * var(--dot)); height: calc(56 * var(--dot)); background: url(../images/scoria-logo.png) calc(-339 * var(--dot)) 0 / calc(565 * var(--dot)) 100% no-repeat; image-rendering: pixelated; }
+.pic > .ruins { left: calc(var(--mid) - 280 * var(--dot)); bottom: var(--edge); width: calc(560 * var(--dot)); height: calc(112 * var(--dot)); background: url(../images/scoria-ruins.png) 0 0 / 100% 100% no-repeat; }
+.pic > .land { inset: auto 0 0; height: var(--edge); background: #33201a url(../images/scoria-land.png) calc(var(--mid) - 280 * var(--dot)) 0 / calc(560 * var(--dot)) calc(128 * var(--dot)) repeat-x; }
+.pic > .hero { left: calc(var(--m) - 19 * var(--dot)); bottom: calc(4 * var(--dot)); width: calc(94 * var(--dot)); height: calc(82 * var(--dot)); background: url(../images/scoria-near.png) 0 0 / calc(376 * var(--dot)) calc(246 * var(--dot)) no-repeat; }
+.pic > .foe { left: calc(var(--m) + 60 * var(--dot)); bottom: calc(21 * var(--dot) + var(--more)); width: calc(64 * var(--dot)); height: calc(58 * var(--dot)); background: url(../images/scoria-far.png) 0 calc(-58 * var(--dot)) / calc(192 * var(--dot)) calc(174 * var(--dot)) no-repeat; }
+
+.third { --ring: var(--rim); position: relative; flex: none; display: grid; align-content: center; justify-content: center; grid-template-columns: minmax(0, calc(113 * var(--dot))); gap: calc(5 * var(--dot)); padding: calc(6 * var(--dot)) calc(3.5 * var(--dot)) calc(8 * var(--dot)); background: var(--hot); color: var(--rim); border-top: var(--dot) solid var(--rim); }
+.third > .first { min-height: calc(2 * var(--big)); font: 400 var(--big)/1 var(--pixel); text-wrap: balance; } .third > .first b { font-weight: 400; background: linear-gradient(#b3ab97 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat, var(--cream); padding: 0 calc(3 * var(--dot)); }
+.third > .how { display: grid; gap: calc(2 * var(--dot)); } .how > div { display: grid; grid-template-columns: max(calc(42 * var(--dot)), 80px) 1fr; align-items: center; } .how dt { font: 400 var(--label)/1 var(--pixel); } .how dd { display: flex; align-items: center; gap: calc(1.5 * var(--dot)); font-size: max(16px, calc(5 * var(--dot))); font-weight: 560; }
+kbd { display: inline-grid; place-items: center; height: calc(12 * var(--dot)); padding: 0 calc(3 * var(--dot)) calc(1 * var(--dot)); background: linear-gradient(#b3ab97 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat, var(--cream); font: 400 var(--label)/1 var(--pixel); }
+.third > .small { font-size: max(16px, calc(5 * var(--dot))); line-height: 1.5; font-weight: 520; text-wrap: pretty; } .third > .small a { font-weight: 640; white-space: nowrap; } .third > .small a + a { margin-left: 0.6em; }
+.how { min-height: calc(54 * var(--dot)); align-content: start; } .did kbd { background: linear-gradient(#c78a1c 0 0) 0 100% / 100% calc(2 * var(--dot)) no-repeat, #ffc74a; } /* a key you have used is lit */
+.third > :is(.keys, .go) { display: flex; flex-wrap: wrap; gap: calc(3 * var(--dot)); } :is(.keys, .go) > * { flex: 1 1 auto; } :is(.keys, .go) > .key { padding-inline: calc(3 * var(--dot)); }
+
+/* without a script there is no game: the channel, and the sentence that says so */
+html:not(.js) .screen { height: auto; width: 100%; } html:not(.js) .wait { position: static; padding-block: 48px; } html:not(.js) :is(#wait, #game, .tops, .third > .go) { display: none; } html:not(.js) .pic { height: calc(150 * var(--dot)); flex: none; } @media (pointer: coarse) { html:not(.js) .how { display: none; } }
+
+html.desk .stage { display: grid; grid-template-columns: minmax(calc(120 * var(--dot)), 1fr) var(--g); grid-template-rows: minmax(0, 1fr); align-items: center; height: 100vh; height: 100svh; } html.flat .stage { grid-template-rows: auto; height: auto; min-height: 100vh; min-height: 100svh; }
+html.desk .card { grid-area: 1 / 1; align-self: stretch; } html.desk .screen { grid-area: 1 / 2; } html.desk :is(.tops, .third > .go) { display: none; }
+html.desk:has(canvas[data-screen=title]) .name { visibility: hidden; } /* the game's own title is on: once is enough */
+html.roomy .third { --label: 37.3333px; grid-template-columns: minmax(0, calc(138 * var(--dot))); } html.roomy .how > div { grid-template-columns: calc(54 * var(--dot)) 1fr; } /* three-pixel dots have no half: on a panel this wide the small letters are two pixels, not one */
+html.low .pic { min-height: 0; } html.low :is(.hero, .foe) { display: none; } html.flat .pic { display: none; } html.flat .third { flex: 1; }
+/* a tall window: the game on top, the strip under it, the picture beside the strip when there is room */
+html.tall .stage { grid-template: var(--gh) minmax(max-content, 1fr) / 100%; height: auto; min-height: 100vh; min-height: 100svh; justify-items: center; } html.tall .screen { grid-area: 1 / 1; } html.tall .card { grid-area: 2 / 1; width: 100%; } html.tall:not(.broad) .pic { display: none; } html.tall .third { flex: 1; }
+html.broad .card { display: grid; grid-template-columns: calc(129 * var(--dot)) minmax(0, 1fr); } html.broad .third { border-top: 0; border-left: var(--dot) solid var(--rim); }
+html.desk:fullscreen .stage { display: grid; place-content: center; grid-template: auto / auto; } html.desk:fullscreen .screen { grid-area: 1 / 1; width: min(100vw, 100vh * 4 / 3); height: auto; aspect-ratio: 4 / 3; } html.desk:fullscreen .card { display: none; }
+
+/* ── a touch screen: the channel first, over everything. Then the game, which places itself (html.pad-on, --gx --gy --gw --gh are its own) ── */
+html.touch body { overflow: hidden; } html.touch .third > :is(.how, .keys) { display: none; } html.touch .screen { position: static; width: auto; height: auto; background: none; }
+html.touch .say { --dot: var(--say, 2px); --big: calc(var(--dot) * 56 / 3); position: fixed; z-index: 20; left: calc(var(--gx) + var(--gw) / 2); top: calc(var(--gy) + var(--gh)); bottom: auto; max-width: calc(var(--gw) - 8px); translate: -50% calc(-100% - 2 * var(--dot)); } html.touch:not(.up) .say { top: calc(var(--gy) + var(--gh) * 0.766); }
+#pad .read .road { flex: none; color: var(--cream); font: 400 calc(var(--way, 1.5px) * 56 / 3)/1 var(--pixel); text-wrap: balance; } /* where to go next, in the strip of words under the picture */
+#pad .read.listed { gap: 4px; } /* on the smallest phones the second row of keys needs those two pixels */
+html.touch #wait { position: fixed; z-index: 4; } html.touch.before #wait { visibility: hidden; } html.touch:not(.before) .card { display: none; }
+html.touch.up { --safe-t: calc(48px + env(safe-area-inset-top, 0px)); } /* where the game may not go: the keys of this page stand there */
+.tops { position: fixed; z-index: 30; inset: 0 0 auto; display: flex; gap: 6px; padding: calc(2px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 0 calc(8px + env(safe-area-inset-left, 0px)); pointer-events: none; --dot: 2px; --half: 1px; --label: 18.6667px; } .tops .key { --high: 44px; --cap: #3a3128; --capc: var(--cream); pointer-events: auto; padding: 0 12px; touch-action: manipulation; } .tops .key:first-child { margin-right: auto; }
+html.touch:not(.up):not(.before) .tops { display: grid; grid-template-columns: 1fr auto; justify-items: start; } html.touch:not(.up) .tops .key ~ .key { grid-column: 2; justify-self: end; margin: 0; } /* on its side the right-hand keys stand one under the other, beside the picture and not on it */
+html.before .tops { display: none; } html.touch:not(.up):is([data-screen=fight], [data-screen=lesson]) .tops { display: none; } /* on its side a fight needs those corners: its own pause key leads out */
+html.touch .card { position: fixed; z-index: 40; inset: 0; background: var(--hot); touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+html.touch .third > .first { min-height: 0; font-size: var(--small); } html.touch .third > .go .key { --high: max(48px, calc(19 * var(--dot))); --label: var(--small); } html.touch .third > .go .key:first-child { flex-basis: 100%; }
+/* the button the line means, lit until it is pressed */
+:is(html[data-press=move0] #pad [data-part=move0], html[data-press=move1] #pad [data-part=move1], html[data-press=move2] #pad [data-part=move2], html[data-press=move3] #pad [data-part=move3], html[data-press=dodge] #pad [data-part=dodge], html[data-press=core] #pad [data-part=core])::after { opacity: 1; border-color: var(--cream); }
+html.touch .third { padding-bottom: calc(6 * var(--dot) + env(safe-area-inset-bottom, 0px)); } html.touch.up .pic > h1 { top: calc(7 * var(--dot) + env(safe-area-inset-top, 0px)); }
+html.touch:not(.up) .card { flex-direction: row; } html.touch:not(.up) .pic { flex: 0 0 calc(129 * var(--dot) + env(safe-area-inset-left, 0px)); min-height: 0; } html.touch:not(.up) .third { flex: 1; grid-template-columns: minmax(0, calc(140 * var(--dot))); border-top: 0; border-left: var(--dot) solid var(--rim); padding-right: calc(6 * var(--dot) + env(safe-area-inset-right, 0px)); }
+#keeps { display: block; } /* its links stand on a line of their own, however long the sentence gets */

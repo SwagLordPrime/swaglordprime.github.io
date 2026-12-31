@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Halfway</title>
+<meta name="claude:search" content="A calm word game for two people on a couch with one phone, also for a party in pairs. The phone shows two words and counts three, two, one; both say a word that lies between them at the same moment, again and again, until they say the same one. There is one pair of words for every evening, and every word where two people met is kept on a growing print of two overlapping circles in coral and blue. Like a mind meld or word convergence game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f2ea" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#18111f" media="(prefers-color-scheme:dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&display=swap" media="print" id="letters">
+<style>
+/* Halfway: a poster in two inks. One coral circle, one blue circle, and a third colour where they lie on each other.
+   By day it is ink on paper, so the overlap is dark. At night it is two lamps on a wall, so the overlap is light. */
+:root{
+  color-scheme:light;
+  --paper:#f8f2ea; --card:#fffaf4; --ink:#2a1238; --quiet:#6a5267; --line:#d8c9c6;
+  --coral:#ff6f5b; --blue:#2742ab; --both:#551a52;
+  --over:#fff8ee; --on-coral:#2a1238; --on-blue:#fff8ee; --on-both:#fff8ee;
+  --face:"Young Serif",Georgia,"Times New Roman",serif;
+  --plain:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+  --left:max(16px,env(safe-area-inset-left,0px)); --right:max(16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  color-scheme:dark;
+  --paper:#18111f; --card:#281c32; --ink:#f8ede1; --quiet:#bda9ba; --line:#54415c;
+  --coral:#f2735f; --blue:#3c5be0; --both:#ffd8c4;
+  --over:#2a1238; --on-both:#2a1238;
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#18111f; --card:#281c32; --ink:#f8ede1; --quiet:#bda9ba; --line:#54415c;
+  --coral:#f2735f; --blue:#3c5be0; --both:#ffd8c4;
+  --over:#2a1238; --on-both:#2a1238;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;font-variant-numeric:lining-nums!important}
+[hidden]{display:none!important}
+html{background:var(--paper);-webkit-text-size-adjust:100%}
+body{margin:0;position:relative;min-height:100vh;min-height:100dvh;background:var(--paper);color:var(--ink);font:500 17px/1.4 var(--plain);overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+h1,h2,p,ul,ol,dl,dd{margin:0;padding:0;font-weight:inherit}
+h1,h2{font-family:var(--face);line-height:1.12;font-weight:400;text-wrap:balance}
+button,input{font:inherit;color:inherit;margin:0}
+button{border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+svg{display:block}
+.away{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* the poster: circles, then the grain of the paper, then the lettering */
+#stage,#type{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.grain{position:absolute;inset:0;pointer-events:none;background-size:150px 150px}
+.a{fill:var(--coral)}.b{fill:var(--blue)}.ab{fill:var(--both)}
+#rings circle{fill:none;stroke:var(--coral);stroke-width:8;opacity:0;transform-box:fill-box;transform-origin:center;animation:out 1.7s cubic-bezier(.1,.55,.3,1)}#rings circle:nth-child(2){stroke:var(--blue)}#rings circle:nth-child(3){stroke:var(--both)}
+@keyframes out{from{transform:scale(.97);opacity:1}to{transform:scale(1.85);opacity:0}}
+#type text,.print text{font-family:var(--face)}
+#type{transition:opacity .16s}
+.under text{fill:var(--ink)}.upper text{fill:var(--over)}
+/* lettering changes colour where it crosses into the other ink */
+.upper{clip-path:url(#in-b)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .upper{clip-path:url(#in-a)}}
+:root[data-theme=dark] .upper{clip-path:url(#in-a)}
+
+#app{position:relative;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+header{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(var(--top) + 6px) var(--right) 6px var(--left)}
+header i{flex:1}
+.ico{width:22px;height:22px;flex:none}
+.pill,.ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;border-radius:22px;background:var(--card);font-weight:700;font-size:16px;box-shadow:0 0 0 1.5px var(--line)}
+.pill{padding:0 15px 0 11px}
+#room{position:relative;flex:1 1 0;min-height:130px}
+.hit{position:absolute;inset:8% 0 0;width:100%;border-radius:24px}
+.panel{position:relative;width:100%;max-width:472px;margin:0 auto;padding:6px var(--right) calc(var(--bottom) + 16px) var(--left);display:grid;gap:10px}
+.cap{text-align:center;text-wrap:balance;min-height:48px;display:grid;align-content:center;padding-bottom:4px}
+.cap b{font-weight:700}
+.big,.soft{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font-family:var(--face);line-height:1.1;text-align:center;transition:transform .12s}
+.big{min-height:64px;padding:10px 20px 12px;border-radius:32px;background:var(--both);color:var(--on-both);font-size:25px}
+.soft{min-height:52px;padding:8px 14px 10px;border-radius:26px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:18px}
+.big:active,.soft:active,.tile:active{transform:scale(.975)}
+.big[disabled]{opacity:.38;cursor:default}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.two .big{font-size:21px;padding:8px 10px 10px}
+.say .big,.say .soft{min-height:84px;padding:9px 6px 12px;font-size:23px;border-radius:30px;flex-direction:column;gap:5px}
+.say svg{width:42px;height:24px}
+.badge{font:700 15px/1 var(--plain);opacity:.8}
+.quiet{min-height:44px;padding:0 14px;font-weight:700;font-size:16px;color:var(--quiet);justify-self:center}
+.counting .panel{visibility:hidden}
+
+/* who is playing */
+.who{width:100%;max-width:560px;margin:0 auto;padding:4px var(--right) calc(var(--bottom) + 18px) var(--left);display:grid;gap:14px}
+.who h2{font-size:25px;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{min-height:44px;padding:0 16px 1px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.chip.one{background:var(--coral);color:var(--on-coral);box-shadow:none}.chip.two{background:var(--blue);color:var(--on-blue);box-shadow:none}
+.chip.more{display:inline-flex;align-items:center;gap:5px;padding:0 16px 1px 11px;background:none;color:var(--quiet)}.chip.more .ico{width:19px;height:19px}
+.chip.in{background:var(--both);color:var(--on-both);box-shadow:none}
+.add{display:flex;gap:8px;max-width:360px;margin:0 auto;width:100%}
+.add input,.fix input{flex:1;min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:24px;background:var(--card);font-size:17px;-webkit-user-select:text;user-select:text;outline-offset:1px}
+::placeholder{color:var(--quiet);opacity:1}
+.add button,.fix button{min-height:48px;padding:0 18px;border-radius:24px;background:var(--ink);color:var(--paper);font-weight:700}
+.pairs{display:grid;gap:8px;max-width:440px;margin:0 auto;width:100%}
+.pairs button{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 16px;border-radius:28px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);text-align:left;font-family:var(--face);font-size:19px;line-height:1.15}
+.pairs [aria-current]{box-shadow:inset 0 0 0 2.5px var(--ink)}
+.pairs svg{width:40px;height:26px;flex:none}.pairs span{flex:1;overflow-wrap:anywhere}
+
+/* the word where you met is written in the middle of the print */
+.inside{position:absolute;left:50%;top:50%;width:min(72%,340px);transform:translate(-50%,-50%)}
+.inside input{display:block;width:100%;height:68px;padding:0 6px;border:0;border-bottom:3px solid var(--on-both);border-radius:0;background:none;color:var(--on-both);caret-color:var(--coral);font:400 38px/1.2 var(--face);text-align:center;outline:none;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}
+.inside input:focus{border-bottom-color:var(--coral)}
+.late{animation:late .3s .5s both}@keyframes late{from{opacity:0}}
+.inside input::placeholder{color:var(--on-both);opacity:.72}
+
+/* where you have met */
+.band{position:relative;z-index:1;background:var(--paper);padding:2px var(--right) 12px var(--left);text-align:center}
+.band h1{font-size:29px;max-width:15em;margin:0 auto}
+#pic{position:relative;overflow:hidden;cursor:pointer}
+#pic:focus-visible{outline-offset:-5px}
+.print{position:absolute;inset:0;width:100%;height:100%}
+.print text{fill:var(--on-both)}.print .on{fill:var(--both)}.print .mark{fill:var(--on-both)}
+.print .dot{fill:none;stroke:var(--on-both);stroke-width:2}.print .on.dot{stroke:var(--both);fill:none}
+.card{position:sticky;z-index:2;bottom:calc(var(--bottom) + 10px);width:calc(100% - 24px);max-width:460px;margin:12px auto 0;padding:9px 10px 12px 14px;border-radius:24px;background:var(--card);box-shadow:0 0 0 1.5px var(--line),0 8px 24px rgba(24,8,34,.16);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.card p{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:16px}.card p:last-child{grid-column:1/-1;padding-left:4px}
+.card b{font:400 20px/1.2 var(--face);overflow-wrap:anywhere}
+.card em{font-style:normal;font-weight:700;padding:3px 11px 4px;border-radius:14px}.card em.c{background:var(--coral);color:var(--on-coral)}.card em.d{background:var(--blue);color:var(--on-blue)}
+.fix{grid-column:1/-1;display:flex;gap:8px}
+.marks{position:relative;width:100%;max-width:460px;margin:0 auto;padding:26px var(--right) calc(var(--bottom) + 30px) var(--left);display:grid;gap:14px}
+.marks div{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
+.marks dt{font:400 46px/1 var(--face);text-align:right}.marks dd{font-size:17px;line-height:1.3}
+
+#full{position:fixed;inset:0;z-index:9;background:#f8f2ea;color:#2a1238;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding-top:var(--top);touch-action:none}
+#full img{width:100%;height:100%;object-fit:contain}
+#full p{font-weight:700;padding:10px 74px calc(var(--bottom) + 18px);text-align:center}
+#full .ib{position:absolute;right:var(--right);bottom:calc(var(--bottom) + 7px);background:#fffaf4;color:#2a1238;box-shadow:0 0 0 1.5px #d8c9c6}
+
+/* in pairs */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:7px 10px 8px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font:400 17px/1.2 var(--face);text-align:center;transition:transform .12s}
+.tile span{overflow-wrap:anywhere;text-wrap:balance}
+.tile[aria-pressed=true]{background:var(--both);color:var(--on-both);box-shadow:none}
+/* these two have met already: the small sign is the two circles lying on each other */
+.tile[disabled]{position:relative;background:none;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--both);cursor:default}
+.tile[disabled]::after{content:"";position:absolute;right:2px;top:-4px;width:18px;height:18px;border-radius:50%;background:var(--both);box-shadow:-2.5px -1.5px 0 var(--coral),2.5px 1.5px 0 var(--blue)}
+.tile b{font:700 15px/1 var(--plain)}
+.board{display:grid;gap:5px;list-style:none}
+.board li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:38px;padding:4px 16px 5px 6px;border-radius:19px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font:400 16px/1.12 var(--face)}
+.board li.top{background:var(--both);color:var(--on-both);box-shadow:none}
+.board b{font:700 16px/1 var(--plain);text-align:center}.board s{text-decoration:none;font:700 16px/1 var(--plain);white-space:nowrap}
+.panel h2{font-size:24px;text-align:center}
+[data-view=party] #room{min-height:84px}
+
+@media (max-height:640px){.cap{min-height:46px}.big{min-height:60px}.panel{gap:8px;padding-bottom:calc(var(--bottom) + 12px)}.who{gap:10px;padding-bottom:calc(var(--bottom) + 10px)}}
+/* a phone turned on its side: the circles on the left, everything to press on the right */
+@media (max-height:480px) and (min-width:560px){
+#app:has(>#room){display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.1fr) minmax(0,1fr)}
+#app>#room{grid-area:1/1/3/2;align-self:start;height:100vh;height:100dvh}
+#app:has(>#room)>header{grid-column:2}#app:has(>#room)>:is(.panel,.who){grid-column:2;align-content:center}
+}
+/* long names stay whole where a tile is narrow */
+@media (max-width:340px),(max-height:480px) and (min-width:560px) and (max-width:700px){.tile{font-size:15px;padding-left:6px;padding-right:6px}}
+@media (min-width:700px){body{font-size:18px}.band h1{font-size:40px}.who{padding-bottom:60px}.panel{padding-bottom:calc(var(--bottom) + 40px)}}
+@media (prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg id="stage" aria-hidden="true"><defs><clipPath id="cut"><circle/></clipPath></defs><g id="rings"></g><circle class="a"/><circle class="b"/><circle class="ab" clip-path="url(#cut)"/></svg>
+<div class="grain" aria-hidden="true"></div>
+<svg id="type" aria-hidden="true"><defs><clipPath id="in-a"><circle/></clipPath><clipPath id="in-b"><circle/></clipPath></defs><g class="under"></g><g class="upper"></g></svg>
+<main id="app"></main>
+<p id="say" class="away" role="status" aria-live="polite"></p>
+<script id="words">
+/* Starting words, by kind. Free play takes one word from each of two kinds. */
+const WORDS = {
+  home: `
+    pillow blanket mattress lamp candle mirror clock kettle teapot spoon fork skillet blender toaster microwave oven freezer refrigerator drawer
+    cupboard closet curtain carpet rug couch armchair chair stool table bench shelf bookcase bathtub shower soap towel sponge toothbrush hairbrush
+    comb laundry basket bucket broom vacuum doorbell keyhole key door window ceiling floor staircase hallway chimney fireplace attic basement garage
+    porch balcony roof fence mailbox hammock doormat nightlight vase picture blinds faucet sink dishwasher plate bowl mug teacup thermos cradle crib
+    stroller drain alarm bottle jar lawn pillowcase gift present`,
+  tools: `
+    hammer ladder shovel scissors needle thread button rope chain glue tape stapler paperclip pencil crayon eraser ruler notebook envelope stamp
+    postcard calendar calculator keyboard computer printer camera radio telephone television microphone battery magnet compass map telescope
+    microscope binoculars thermometer lantern flashlight torch suitcase backpack wallet umbrella bandage anchor bell whistle pipe hose sprinkler
+    lawnmower wheelbarrow bulldozer crane sandpaper wrench paintbrush ink feather typewriter globe puzzle dictionary anvil chalkboard hourglass coin
+    treadmill`,
+  clothes: `
+    sweater scarf mittens gloves glove boots shoes sneaker slipper sandals sock socks pajamas dress tuxedo jacket coat raincoat hat helmet crown
+    necktie belt robe apron costume mask cape earring necklace bracelet ring jewelry lipstick perfume glasses zipper pocket collar shoelace overalls
+    ribbon velvet denim leather cotton wool silk lace`,
+  food: `
+    sandwich pizza soup salad spaghetti noodle macaroni rice bread toast bagel pretzel pancake waffle cereal porridge biscuit cookie cupcake cake pie
+    donut gingerbread pudding jelly jam honey sugar salt pepper butter cheese milk milkshake lemonade juice soda tea coffee cocoa chocolate candy
+    marshmallow popcorn popsicle peanut turkey dumpling taco omelet egg onion potato carrot broccoli pumpkin pickle lemon banana apple cherry
+    strawberry blueberry watermelon pineapple peach coconut raisin cinnamon garlic mustard syrup lettuce spinach corn avocado picnic breakfast dinner
+    snack dessert leftovers gravy cracker`,
+  nature: `
+    snow snowflake icicle iceberg glacier frost hail rain raindrop drizzle puddle dew fog cloud rainbow storm thunder thunderstorm lightning
+    hurricane tornado wind breeze sunshine sunrise sunset moonlight moon sun star sky planet comet eclipse galaxy volcano mountain hill cliff canyon
+    cave waterfall river creek lake pond swamp ocean beach island desert jungle forest meadow prairie quicksand sand mud dust clay crystal diamond
+    marble gravity earthquake shade echo smoke tree maple leaf acorn pinecone cactus rose tulip daisy sunflower dandelion ivy moss mushroom clover
+    bamboo willow seashell pearl autumn winter spring summer ice campfire`,
+  animals: `
+    cat kitten dog puppy rabbit hamster mouse squirrel hedgehog raccoon fox wolf bear panda koala kangaroo monkey lion tiger leopard zebra giraffe
+    elephant camel hippo rhino crocodile alligator snake lizard turtle frog toad fish goldfish salmon shark dolphin whale seal walrus penguin octopus
+    squid jellyfish starfish lobster crab oyster duck goose swan chicken rooster owl pigeon parrot peacock flamingo woodpecker eagle sparrow robin
+    bee ant spider butterfly caterpillar moth ladybug firefly cricket worm snail horse pony cow goat sheep pig donkey beaver otter moose reindeer
+    dinosaur dragon unicorn bird`,
+  places: `
+    kitchen bathroom bedroom classroom school college library museum theater movie stadium playground park zoo aquarium circus carnival farm barn
+    stable orchard garden greenhouse cornfield bakery restaurant cafe diner supermarket market pharmacy bookstore bank hospital office factory
+    laboratory laundromat hotel cabin tent treehouse igloo castle palace apartment skyscraper elevator escalator lighthouse harbor airport station
+    subway highway bridge tunnel street sidewalk crosswalk driveway fountain ballroom gym spa racetrack sandbox maze village city embassy windmill
+    pyramid planetarium campground cornerstore`,
+  people: `
+    teacher librarian doctor nurse dentist pilot sailor astronaut firefighter detective judge lawyer mayor chef baker waiter barber hairdresser
+    tailor carpenter plumber mechanic farmer gardener shepherd cowboy scientist inventor explorer photographer painter poet author actor singer
+    dancer ballerina drummer violinist conductor magician clown acrobat juggler referee coach goalie lifeguard surfer swimmer skater runner tourist
+    neighbor babysitter grandmother grandfather uncle aunt cousin brother sister twin baby toddler teenager friend stranger roommate king queen
+    prince princess knight pirate wizard witch mermaid giant fairy ghost genie superhero spy robot snowman scarecrow mummy skeleton lumberjack
+    beekeeper archer sheriff`,
+  feelings: `
+    happiness love hope luck courage patience curiosity kindness friendship freedom peace calm silence pride confidence gratitude boredom surprise
+    wonder excitement adventure mystery secret memory dream wish trust romance laughter relief hunger thirst energy balance magic wisdom comfort
+    shyness mischief`,
+  music: `
+    piano guitar violin banjo harp trumpet trombone flute clarinet accordion xylophone drum orchestra opera concert ballet jazz lullaby poem story
+    joke fairytale riddle alphabet letter newspaper book photograph portrait statue sculpture painting puppet kite balloon yoyo dice cards chess
+    checkers origami trophy medal ticket passport`,
+  doing: `
+    birthday wedding parade party holiday vacation graduation recess homework math haircut nap yawn sneeze hiccup whisper hug kiss smile handshake
+    applause wink dance yoga karate wrestling swimming surfing fishing skiing bowling archery juggling knitting gardening camping hiking race
+    marathon football baseball basketball soccer tennis golf hockey volleyball badminton carousel trampoline seesaw swing slide skateboard scooter
+    surfboard weekend midnight morning yesterday tomorrow future century bedtime valentine treasure recipe fashion traffic shadow fingerprint
+    confetti`,
+  body: `
+    ear nose tongue tooth eyelash eyebrow beard hair freckles dimple elbow knee shoulder foot feet hand thumb heart tears voice`,
+  travel: `
+    bicycle motorcycle car taxi bus truck tractor train airplane helicopter parachute rocket spaceship submarine sailboat rowboat canoe ferry sled
+    wagon carriage wheel engine`,
+};
+/* Tonight's two: one pair for every evening, in this order, each one tried out by hand. No word comes back within thirty evenings. */
+const PAIRS = `
+  cards garden, lobster beach, moon ocean, lifeguard bakery, puzzle mountain, surfboard laundry, orchestra wind, breakfast actor, volcano kettle,
+  tornado bathtub, weekend pajamas, scarf giraffe, forest bookcase, sweater moth, potato television, carousel planet, spoon bulldozer,
+  butterfly goalie, spider dew, telescope bedroom, wizard bathroom, cave yawn, blanket basket, hourglass desert, hiccup frog, playground monkey,
+  bank rainbow, ballroom pumpkin, office mouse, spaghetti subway, beard garden, microscope beach, kitchen parade, igloo bakery, tears ocean,
+  mountain voice, laundry acrobat, morning orchestra, popcorn cloud, ladder orchard, floor volcano, breakfast juggling, spaceship egg,
+  bathtub cowboy, pajamas tiger, elephant trumpet, television anchor, necktie giraffe, movie tractor, king dentist, basketball planet,
+  newspaper forest, holiday sweater, calendar cookie, carrot tunnel, cave honey, glove oven, sunshine cat, gloves snow, dinner checkers,
+  giant garden, beach clock, kitchen skateboard, bakery ghost, ocean radio, cheese mountain, laundry breeze, orchestra glasses, carpet autumn,
+  telescope keyhole, banana taxi, lantern frog, train caterpillar, homework puppy, bathroom mummy, bathtub elephant, passport butterfly,
+  sailor breakfast, whale balloon, peanut circus, grandfather tree, cereal treasure, pumpkin coach, princess soup, cookie crystal, library lion,
+  surprise mailbox, diamond refrigerator, turtle knight, bridge dentist, planet garden, oven beach, kitchen trophy, bakery crown, ocean lullaby,
+  soda rocket, secret grandmother, pilot chicken, violin kite, giraffe ballet, thunder bowling, cloud pillow, football wedding, office island,
+  alphabet spoon, drummer rabbit, orchestra garage, egg helmet, sandwich queen, winter feet, laundry superhero, envelope airplane, rose theater,
+  forest whisper, farmer snowman, pizza moon, pie window, snail racetrack, television soap, blanket greenhouse, garden spy, microwave beach,
+  kitchen judge, movie cliff, sponge pancake, marathon desert, pride mountain, golf dimple, spider harp, panda salad, heart drum, spaghetti cowboy,
+  ladder cake, airport grandmother, bakery submarine, pirate bank, butter playground, museum banana, castle frog, laughter feather, party raccoon,
+  volcano crayon, sweater campfire, farm pajamas, lake mirror, jellyfish lamp, necklace ocean, cow rocket, coffee library, scissors newspaper,
+  garden bracelet, shovel beach, kitchen karate, dancer puddle, waterfall bathroom, wagon puppy, carpet moss, hope harbor, babysitter chicken,
+  luck meadow, snake plumber, chimney train, butterfly stadium, lawyer tennis, shoes freedom, laundromat planet, basketball spaghetti, sailor barber,
+  smile pumpkin, sunrise bakery, astronaut goldfish, detective sneaker, jewelry pickle, kindness umbrella, joke egg, squirrel treasure, fog window,
+  robot farm, spoon cow, gratitude mailbox, garden poem, chef beach, nurse battery, castle sandbox, whale opera, confidence mirror, barn concert,
+  bear wrestling, airport kitchen, vase heart, leather baseball, cat motorcycle, aquarium television, candle wish, guitar forest, supermarket race,
+  elephant vacuum, kettle dancer, bank seesaw, sheep cloud, moon smile, ballerina flamingo, penguin waiter, cricket violin, candy pillowcase,
+  parachute pancake, mountain sandwich, pencil vacation, letter feather, carrot icicle, garden pharmacy, chair porridge, popsicle canoe,
+  dance elevator, mystery soup, calculator shepherd, beach library, magnet friendship, kite comet, broom toothbrush, daisy bicycle, tennis skillet,
+  rabbit golf, wedding snow, cake velvet, dice ladybug, lemonade garage, blanket river, flashlight story, scissors snowflake, notebook staircase,
+  toaster clown, pretzel yoga, birthday dragon, nose trumpet, zebra street, swimming courage, cereal football, painter salad, cousin airplane,
+  clay breakfast, cactus hug, glacier snail, basement curiosity, firefighter kitten, laundry sailboat, gym hamster, toast microphone,
+  elevator giraffe, spider playground, adventure closet, aunt lipstick, highway fork, volcano baby, telephone rooster, bathtub harbor, bear pajamas,
+  beach snowman, seal circus, blueberry sky, mechanic orchestra, telescope carrot, sunflower clock, dentist hockey, jelly earthquake, tree century,
+  parrot radio, rainbow sidewalk, theater sock, chimney ladder, thunder photographer, cabin computer, cookie eclipse, winter photograph,
+  drawer kangaroo, picnic chess, party ice, yesterday dinner, turkey thermometer, handshake office, ocean suitcase, movie onion, bedtime goose,
+  zebra referee, popcorn hail, bedroom lighthouse, desert sweater, pigeon magnet, museum pajamas, midnight refrigerator, tourist turtle,
+  librarian worm, bee calendar, fireplace pencil, treasure garden, canyon echo, castle ruler, volcano lamp, pirate attic, freezer summer,
+  candle cave, treehouse secret, lipstick cherry, chef graduation, basketball driveway, broom moon, broccoli forest, ticket cloud, mattress spring,
+  staircase robot, salad iceberg, bagel wheel, swamp princess, twin sock, bench friend, duck bathroom, hairbrush hedgehog, theater silence,
+  rain guitar, dinner kite, highway jam, conductor soup, maple helicopter, doctor car, hammock banana, bank acorn, alligator stapler, crane origami,
+  galaxy cereal, parrot shoulder, meadow sneeze, waffle fence, backpack koala, mouse treadmill, math love, button rocket, basement submarine,
+  garden teacher, door knee, brother sandwich, dentist candy, pigeon mailbox, knight bucket, sailor apartment, swing trumpet, hose snake,
+  keyboard jungle, thunder librarian, boots frog, carpet lawnmower, elephant notebook, luck restaurant, toddler dinosaur, map key, oven patience,
+  carpenter beaver, bicycle watermelon, bell cat, baby wheelbarrow, freezer museum, envelope kiss, caterpillar accordion, battery teenager, spa mud,
+  fairy dust, snail suitcase, denim farmer, movie cave, starfish hand, alarm bakery, river piano, dandelion parachute, tongue sneaker,
+  concert binoculars, dictionary zoo, sheriff star, snowman nurse, popsicle thermometer, recess statue, ribbon pie, scooter penguin, referee kettle,
+  butterfly dress, sprinkler cupcake, office ant, canyon cake, rabbit hat, lamp desert, laundry rainbow, egg sun, valentine archery, earthquake dice,
+  tailor cactus, tornado blender, rug airplane, hotel honey, circus courage, chalkboard cow, bowling hallway, laboratory recipe, elbow macaroni,
+  grandmother wolf, eraser snow, chocolate gym, fountain eyelash, crab dance, sky freckles, marble playground, superhero towel, train dream,
+  dog vacuum, chair queen, lawn barber, cookie future, torch parade, chess stable, perfume bee, window singer, hail golf, tree wallet,
+  mountain baker, turtle race, applause seal, firefighter birthday, coin couch, jar lightning, curtain sunrise, owl college, raindrop drum,
+  rope trust, swimming spaghetti, tennis wedding, laughter classroom, shepherd pillow, surfer television, heart compass, soccer globe,
+  kangaroo trampoline, woodpecker typewriter, friendship glue, gingerbread hammer, airport boredom, violinist present, tent marshmallow,
+  shoelace noodle, shade lemonade, bookstore blanket, closet sister, whale nightlight, actor peacock, aquarium ink, xylophone skeleton, teacup storm,
+  computer fishing, inventor moonlight, pancake drizzle, kitchen violin, ladder ivy, hairdresser mermaid, ghost mirror, hair waterfall, gift bandage,
+  crocodile zipper, baseball jewelry, rowboat gardener, tulip windmill, scientist lemon, gravity toast, cheese camera, fireplace story, porch banjo,
+  neighbor squirrel, drummer octopus, camel bottle, tea thunderstorm, genie teapot, chicken clock, hurricane calm, shoes happiness,
+  snowflake fingerprint, fashion scarecrow, cotton carnival, goldfish bus, mushroom umbrella, spoon swimmer, supermarket romance, swan ballet,
+  slide orchestra, seashell telephone, cornfield earring, clown hospital, escalator salmon, lighthouse party, winter hug, leaf book, sweater spider,
+  puppy shadow, pepper feather, pudding quicksand, planet ring, grandfather fish, astronaut bedtime, memory attic, archer apple, shower microphone,
+  pizza doorbell, printer breakfast, magician uncle, knitting kitten, bird peace, ocean bathtub, flamingo yoga, telescope giraffe, sheep haircut,
+  ruler foot, refrigerator explorer, juice sunset, slipper pumpkin`;
+/* A few evenings have their own two words: month-day. */
+const DAYS = {
+  '12-24': 'snow kitchen',
+  '12-25': 'chimney cookie',
+  '12-31': 'clock confetti',
+  '01-01': 'calendar sunrise',
+  '02-14': 'envelope strawberry',
+  '07-04': 'picnic thunder',
+  '10-31': 'pumpkin doorbell',
+};
+</script>
+<script id="rules">
+/* Everything that can be worked out without a screen. */
+const words = s => s.trim().split(/\s+/);
+const KINDS = Object.keys(WORDS), POOL = Object.fromEntries(KINDS.map(k => [k, words(WORDS[k])])), LIST = PAIRS.trim().split(/\s*,\s*/).filter(Boolean).map(words);
+// kinds that lie too close to each other for one pair
+const CLOSE = ['home tools', 'clothes body', 'places travel', 'home places', 'nature animals', 'music doing', 'tools travel'];
+const far = (a, b) => a !== b && !CLOSE.includes(a + ' ' + b) && !CLOSE.includes(b + ' ' + a);
+
+/* An evening lasts until four in the morning: whoever plays at half past midnight still plays tonight's two. */
+const HOUR = 36e5, NIGHT = 4, two = n => String(n).padStart(2, '0');
+const dayOf = t => { const d = new Date(t - NIGHT * HOUR); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}` };
+const numberOf = day => { const [y, m, d] = day.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 23)) / (24 * HOUR)) };
+const pairFor = day => { const own = DAYS[day.slice(5)], n = LIST.length; return own ? words(own) : LIST[((numberOf(day) % n) + n) % n] };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const inWords = (day, year) => { const [y, m, d] = day.split('-').map(Number); return `${MONTHS[m - 1]} ${d}${year ? ', ' + y : ''}` };
+
+/* Two words for free play and for the party: from two different kinds, none that was here lately. */
+function freshPair(used, luck = Math.random) {
+  const old = new Set(used), all = KINDS.reduce((n, k) => n + POOL[k].length, 0);
+  const draw = () => { let n = luck() * all; for (const k of KINDS) { if (n < POOL[k].length) return [k, POOL[k][Math.floor(n)]]; n -= POOL[k].length } return [KINDS[0], POOL[KINDS[0]][0]] };
+  for (let i = 0; i < 400; i++) {
+    const [k1, a] = draw(), [k2, b] = draw();
+    if (far(k1, k2) && !old.has(a) && !old.has(b) && !a.includes(b) && !b.includes(a)) return [a, b];
+  }
+  return LIST[Math.floor(luck() * LIST.length)];
+}
+
+/* How near the circles are after so many tries: 0 is apart, 1 would be met. Every try is a real step, and it never arrives by itself. */
+const nearness = n => 1 - Math.pow(.74, n);
+
+/* Records that are nice to read. A run of days is the longest there ever was, so a missed evening takes nothing away. */
+function recordsOf(met) {
+  if (!met.length) return null;
+  const fewest = met.reduce((a, b) => b.n < a.n ? b : a), longest = met.reduce((a, b) => b.n > a.n ? b : a);
+  const days = [...new Set(met.map(m => m.d))].map(numberOf).sort((a, b) => a - b); let run = 1, best = 1;
+  for (let i = 1; i < days.length; i++) { run = days[i] - days[i - 1] === 1 ? run + 1 : 1; best = Math.max(best, run) }
+  return { fewest, longest, run: best };
+}
+
+/* The word of the same date a year ago, or else a few months ago: { when, w }, or null. */
+const HOWMANY = ['', 'A', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven'];
+function agoOf(met, day) {
+  const at = d => { const [y, m, n] = d.split('-').map(Number); return { m: y * 12 + m, n } }, now = at(day);
+  const old = met.filter(x => x.w && at(x.d).n === now.n && at(x.d).m < now.m).map(x => ({ w: x.w, k: x.k, far: now.m - at(x.d).m })).sort((a, b) => b.far - a.far || b.k - a.k), hit = old.find(x => x.far % 12 === 0) || old.find(x => x.far < 12);
+  if (!hit) return null; const n = hit.far % 12 ? hit.far : hit.far / 12; return { w: hit.w, when: `${HOWMANY[n] || n} ${hit.far % 12 ? 'month' : 'year'}${n > 1 ? 's' : ''} ago` };
+}
+
+/* In pairs: everybody gets a partner; with an odd number the last pair is three. */
+function makePairs(names, luck = Math.random) {
+  const a = names.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(luck() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] }
+  const out = []; while (a.length > 3) out.push(a.splice(0, 2)); if (a.length) out.push(a); return out;
+}
+// how many pairs have to meet before a round is over: three, or fewer when there are only two or three pairs
+const places = pairs => pairs < 3 ? 1 : pairs === 3 ? 2 : 3;
+// met: for each pair the count in which it met, or 0. First 3 points, second 2, third 1; pairs that meet in the same count share a place.
+function pointsOf(met) { return met.map(n => n ? Math.max(0, 3 - met.filter(m => m && m < n).length) : 0) }
+// after three rounds: most points, then fewest counts; whoever is still equal wins together
+function ranking(game) {
+  const rows = game.pairs.map((p, i) => ({ i, names: p, pts: game.pts[i], sum: game.sum[i] })).sort((a, b) => b.pts - a.pts || a.sum - b.sum);
+  for (const r of rows) r.place = 1 + rows.filter(o => o.pts > r.pts || (o.pts === r.pts && o.sum < r.sum)).length;
+  return rows;
+}
+
+/* The picture. All words lie where the two circles overlap, the newest on top, and the overlap grows with every word:
+   first the circles move onto each other, and when the screen is full they grow taller. Big words were quick ones.
+   list: [{ w, n }] newest first. W: the width there is. wide(text): its width in letters of size 1. */
+function lensFor(list, W, wide) {
+  const N = list.length, k = Math.pow(W / 360, .72), least = 13.5 * Math.max(1, Math.min(k, 1.6)), pad = 9 * k, usual = Math.max(least, 14 * k);
+  const items = list.map((m, i) => ({ i, text: m.w || '', w1: m.w ? wide(m.w) : 1.5, by: Math.pow(m.n <= 1 ? 1.42 : m.n === 2 ? 1.24 : m.n === 3 ? 1.1 : m.n <= 6 ? .98 : .86, Math.min(1, Math.sqrt(80 / N))) }));
+  if (!N) { const R = W * .29; return { R, d: 2 * R + 8 * k, w: 0, h: 2 * R, W, lines: [], items } }
+  const shape = q => {
+    if (q <= 1) { const R = W * (.345 + .125 * q), d = R * (1.06 - .92 * q); return { R, d, w: 2 * R - d, h: 2 * Math.sqrt(R * R - d * d / 4) } }
+    const a = shape(1), h = a.h + (q - 1) * W, w = Math.min(W * .955, a.w + (q - 1) * W * .12), R = (h * h + w * w) / (4 * w); return { R, d: 2 * R - w, w, h };
+  };
+  const space = (g, y, half) => { const e = Math.abs(y) + half; return e >= g.h / 2 ? 0 : 2 * Math.sqrt(g.R * g.R - e * e) - g.d - pad * 2 };
+  // puts the words into lines, from this height down; null when they do not all fit
+  function fill(g, base, from) {
+    const lines = [], gap = base * .5, cap = (g.w - pad * 2) * .94; let y = from, i = 0;
+    const size = it => { const s = Math.max(least, base * it.by); return it.w1 * s > cap ? cap / it.w1 : s };
+    while (i < N) {
+      const row = []; let used = 0, tall = 0;
+      while (i + row.length < N) {
+        const it = items[i + row.length], s = size(it), t = Math.max(tall, s), more = used + (row.length ? gap : 0) + it.w1 * s;
+        if (more > space(g, y + t * .62, t * .4)) break; row.push({ it, s, w: it.w1 * s }); used = more; tall = t;
+      }
+      if (!row.length) { y += 3; if (y > g.h / 2) return null; if (!lines.length) from = y; continue }
+      lines.push({ y: y + tall * .62, tall, used, row }); y += tall * 1.24; i += row.length; if (y > g.h / 2 + tall * .3) return null;
+    }
+    return { lines, gap, off: from + y };                         // off: 0 when there is as much room above as below
+  }
+  const area = b => items.reduce((n, it) => n + (it.w1 * Math.max(least, b * it.by) + b * .5) * Math.max(least, b * it.by) * 1.24, 0) * .82, top = g => -g.h / 2 + 4;
+  let q = Math.min(1, .26 + .74 * Math.pow((N - 1) / 44, .6)), g = shape(q), base = usual; const need = area(usual);
+  while (g.w * g.h * .78 < need || !fill(g, usual, top(g))) { q += .05; g = shape(q); if (q > 60) break }
+  for (let lo = usual, hi = 46 * k, n = 0; n < 9; n++) { const b = (lo + hi) / 2; if (fill(g, b, top(g))) lo = base = b; else hi = b }
+  let best = fill(g, base, top(g));
+  for (let lo = top(g), hi = 0, n = 0; n < 9; n++) { const m = (lo + hi) / 2, f = fill(g, base, m); if (f && Math.abs(f.off) < Math.abs(best.off)) best = f; if (!f || f.off > 0) hi = m; else lo = m }
+  // a line near the tip that stands alone moves down to the next one, where there is only more room
+  for (let i = best.lines.length - 2; i >= 0; i--) { const L = best.lines[i], M = best.lines[i + 1], y = M.y - M.tall * .62 - L.tall * .62; if (y < 0 && y > L.y) L.y = y }
+  best.off = best.lines[0].y - best.lines[0].tall * .62 + best.lines.at(-1).y + best.lines.at(-1).tall * .62;
+  let down = -best.off / 2; while (Math.abs(down) > .5 && best.lines.some(L => L.used > space(g, L.y + down, L.tall * .4) + 2)) down /= 2;
+  for (const L of best.lines) {
+    const y = L.y + down, more = L.row.length > 1 ? Math.max(0, Math.min((space(g, y, L.tall * .4) - L.used) / (L.row.length + 1), best.gap * .9)) : 0; let x = -(L.used + more * (L.row.length - 1)) / 2;
+    for (const { it, s, w } of L.row) { Object.assign(it, { s, w, x: x + w / 2, y, base: y + L.tall * .33 }); x += w + best.gap + more }
+  }
+  return { ...g, W, items };
+}
+</script>
+<script id="game">
+/* ---------- small things ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { } };
+const tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 24), same = (a, b) => a.toLowerCase() === b.toLowerCase();
+const plural = (n, w) => `${n} ${n === 1 ? w : w === 'try' ? 'tries' : w + 's'}`, list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
+const whose = n => n + (/s$/i.test(n) ? '’' : '’s'), inTries = n => n === 1 ? 'on the first try' : `in ${n} tries`;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const ico = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  back: ico('<path d="M15 5l-7 7 7 7"/>'), close: ico('<path d="M6 6l12 12M18 6L6 18"/>'), shuffle: ico('<path d="M3 7h3.500c5 0 6 10 11 10H21M3 17h3.500c2 0 3.300-1.600 4.300-3.400M13.200 10c1-1.700 2.300-3 4.300-3H21M18 4l3 3-3 3M18 14l3 3-3 3"/>'), undo: ico('<path d="M8.500 4.500L4 9l4.500 4.500"/><path d="M4.500 9H14a5.500 5.500 0 010 11H9"/>'),
+  sound: ico('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9a4.500 4.500 0 010 6M18.800 6.500a8.500 8.500 0 010 11"/>'), mute: ico('<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16.500 9.500l5 5M21.500 9.500l-5 5"/>'),
+  plus: ico('<path d="M12 5v14M5 12h14"/>'), pen: ico('<path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19zM14 6.500l3.500 3.500"/>'), keep: ico('<path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 19.500h14"/>'),
+};
+// two small circles: how far apart they are says the rest
+const rings = d => `<svg viewBox="0 0 42 26" aria-hidden="true"><circle class="a" cx="${21 - d}" cy="13" r="10.500"/><circle class="b" cx="${21 + d}" cy="13" r="10.500"/>${d < 10 ? `<path class="ab" d="M21 ${13 - Math.sqrt(110.25 - d * d)}A10.500 10.500 0 0 1 21 ${13 + Math.sqrt(110.25 - d * d)}A10.500 10.500 0 0 1 21 ${13 - Math.sqrt(110.25 - d * d)}z"/>` : ''}</svg>`;
+
+const ONE = '<svg viewBox="0 0 42 26" aria-hidden="true"><circle class="a" cx="19" cy="12.400" r="10.500"/><circle class="b" cx="23" cy="13.600" r="10.500"/><circle cx="21" cy="13" r="9.600" fill="currentColor"/></svg>';
+
+/* ---------- inside Game Night, or on its own ---------- */
+const GN = (() => { try { return window.parent !== window && window.parent.GN ? window.parent.GN : null } catch { return null } })();
+const host = (name, ...a) => { try { return GN && typeof GN[name] === 'function' ? GN[name](...a) : undefined } catch { return undefined } };
+
+/* ---------- what is remembered ---------- */
+const KEY = 'halfway.v1', NAMES = 'gn.names.v1';
+const GROUP = ['Player 1', 'Player 2', 'Player 3', 'Player 4', 'Player 5', 'Player 6'];
+/* pairs: { id, a, b, met: [{ w, n, d, t, x, y, k }], open }   w: the word where they met, n: tries, d: the evening, t: when, x and y: the two words it began with, k: 1 for tonight's two
+   game:  { kind: 'day' | 'free', d, x, y, n, stage: 'think' | 'said' | 'met' | 'kept', at }   n: how often they have counted so far
+   party: see the part about pairs */
+let S = { v: 1, sound: true, nid: 0, pair: null, pairs: [], used: [], extra: [], off: [], game: null, party: null };
+const save = () => put(KEY, S);
+const names = v => Array.isArray(v) ? v.map(tidy).filter((n, i, a) => n && a.findIndex(o => same(o, n)) === i) : [];
+const shared = () => { const g = names(host('names')); if (g.length) return g; const l = names(get(NAMES)); return l.length ? l : GROUP.slice() };
+const people = () => names([...shared(), ...S.extra]);
+const pair = () => S.pairs.find(p => p.id === S.pair) || null;
+const today = () => dayOf(Date.now());
+const tonightOf = p => p.met.find(m => m.k && m.d === today()) || null;
+const pairName = p => `${p.a} and ${p.b}`;
+const use = (...w) => { S.used = [...S.used, ...w].slice(-160) };
+
+/* ---------- the print: two circles that can glide, and what is written on them ---------- */
+const pen = document.createElement('canvas').getContext('2d'), colour = n => getComputedStyle(root).getPropertyValue(n).trim();
+const wide = t => { pen.font = '100px "Young Serif",Georgia,"Times New Roman",serif'; return pen.measureText(t).width / 100 };
+const tall = t => { if (/^\d+$/.test(t)) t = 'H'; pen.font = '100px "Young Serif",Georgia,"Times New Roman",serif'; const m = pen.measureText(t); return ((m.actualBoundingBoxAscent || 70) - (m.actualBoundingBoxDescent || 0)) / 200 };      // from the middle of the letters down to their line
+const geo = { ax: 0, ay: 0, bx: 0, by: 0, r: 0 }, dots = { a: $('#stage>.a'), b: $('#stage>.b'), ab: $('#stage .ab'), cut: $('#cut circle'), ia: $('#in-a circle'), ib: $('#in-b circle') };
+let gliding = 0, beatAt = -1e9, beatBy = 0;
+function drawInks() {
+  const age = performance.now() - beatAt, r = geo.r * (1 + (age < 600 ? beatBy * Math.exp(-age / 130) : 0)), set = (e, x, y) => { e.setAttribute('cx', x.toFixed(2)); e.setAttribute('cy', y.toFixed(2)); e.setAttribute('r', Math.max(0, r).toFixed(2)) };
+  set(dots.a, geo.ax, geo.ay); set(dots.cut, geo.ax, geo.ay); set(dots.ia, geo.ax, geo.ay); set(dots.b, geo.bx, geo.by); set(dots.ab, geo.bx, geo.by); set(dots.ib, geo.bx, geo.by);
+}
+const move = { from: null, to: null, at: 0, ms: 0 };
+function step() {
+  const now = performance.now(), p = move.to ? Math.min(1, (now - move.at) / move.ms) : 1, e = p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+  if (move.to) for (const k in geo) geo[k] = move.from[k] + (move.to[k] - move.from[k]) * e;
+  if (p >= 1) move.to = null; drawInks(); gliding = move.to || now - beatAt < 600 ? requestAnimationFrame(step) : 0;
+}
+function glide(to, ms) {
+  if (calm.matches || !ms || !geo.r) { move.to = null; Object.assign(geo, to); return drawInks() }
+  move.from = { ...geo }; move.to = to; move.at = performance.now(); move.ms = ms; if (!gliding) gliding = requestAnimationFrame(step);
+}
+// the moment they meet: three rings of ink run outward, one in each colour
+function ripple() { const g = move.to || geo; $('#rings').innerHTML = [0, 1, 2].map(i => `<circle cx="${((g.ax + g.bx) / 2).toFixed(1)}" cy="${((g.ay + g.by) / 2).toFixed(1)}" r="${(g.r * .97).toFixed(1)}" style="animation-delay:${.5 + i * .17}s"/>`).join('') }
+function beat(by) { if (calm.matches) return; beatAt = performance.now(); beatBy = by; if (!gliding) gliding = requestAnimationFrame(step) }
+// lettering: [{ t, x, y, s }] with x, y the middle of the word and s its size; printed twice, so that it changes colour on the other ink
+const type = $('#type'); let lettering = 0;
+function letter(all, slow) {
+  const html = all.map(l => `<text x="${l.x.toFixed(1)}" y="${(l.y + l.s * tall(l.t)).toFixed(1)}" font-size="${l.s.toFixed(1)}" text-anchor="middle">${esc(l.t)}</text>`).join(''), put = () => { $('.under', type).innerHTML = $('.upper', type).innerHTML = html; type.style.opacity = 1 };
+  clearTimeout(lettering); if (!slow || calm.matches) return put(); type.style.opacity = 0; lettering = setTimeout(put, slow);
+}
+const fit = (t, w, most) => Math.min(most, w / Math.max(.1, wide(t)));
+
+/* the grain: small specks where the paper shows through the ink */
+function specks(paper) {
+  const n = 300, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = paper; g.fillRect(0, 0, 1, 1); const [r, gr, b] = g.getImageData(0, 0, 1, 1).data, d = g.createImageData(n, n);
+  for (let i = 0; i < n * n; i++) { const q = Math.random(); d.data.set([r, gr, b, q > .985 ? 150 : q > .93 ? 70 : Math.random() * 26], i * 4) }
+  g.putImageData(d, 0, 0); return c;
+}
+function grain() { try { root.style.setProperty('--grain', `url(${specks(colour('--paper') || '#f8f2ea').toDataURL()})`); for (const e of $$('.grain')) e.style.backgroundImage = 'var(--grain)' } catch { } }
+
+/* ---------- where the circles lie on each screen. box: the free room between the buttons ---------- */
+function apart(box, n) {                                          // after n tries
+  const W = Math.min(box.w, Math.max(560, box.h * 1.5)), cx = box.x + box.w / 2, over = Math.min(46, box.y), c = nearness(n); let R = Math.min(W * .43, 260), hx, hy;
+  for (; ; R -= 2) { hx = Math.max(0, W / 2 - R * .66); hy = Math.max(0, (box.h + Math.min(over, R * .3) - 2 * R) / 2); if (R < 40 || (Math.hypot(hx, hy) >= R * 1.025 && 2 * R <= box.h + Math.min(over, R * .3))) break }
+  const far = Math.hypot(hx, hy), k = Math.min(1, R * 1.07 / far); hx *= k; hy *= k;
+  const side = W > box.h * 1.25, ex = side ? R * .42 : R * .1, ey = side ? R * .06 : R * .36; hx += (ex - hx) * c; hy += (ey - hy) * c;
+  const cy = box.y + (box.h - Math.min(over, R * .3) * (1 - c)) / 2;
+  return { ax: cx - hx, ay: cy - hy, bx: cx + hx, by: cy + hy, r: R };
+}
+const together = (box, k = .46) => { const R = Math.min(box.w * k, box.h * .49, 250), cx = box.x + box.w / 2, cy = box.y + box.h / 2, o = Math.max(2, R * .017); return { ax: cx - o, ay: cy - o * .7, bx: cx + o, by: cy + o * .7, r: R } };
+// the free middle of each circle, away from the other one
+function middles(g, box) {
+  const dx = g.bx - g.ax, dy = g.by - g.ay, d = Math.hypot(dx, dy) || 1, o = Math.max(0, g.r - d / 2), left = box.x + 14, right = box.x + box.w - 14;
+  const mid = (x, y, s) => { const px = x - s * dx / d * o, py = y - s * dy / d * o; return { x: (Math.max(left, px - g.r * .92) + Math.min(right, px + g.r * .92)) / 2, y: py } };
+  return [mid(g.ax, g.ay, 1), mid(g.bx, g.by, -1)];
+}
+// a word (or two short lines) as large as it can be in the middle of each circle
+function inCircles(g, box, a, b, most, wideAs = 1.9) {
+  const m = middles(g, box), out = [];
+  [a, b].forEach((t, i) => {
+    const rows = Array.isArray(t) ? t : [t], w = Math.min(g.r * wideAs, box.w - 28), s = Math.min(...rows.map(r => fit(r, w, most)));
+    rows.forEach((r, k) => { const half = wide(r) * s / 2, x = Math.min(Math.max(m[i].x, box.x + 14 + half), box.x + box.w - 14 - half); out.push({ t: r, x, y: m[i].y + (k - (rows.length - 1) / 2) * s * 1.08, s }) });
+  });
+  return out;
+}
+
+/* ---------- sound: two notes that come closer, made here ---------- */
+let ac, out, ringing = [];
+const LOW = [196, 220, 246.9, 293.7, 329.6], HIGH = [987.8, 880, 784, 659.3, 587.3, 493.9, 440], HOME = 392;
+const lowAt = n => LOW[Math.min(n, LOW.length - 1)], highAt = n => HIGH[Math.min(n, HIGH.length - 1)];
+function audio() {
+  try {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); const c = ac.createWaveShaper(); c.curve = Float32Array.from({ length: 1025 }, (_, i) => Math.tanh((i / 512 - 1) * 3) * .95); out = ac.createGain(); out.gain.value = .32; out.connect(c).connect(ac.destination) }      // loud things are pressed together softly, so nothing crackles
+    try { const t = S.sound ? 'playback' : 'ambient'; if (navigator.audioSession && navigator.audioSession.type !== t) navigator.audioSession.type = t } catch { }      // also heard on a phone set to silent
+    if (ac.state !== 'running') ac.resume().catch(() => { });
+  } catch { }
+}
+function tone(f, at, len, vol, { to = f, kind = 'triangle', soft = .02 } = {}) {
+  if (!S.sound || !ac || ac.state === 'closed') return;
+  try {
+    const t = ac.currentTime + .03 + at, o = ac.createOscillator(), g = ac.createGain(); o.type = kind; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + len * .7);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + soft); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len + .05);
+    ringing.push(o); o.onended = () => { ringing = ringing.filter(x => x !== o) };
+  } catch { }
+}
+const note = (f, at, len, vol) => { tone(f, at, len, vol); tone(f * 2, at, len * .6, vol * .22, { kind: 'sine' }) };
+const sound = {
+  tap() { tone(330, 0, .12, .16, { to: 294, soft: .005 }) },
+  count(n, big) {                                                 // three soft beats, and then the moment to speak
+    const v = big ? 1.9 : 1, s = BEAT / 1000;
+    for (let i = 0; i < 4; i++) {
+      tone(i < 3 ? 190 : 260, i * s, .16, .5 * v, { to: i < 3 ? 95 : 130, kind: 'sine', soft: .004 }); tone(i < 3 ? 1250 : 1870, i * s, big ? .09 : .05, big ? .55 : .09, { to: 900, soft: .002 });      // the click is what a phone's small speaker can really do
+      note(lowAt(n), i * s, i < 3 ? .42 : 1, (i < 3 ? .2 : .3) * v); note(highAt(n), i * s, i < 3 ? .42 : 1, (i < 3 ? .11 : .17) * v);
+    }
+  },
+  closer(n) { tone(lowAt(n - 1), 0, .8, .26, { to: lowAt(n) }); tone(highAt(n - 1), 0, .8, .14, { to: highAt(n) }) },
+  meet(n) {
+    tone(lowAt(n), 0, 1.1, .3, { to: HOME }); tone(highAt(n), 0, 1.1, .18, { to: HOME }); note(HOME, .62, .8, .26);
+    [196, 246.9, 293.7, 392, 493.9, 587.3, 784].forEach((f, i) => note(f, 1.15 + i * .055, 4.2 - i * .15, .27 - i * .018));
+  },
+  hush() { for (const o of ringing) try { o.stop() } catch { } ringing = [] },
+};
+const buzz = p => { try { if (S.sound) navigator.vibrate?.(p) } catch { } };
+
+/* ---------- the screen stays on while somebody thinks ---------- */
+let lock = null;
+async function awake() { try { if (['play', 'party'].includes(ui.view) && document.visibilityState === 'visible') { if (!lock || lock.released) lock = await navigator.wakeLock?.request('screen') } else { lock?.release(); lock = null } } catch { } }
+
+/* ---------- drawing a screen ---------- */
+const ui = { view: 'home', first: null, sel: 0, fix: false, wake: 0, drawn: '' };
+const top_ = (right = '') => `<header>${GN ? `<button class="pill" data-a="games">${ICON.back}Games</button>` : ''}<i></i>${right}<button class="ib" data-a="sound" aria-label="Sound" aria-pressed="${S.sound}">${S.sound ? ICON.sound : ICON.mute}</button></header>`;
+const icon = (a, i, label) => `<button class="ib" data-a="${a}" aria-label="${label}">${ICON[i]}</button>`, out_ = () => icon('home', 'close', 'Close');
+const VIEW = {};
+let scene = null;
+function draw(ms = 700) {
+  if (!VIEW[ui.view]) ui.view = 'home'; if (ui.view === 'home' && !pair()) ui.view = 'who';
+  const v = VIEW[ui.view](), key = ui.view + (v.key || ''), fresh = key !== ui.drawn; app.innerHTML = v.html; app.dataset.view = ui.view; app.classList.remove('counting'); scene = v.scene; ui.drawn = key;
+  if (fresh) { scrollTo(0, 0); ui.wake = Date.now() } if (v.say && fresh) $('#say').textContent = v.say; settle(fresh ? ms : 0); v.after?.(fresh); awake();
+  S.view = ui.view; S.seen = Date.now(); save();
+}
+// puts the circles and the lettering into the room that is left. Also after a turn of the phone, and when the lettering has arrived.
+function settle(ms) {
+  const e = $('#room'); $('#stage').style.opacity = e ? 1 : 0; if (!e || !scene) { clearTimeout(lettering); type.style.opacity = 0; return }
+  const r = e.getBoundingClientRect(); if (r.width < 200) return;      // a frame that is not shown yet has no size; it calls again when it has one
+  const box = { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }, s = scene(box); glide(s.g, ms); letter(s.t, ms ? Math.min(300, ms * .45) : 0);
+}
+
+/* ---------- the first screen ---------- */
+const KIND = ['That was tonight. Sleep well, you two.', 'Done for tonight. Two new words tomorrow.', 'One more word that belongs to you two.', 'That one goes in the picture.', 'Good one. Now you know what the other was thinking.', 'That was tonight. Same couch tomorrow?', 'Nicely met. Tomorrow there are two new ones.', 'Tonight you met right there.', 'Done for tonight. That was a nice one.', 'You two found it. Good night.', 'That is tonight. The rest of the evening is yours.', 'Met again. Good night, you two.'];
+const kindLine = d => { const m = agoOf(pair().met, d); return m ? `That was tonight. ${m.when} it was “${esc(m.w)}${/[.!?]$/.test(m.w) ? '' : '.'}”` : KIND[((numberOf(d) % KIND.length) + KIND.length) % KIND.length] };
+VIEW.home = () => {
+  const p = pair(), done = tonightOf(p), n = p.met.length, going = p.open && p.open.d === today() && p.open.n > 0;
+  const small = `<div class="two"><button class="soft" data-a="free">Free play</button><button class="soft" data-a="pairs">In pairs</button></div>`, room = crowd(), all = big => `<button class="${big}" data-a="picture">Where you have met${n > 1 ? `<span class="badge">${n}</span>` : ''}</button>`;
+  return {
+    key: p.id + !!done, html: `${top_()}<h1 class="away">Halfway</h1><div id="room"><button class="hit" data-a="who" aria-label="${esc(pairName(p))}. Change who is playing"></button></div>
+      <div class="panel">${room ? `${inPairs()}${done ? '<button class="soft" data-a="free">Free play</button>' : '<div class="two"><button class="soft" data-a="free">Free play</button><button class="soft" data-a="tonight">Tonight’s words</button></div>'}${n ? all('soft') : ''}`
+        : done ? `<p class="cap">${kindLine(done.d)}</p>${all('big')}${small}` : `<button class="big" data-a="tonight">${going ? 'Go on with tonight’s words' : 'Tonight’s words'}</button>${small}${n ? all('soft') : ''}`}</div>`,
+    scene: box => {
+      if (done) return { g: together(box), t: discText(box, done.w || 'You met!', inWords(done.d), inTries(done.n)) };
+      const R = Math.min(box.w * .47, box.h * .49, 250), d = R * .6, cx = box.x + box.w / 2, cy = box.y + box.h * .5, g = { ax: cx - d, ay: cy, bx: cx + d, by: cy, r: R };
+      const s = fit('Halfway', Math.min(box.w - 34, R * 2.7), 120), ns = Math.min(fit(p.a, R * .84, 25), fit(p.b, R * .84, 25)), nx = Math.min(R * .72, box.w / 2 - 18 - Math.max(wide(p.a), wide(p.b)) * ns / 2);
+      return { g, t: [{ t: 'Halfway', x: cx, y: cy - R * .1, s }, { t: p.a, x: cx - nx, y: cy + R * .43, s: ns }, { t: p.b, x: cx + nx, y: cy + R * .43, s: ns }] };
+    },
+  };
+};
+// what stands on the full circle: the word, something small above it and below it
+function discText(box, word, above, below) {
+  const g = together(box), cx = box.x + box.w / 2, cy = box.y + box.h / 2, small = Math.max(16, Math.min(21, g.r * .125));
+  return [word && { t: word, x: cx, y: cy, s: fit(word, g.r * 1.74, g.r * .5) }, above && { t: above, x: cx, y: cy - g.r * .56, s: small }, below && { t: below, x: cx, y: cy + g.r * .56, s: small }].filter(Boolean);
+}
+
+/* ---------- who is playing ---------- */
+const ADD = '<form class="add" id="add"><input id="newname" maxlength="18" placeholder="Another name" aria-label="Another name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"><button>Add</button></form>';
+// a room full of people inside Game Night: the game for everybody comes first, the one for two after it, until two of them have tapped their names
+const crowd = () => !!GN && !ui.two && people().length >= MIN;
+// a party somebody left in the middle goes on, or starts again with new partners; when other people are here it starts again by itself
+const sameCrowd = g => g.pairs.flat().sort().join('\n') === coming().sort().join('\n'), pairing = () => S.party && ['words', 'hands', 'round'].includes(S.party.stage) && sameCrowd(S.party);
+const inPairs = () => pairing() ? '<button class="big" data-a="pairs">Go on in pairs</button><button class="soft" data-a="restart">New partners</button>' : '<button class="big" data-a="pairs">Everybody in pairs</button>';
+VIEW.who = () => {
+  const room = crowd() && !pair(), had = pair(), others = S.pairs.filter(p => p.met.length || p.id === S.pair), chips = people().map(n => `<button class="chip${ui.first === n ? ' one' : ''}" data-a="name" data-v="${esc(n)}" aria-pressed="${ui.first === n}">${esc(n)}</button>`).join('') + (ui.adding ? '' : `<button class="chip more" data-a="add">${ICON.plus}Another name</button>`);
+  return {
+    key: '', html: `${top_(had ? out_() : '')}${had ? '' : '<h1 class="away">Halfway</h1>'}<div id="room"></div><div class="who">${room ? inPairs() : ''}
+      ${others.length ? `<h2>Who is playing?</h2><div class="pairs">${others.map(p => `<button data-a="pair" data-v="${p.id}" ${p.id === S.pair ? 'aria-current="true"' : ''}>${rings(Math.max(1, 8 - p.met.length / 5))}<span>${esc(pairName(p))}</span><b class="badge">${p.met.length ? plural(p.met.length, 'word') : ''}</b></button>`).join('')}</div><h2>Or two others</h2>` : `<h2>${room ? 'Or just two: tap your names' : 'Tap your two names'}</h2>`}
+      <div class="chips">${chips}</div>${ui.adding ? ADD : ''}${!had && !room && people().length >= MIN ? '<button class="soft" data-a="pairs">Everybody in pairs</button>' : ''}</div>`,
+    scene: box => {
+      const R = Math.min(box.w * .3, box.h * .47, 150), d = R * .64, cx = box.x + box.w / 2, cy = box.y + box.h / 2, s = fit('Halfway', Math.min(box.w - 34, R * 2.75), 100);
+      return { g: { ax: cx - d, ay: cy, bx: cx + d, by: cy, r: R }, t: [{ t: 'Halfway', x: cx, y: cy, s }] };
+    },
+  };
+};
+function choose(n) {
+  if (!ui.first || same(ui.first, n)) { ui.first = ui.first === n ? null : n; sound.tap(); return draw() }
+  const a = ui.first, b = n; ui.first = null; let p = S.pairs.find(p => (same(p.a, a) && same(p.b, b)) || (same(p.a, b) && same(p.b, a)));
+  if (!p) S.pairs.push(p = { id: 'c' + ++S.nid, a, b, met: [], open: null }); enter(p);
+}
+function enter(p) { ui.two = true; S.pairs = S.pairs.filter(o => o === p || o.met.length || o.open); S.pair = p.id; S.game = null; save(); sound.closer(1); go('home') }
+const go = view => { stopCount(); if (view !== 'play') S.game = null; ui.view = view; ui.sel = 0; ui.fix = ui.adding = false; draw() };
+
+/* ---------- counting ---------- */
+let BEAT = 800, SPEAK = 1200, counting = null;                   // milliseconds between two numbers, and for saying the word
+function count(n, big, then) {
+  audio(); stopCount(); const c = counting = []; const at = (ms, f) => c.push(setTimeout(f, ms)), y = $('header').offsetHeight, box = { x: 0, y, w: app.offsetWidth, h: innerHeight - y - 16 };
+  scrollTo(0, 0); glide(apart(box, n), 380);      // the whole screen is theirs, to be seen from across the room
+  app.classList.add('counting'); $('.panel').inert = true; $('#say').textContent = 'Three, two, one'; sound.count(n, big);
+  const show = t => { const m = middles(move.to || geo, box), s = t.length > 1 ? fit(t, geo.r * 1.46, 200) : geo.r * 1.05; letter(m.map(p => ({ t, x: p.x, y: p.y, s }))) };
+  ['3', '2', '1'].forEach((d, i) => at(30 + i * BEAT, () => { show(d); beat(.055); buzz(20) })); at(30 + 3 * BEAT, () => { show('Now!'); beat(.13); buzz(60) }); at(30 + 3 * BEAT + SPEAK, () => { counting = null; then() });
+}
+function stopCount() { if (!counting) return false; counting.forEach(clearTimeout); counting = null; sound.hush(); return true }
+
+/* ---------- a game for two ---------- */
+function begin(kind) {
+  const p = pair(), d = today(); audio();
+  if (kind === 'day') { if (tonightOf(p)) return go('home'); if (!p.open || p.open.d !== d) { const [x, y] = pairFor(d); p.open = { kind, d, x, y, n: 0, stage: 'think', at: Date.now() } } S.game = p.open }
+  else { const [x, y] = freshPair([...S.used, ...pairFor(d)]); use(x, y); S.game = { kind, d, x, y, n: 0, stage: 'think', at: Date.now() } }
+  save(); sound.tap(); go('play');
+}
+const stage = s => { const g = S.game; g.stage = s; g.at = Date.now(); if (g.kind === 'day') pair().open = s === 'think' || s === 'said' ? g : null; save(); draw() };
+// the word is kept the moment they say they met, so nothing can be lost while somebody types
+const lastMet = () => pair().met.find(m => m.t === S.game.t);
+VIEW.play = () => {
+  const g = S.game, p = pair(), n = g.n + 1, m = g.stage === 'met' || g.stage === 'kept' ? lastMet() : null;
+  if (g.stage === 'think') return {
+    key: 'think' + g.n, say: g.n ? `Try ${n}. The words you just said are the new two.` : `The two words are ${g.x} and ${g.y}.`,
+    html: `${top_((g.n ? icon('undo', 'undo', 'Go one step back') : g.kind === 'free' ? icon('free', 'shuffle', 'Two other words') : '') + out_())}${g.n ? '' : `<h1 class="away">${esc(g.x)} and ${esc(g.y)}</h1>`}<div id="room"></div>
+      <div class="panel"><p class="cap"><span>${g.n === 0 ? 'Each think of one word in between. Say it out loud on “Now!”' : g.n === 1 ? 'The words you just said are the new two. What lies between them?' : `<b>Try ${n}.</b> ${g.n === 2 ? 'Again from the two words you just said. No word twice.' : 'What lies between your two words now?'}`}</span></p><button class="big" data-a="count">Count us in</button></div>`,
+    scene: box => { const c = apart(box, g.n); return { g: c, t: g.n ? inCircles(c, box, [whose(p.a), 'word'], [whose(p.b), 'word'], c.r * .3, 1.5) : inCircles(c, box, g.x, g.y, Math.min(110, c.r * .56), 1.86) } },
+  };
+  if (g.stage === 'said') return {
+    key: 'said' + g.n, say: 'Did you say the same word?', html: `${top_(icon('undo', 'undo', 'Count that once more') + out_())}<div id="room"></div>
+      <div class="panel say"><p class="cap"><span>Did you say the same word?</span></p><div class="two"><button class="soft" data-a="notyet">${rings(12)}Not yet</button><button class="big" data-a="same">${ONE}Same word</button></div></div>`,
+    scene: box => { const c = apart(box, g.n - 1); return { g: c, t: inCircles(c, box, p.a, p.b, c.r * .3, 1.5) } },
+  };
+  if (g.stage === 'met') return {
+    key: 'met', say: `You met in ${plural(g.n, 'try')}. Which word was it?`, html: `${top_(icon('undo', 'undo', 'We did not say the same word') + out_())}
+      <div id="room"><form class="inside" id="wordform"><input id="word" maxlength="24" aria-label="The word where you met" placeholder="Which word?" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" value="${esc(ui.typed || '')}"></form></div>
+      <div class="panel"><button class="big" data-a="keep">Keep it</button><button class="quiet" data-a="skip">Skip</button></div>`,
+    scene: box => { fitWord($('#word')); return { g: together(box), t: discText(box, '', 'You met!', inTries(g.n)) } },
+    after: fresh => { if (fresh) $('#wordform').classList.add('late') },      // the field comes when the circles have come
+  };
+  const day = g.kind === 'day', w = m && m.w;
+  return {
+    key: 'kept', say: w || '', html: `${top_(out_())}${w ? `<h1 class="away">${esc(w)}</h1>` : ''}<div id="room"></div>
+      <div class="panel"><p class="cap"><span>${day ? kindLine(g.d) : `From ${esc(g.x)} and ${esc(g.y)}.`}</span></p>${day ? `<button class="big" data-a="picture">Where you have met</button><button class="soft" data-a="free">Free play</button>` : `<button class="big" data-a="free">Two new words</button><button class="soft" data-a="picture">Where you have met</button>`}</div>`,
+    scene: box => ({ g: together(box), t: discText(box, w || 'You met!', w ? 'You met' : '', inTries(g.n)) }),
+  };
+};
+function metNow() {
+  const g = S.game, p = pair(); g.t = Date.now(); while (p.met.some(m => m.t === g.t)) g.t++; ui.typed = '';
+  p.met.push({ w: '', n: g.n, d: g.d, t: g.t, x: g.x, y: g.y, k: g.kind === 'day' ? 1 : 0 }); sound.meet(g.n - 1); buzz([40, 60, 120]); stage('met'); ripple();
+}
+function keepWord() {
+  const e = $('#word'), w = tidy(e?.value); if (!w) return e?.focus(); const m = lastMet(); if (m) m.w = w; ui.typed = ''; e.blur(); sound.tap(); stage('kept');
+}
+function stepBack() {
+  const g = S.game, p = pair(); if (!g) return;
+  sound.hush();
+  if (g.stage === 'met') { p.met = p.met.filter(m => m.t !== g.t); g.t = 0; stage('said') } else if (g.stage === 'think' && g.n) stage('said'); else if (g.stage === 'said') { g.n--; stage('think') }
+}
+
+/* ---------- where you have met ---------- */
+// as long as both circles fit they are shown whole; later the print runs over the edges
+const heightOf = L => Math.ceil(L.items.length ? L.h + (L.R < L.W ? (2 * L.R - L.h) * .9 : 40) + 24 : 2 * L.R + 24);
+VIEW.picture = () => {
+  const p = pair(), met = p.met.slice().reverse(), r = recordsOf(p.met), m = met[ui.sel = Math.min(ui.sel, Math.max(0, met.length - 1))], W = Math.max(280, Math.min(innerWidth, 620));
+  const L = lensFor(met, W, wide), h = heightOf(L), named = m => m.w ? `for ${esc(m.w)}` : `on ${inWords(m.d)}`; ui.lens = L;
+  const cx = innerWidth / 2, cy = h / 2, c = (cls, s, more = '') => `<circle class="${cls}" data-side="${s}" cx="${(cx + s * L.d / 2).toFixed(1)}" cy="${cy.toFixed(1)}" r="${L.R.toFixed(1)}" ${more}/>`;
+  const marks = r ? [met.length > 1 && [r.fewest.n, `${r.fewest.n === 1 ? 'try' : 'tries'}: your quickest, ${named(r.fewest)}`], met.length > 2 && r.longest.n > r.fewest.n && [r.longest.n, `tries: your longest road, ${named(r.longest)}`], r.run > 1 && [r.run, 'days in a row']].filter(Boolean) : [];
+  return {
+    key: p.id, html: `${top_(out_())}<div class="band"><h1>${met.length ? `Where ${esc(p.a)} and ${esc(p.b)} have met` : `${esc(p.a)} and ${esc(p.b)}`}</h1></div>
+      <div id="pic" style="height:${h}px" ${met.length ? `role="group" tabindex="0" aria-label="${plural(met.length, 'word')} where you met"` : ''}>
+        <svg class="print" aria-hidden="true"><defs><clipPath id="lens">${c('', -1)}</clipPath></defs>${c('a', -1)}${c('b', 1)}${c('ab', 1, 'clip-path="url(#lens)"')}</svg><div class="grain" style="background-image:var(--grain)"></div>
+        <svg class="print" aria-hidden="true" id="words-here"></svg></div>
+      ${met.length ? '<div class="card" id="card" aria-live="polite"></div>' : '<div class="panel"><p class="cap"><span>Every word where you two meet is kept here.</span></p><button class="big" data-a="tonight">Tonight’s words</button></div>'}
+      ${marks.length ? `<dl class="marks">${marks.map(([n, t]) => `<div><dt>${n}</dt><dd>${t}</dd></div>`).join('')}</dl>` : ''}${met.length > 2 ? `<div class="panel"><button class="soft" data-a="save">${ICON.keep}Save this picture</button></div>` : ''}`,
+    after: fresh => { if (!met.length) return; pick(ui.sel); if (fresh && !calm.matches) comeTogether(cx, L.d / 2, W * .34); if (met.length > 2) { ask(); setTimeout(() => { if (ui.view === 'picture') ready() }, 1600) } },
+  };
+};
+function comeTogether(cx, d, more) {
+  const all = $$('#pic [data-side]'), on = $('#words-here'), t0 = performance.now(); on.style.opacity = 0;
+  const go = () => { const p = Math.min(1, (performance.now() - t0) / 900), e = (1 - p) ** 3; for (const c of all) c.setAttribute('cx', (cx + c.dataset.side * (d + more * e)).toFixed(1)); on.style.opacity = Math.max(0, p * 2 - 1); if (p < 1 && all[0].isConnected) requestAnimationFrame(go) }; go();
+}
+function pick(i) {
+  const met = pair().met.slice().reverse(), m = met[i], L = ui.lens, cx = innerWidth / 2, cy = $('#pic').clientHeight / 2; if (!m) return; if (i !== ui.sel) ui.fix = false; ui.sel = i;
+  $('#words-here').innerHTML = L.items.map(it => {
+    const on = it.i === i && met.length > 1, x = cx + it.x, y = cy + it.base, back = on ? `<rect class="mark" x="${(x - it.w / 2 - it.s * .34).toFixed(1)}" y="${(cy + it.y - it.s * .62).toFixed(1)}" width="${(it.w + it.s * .68).toFixed(1)}" height="${(it.s * 1.22).toFixed(1)}" rx="${(it.s * .5).toFixed(1)}"/>` : '';
+    return back + (it.text ? `<text class="${on ? 'on' : ''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${it.s.toFixed(1)}" text-anchor="middle">${esc(it.text)}</text>` : `<circle class="dot ${on ? 'on' : ''}" cx="${(x - it.s * .2).toFixed(1)}" cy="${(cy + it.y).toFixed(1)}" r="${(it.s * .32).toFixed(1)}"/><circle class="dot ${on ? 'on' : ''}" cx="${(x + it.s * .2).toFixed(1)}" cy="${(cy + it.y).toFixed(1)}" r="${(it.s * .32).toFixed(1)}"/>`);
+  }).join('');
+  $('#card').innerHTML = ui.fix ? `<form class="fix" id="fix"><input id="fixed" maxlength="24" value="${esc(m.w)}" aria-label="The word where you met" placeholder="Which word?" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><button>Keep it</button></form>`
+    : `<p><em class="c">${esc(m.x)}</em><em class="d">${esc(m.y)}</em></p>${icon('fix', 'pen', m.w ? 'Change the word' : 'Write the word')}<p>${m.w ? `<b>${esc(m.w)}</b>` : ''}<span>${plural(m.n, 'try')}, ${inWords(m.d, m.d.slice(0, 4) !== today().slice(0, 4))}</span></p>`;
+}
+
+/* ---------- the picture to keep: drawn once more as one sheet, always by day, the way it would be printed ---------- */
+function sheet(p) {
+  const W = 360, met = p.met.slice().reverse(), L = lensFor(met, W, wide), h = heightOf(L), face = s => `${s}px "Young Serif",Georgia,serif`, title = [`Where ${p.a}`, `and ${p.b} have met`], ts = Math.min(...title.map(t => fit(t, W - 44, 33)));
+  const days = met.map(m => m.d).sort(), from = days[0], to = days.at(-1), span = from === to ? inWords(to, true) : `${inWords(from, from.slice(0, 4) !== to.slice(0, 4))} to ${inWords(to, true)}`;
+  const y0 = 34 + ts * 2.36 + 20, H = Math.round(y0 + h + 62), k = Math.min(3.6, Math.sqrt(14e6 / (W * H))), cx = W / 2, cy = y0 + h / 2, ax = cx - L.d / 2, bx = cx + L.d / 2;
+  const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(H * k); const g = c.getContext('2d'), disc = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7) }; g.scale(k, k); g.textAlign = 'center';
+  g.fillStyle = '#f8f2ea'; g.fillRect(0, 0, W, H); g.save(); g.beginPath(); g.rect(0, y0, W, h); g.clip();
+  g.fillStyle = '#ff6f5b'; disc(ax, cy, L.R); g.fill(); g.fillStyle = '#2742ab'; disc(bx, cy, L.R); g.fill(); disc(ax, cy, L.R); g.clip(); g.fillStyle = '#551a52'; disc(bx, cy, L.R); g.fill(); g.restore();
+  g.save(); g.scale(.5, .5); g.fillStyle = g.createPattern(specks('#f8f2ea'), 'repeat'); g.fillRect(0, 0, W * 2, H * 2); g.restore();
+  g.fillStyle = '#2a1238'; g.font = face(ts); title.forEach((t, i) => g.fillText(t, cx, 34 + ts * (.82 + i * 1.18)));
+  g.font = '700 14.500px ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'; g.fillText(plural(met.length, 'word'), cx, y0 + h + 24); g.fillText(span, cx, y0 + h + 43);
+  g.fillStyle = g.strokeStyle = '#fff8ee'; g.lineWidth = 2;
+  for (const it of L.items) if (it.text) { g.font = face(it.s); g.fillText(it.text, cx + it.x, cy + it.base) } else for (const s of [-1, 1]) { disc(cx + it.x + s * it.s * .2, cy + it.y, it.s * .32); g.stroke() }
+  return c;
+}
+// Saving goes through Claude, or through Game Night when that lends it. Both may answer late or never, so nothing waits for them, and the picture is made before the tap.
+let lent = null, asked = false, made = { key: '' };
+const ask = () => { if (asked || GN) return; asked = true; try { window.claude?.use?.('downloads').then(d => { lent = d }, () => { }) } catch { } };
+const saver = () => { try { return (GN ? GN.downloads : lent) || null } catch { return null } };
+function ready() {
+  const p = pair(), key = [p.id, p.a, p.b, p.met.map(m => m.t + m.w).join(), document.fonts?.check?.('40px "Young Serif"')].join('|');
+  if (made.key !== key) made = { key, blob: new Promise(ok => { try { sheet(p).toBlob(ok, 'image/jpeg', .92) } catch { ok(null) } }) };
+  return made.blob;
+}
+async function savePicture() {
+  const p = pair(), blob = await ready(), d = saver(); if (!blob) return;
+  const file = ['halfway', p.a, p.b].map(n => n.toLowerCase().replace(/[^a-z0-9]+/g, '')).filter(Boolean).join('-') + '.jpg';
+  if (d) try { await d.save({ filename: file, data: blob }); return } catch (e) { if (e?.code === 'declined') return }
+  if (ui.view === 'picture') whole(blob, p);
+}
+function whole(blob, p) {                                          // no way to save here: the picture on the whole screen
+  const url = URL.createObjectURL(blob), box = document.createElement('div'); box.id = 'full'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'The whole picture');
+  box.innerHTML = `<img src="${url}" alt="Where ${esc(pairName(p))} have met"><p>Take a screenshot to keep it.</p>${icon('shut', 'close', 'Close')}`; app.append(box); $('button', box).focus({ preventScroll: true });
+}
+
+/* ---------- in pairs, at a party ---------- */
+/* party: { id, pairs: [[names]], round, pts, sum, n, met: [count or 0], up: [pairs with a hand up now], x, y, stage: 'pairs' | 'words' | 'hands' | 'round' | 'over', told } */
+const ROUNDS = 3, MIN = 4;
+const coming = () => people().filter(n => !S.off.includes(n));
+// new partners are new: nobody gets the one they have just played with, nor the one on the screen now, as far as the number of people allows it
+function mix() {
+  const l = coming(), g = S.party, now = g?.pairs || [], before = g?.round ? now : g?.before || []; let pairs = [], least = Infinity;
+  const again = (p, had) => p.filter(q => had.some(o => q.filter(n => o.includes(n)).length > 1)).length;
+  if (l.length >= MIN) for (let i = 0; i < 60 && least; i++) { const p = makePairs(l), same = 9 * again(p, before) + again(p, now); if (same < least) { pairs = p; least = same } }
+  S.party = { id: Date.now().toString(36), pairs, before, round: 0, stage: 'pairs', told: false }; save();
+}
+const party = s => { S.party.stage = s; save(); draw() };
+function newRound(again) {
+  const g = S.party, k = g.pairs.length; if (!again) g.round++; if (g.round === 1 && !again) { g.pts = Array(k).fill(0); g.sum = Array(k).fill(0) }
+  const [x, y] = freshPair(S.used); use(x, y); Object.assign(g, { n: 0, met: Array(k).fill(0), up: [], x, y }); party('words');
+}
+function countAll() { const g = S.party; count(g.n, true, () => { g.n++; g.up = []; party('hands') }) }
+function hands() {                                                // the hands that are up now have met in this count
+  const g = S.party; for (const i of g.up) g.met[i] = g.n; g.up = [];
+  if (g.met.filter(Boolean).length < places(g.pairs.length)) { save(); draw(0); return countAll() }
+  const p = pointsOf(g.met); g.pairs.forEach((_, i) => { g.pts[i] += p[i]; g.sum[i] += g.met[i] || g.n + 1 }); sound.meet(g.n); party(g.round < ROUNDS ? 'round' : 'over'); ripple(); if (g.stage === 'over') tell();
+}
+function tell() { const g = S.party; if (g.told) return; g.told = true; save(); host('report', { game: 'Halfway', id: g.id, winners: ranking(g).filter(r => r.place === 1).flatMap(r => r.names) }) }
+// the names of those who met first, on the full circle
+function inDisc(box, c, w) {
+  if (w.length > 6) return []; const s = Math.min(c.r * .34, c.r * 1.36 / w.length, ...w.map(n => fit(n, c.r * (w.length > 3 ? 1.25 : 1.6), 60))), cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+  return s < 13 ? [] : w.map((t, i) => ({ t, x: cx, y: cy + (i - (w.length - 1) / 2) * s * 1.12, s }));
+}
+const board = (rows, points) => `<ol class="board">${rows.map(r => `<li class="${r.place === 1 && r.pts ? 'top' : ''}"><b>${r.place}</b><span>${esc(list(r.names))}</span><s>${points(r)}</s></li>`).join('')}</ol>`;
+VIEW.party = () => {
+  const g = S.party, k = g.pairs.length, small = n => box => { const c = apart(box, n); return { g: c, t: [] } };
+  if (g.stage === 'pairs') {
+    const l = coming(), few = l.length < MIN;
+    return {
+      key: 'pairs', html: `${top_(out_())}<div class="who" style="flex:1;align-content:start"><h2>In pairs</h2><div class="chips">${people().map(n => `<button class="chip${S.off.includes(n) ? '' : ' in'}" data-a="off" data-v="${esc(n)}" aria-pressed="${!S.off.includes(n)}">${esc(n)}</button>`).join('')}</div>
+        ${ADD}</div>
+        <div class="panel"><p class="cap"><span>${few ? 'It takes at least four.' : 'Tap anyone who is not playing.'}</span></p><button class="big" data-a="partners" ${few ? 'disabled' : ''}>Find partners</button></div>`,
+    };
+  }
+  if (g.stage === 'partners') return {
+    key: 'partners' + g.id, html: `${top_(out_())}<div id="room"></div><div class="panel"><h2>Sit with your partner</h2><div class="tiles">${g.pairs.map(p => `<div class="tile"><span>${esc(list(p))}</span></div>`).join('')}</div>
+      ${g.pairs.some(p => p.length > 2) ? '<p class="cap"><span>Three together: you meet when two of you say the same word.</span></p>' : ''}<button class="big" data-a="round">Round 1</button><button class="quiet" data-a="mix">Mix again</button></div>`,
+    scene: small(1),
+  };
+  if (g.stage === 'words') return {
+    key: 'words' + g.round + g.x, say: `The two words are ${g.x} and ${g.y}.`, html: `${top_(icon('fresh', 'shuffle', 'Two other words') + out_())}<h1 class="away">${esc(g.x)} and ${esc(g.y)}</h1><div id="room"></div>
+      <div class="panel"><p class="cap"><span><b>Round ${g.round} of ${ROUNDS}.</b> Read these two out loud.${g.round > 1 ? '' : ' Each think of one word in between. Say it on “Now!”'}</span></p><button class="big" data-a="countall">Count everyone in</button></div>`,
+    scene: box => { const c = apart(box, 0); return { g: c, t: inCircles(c, box, g.x, g.y, Math.min(86, c.r * .56), 1.86) } },
+  };
+  if (g.stage === 'hands') {
+    const met = g.met.filter(Boolean).length + g.up.length, full = met >= places(k), left = places(k) - met;
+    return {
+      key: 'hands' + g.n, say: 'Who said the same word? Hands up.', html: `${top_(out_())}<div id="room"></div><div class="panel"><h2>Who said the same word?</h2>
+        <div class="tiles">${g.pairs.map((p, i) => `<button class="tile" data-a="up" data-v="${i}" aria-pressed="${!!g.met[i] || g.up.includes(i)}" ${g.met[i] ? 'disabled' : ''}><span>${esc(list(p))}</span></button>`).join('')}</div>
+        <p class="cap"><span>${full ? 'That is enough for this round.' : `No match? Go on from your own two words. The ${met ? 'next' : 'first'} ${left === 1 ? 'pair scores' : left + ' pairs score'}.`}</span></p>
+        <button class="big" data-a="hands">${full ? 'That’s the round' : 'Count again'}</button></div>`,
+      scene: small(g.n),
+    };
+  }
+  if (g.stage === 'round') {
+    const p = pointsOf(g.met), rows = g.pairs.map((names, i) => ({ names, i, pts: g.pts[i], now: p[i], place: 1 + g.pts.filter(x => x > g.pts[i]).length })).sort((a, b) => b.pts - a.pts || b.now - a.now);
+    return { key: 'round' + g.round, html: `${top_(out_())}<div id="room"></div><div class="panel"><h2>After round ${g.round}</h2>${board(rows, r => plural(r.pts, 'point'))}<button class="big" data-a="round">Round ${g.round + 1}</button></div>`, scene: box => { const c = together(box, .3); return { g: c, t: inDisc(box, c, g.pairs.filter((_, i) => p[i] === 3).flat()) } } };
+  }
+  const rows = ranking(g), won = rows.filter(r => r.place === 1), title = won.length === 1 ? list(won[0].names) : list(won.map(r => r.names.join(' and ')));
+  return {
+    key: 'over', say: `${title} won.`, html: `${top_(out_())}<h1 class="away">${esc(title)}</h1><div id="room"></div><div class="panel"><h2>${won.length > 1 ? 'They share it' : rows[1]?.pts === rows[0].pts ? 'Same points, fewer tries' : 'Best at meeting halfway'}</h2>${board(rows, r => plural(r.pts, 'point'))}<div class="two"><button class="soft" data-a="mix">New partners</button><button class="big" data-a="again">Play again</button></div></div>`,
+    scene: box => { const c = together(box); return { g: c, t: inDisc(box, c, won.flatMap(r => r.names)) } },
+  };
+};
+
+/* ---------- taps ---------- */
+const ACT = {
+  games() { save(); host('home') }, home() { go('home') }, sound() { S.sound = !S.sound; if (!S.sound) sound.hush(); audio(); save(); draw(0); if (S.sound) sound.tap() },
+  who() { ui.first = null; go('who') }, add() { ui.adding = true; draw(0); $('#newname').focus() }, name: v => choose(v), pair: v => enter(S.pairs.find(p => p.id === v)),
+  tonight() { begin('day') }, free() { begin('free') }, picture() { sound.tap(); go('picture') },
+  count() { const g = S.game; count(g.n, false, () => { g.n++; stage('said') }) }, notyet() { sound.closer(S.game.n); stage('think') }, same() { metNow() }, keep() { keepWord() }, skip() { ui.typed = ''; stage('kept') }, undo() { stepBack() },
+  fix() { ui.fix = true; pick(ui.sel); $('#fixed').focus() }, save() { sound.tap(); savePicture() }, shut() { draw(0); $('[data-a="save"]')?.focus({ preventScroll: true }) },
+  pairs() { ui.two = false; if (!pairing()) mix(); go('party') }, restart() { mix(); go('party') }, off(v) { S.off = S.off.includes(v) ? S.off.filter(n => n !== v) : [...S.off, v]; sound.tap(); mix(); draw(0) },
+  partners() { mix(); sound.closer(1); party('partners') }, mix() { mix(); sound.closer(1); party('partners') }, round() { sound.tap(); newRound() }, fresh() { newRound(true) }, countall() { countAll() }, hands() { hands() },
+  up(v) { const g = S.party, i = +v; g.up = g.up.includes(i) ? g.up.filter(x => x !== i) : [...g.up, i]; sound.tap(); save(); draw(0) },
+  again() { const g = S.party; Object.assign(g, { id: Date.now().toString(36), round: 0, told: false }); newRound() },
+};
+let lastTap = 0, was = { x: -99, y: -99, a: '' };
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled || (counting && !['home', 'games', 'sound'].includes(b.dataset.a))) return;
+  // a second finger, or a double tap that lands on the button that has just come up, does nothing
+  const again = e.detail && b.dataset.a !== was.a && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 30, quick = Date.now() - ui.wake < (again ? 700 : 350) && !['home', 'games', 'sound'].includes(b.dataset.a); if (quick) return;      // on the same spot some people take longer for the second tap
+  was = { x: e.clientX, y: e.clientY, a: b.dataset.a };
+  audio(); ACT[b.dataset.a]?.(b.dataset.v);
+});
+app.addEventListener('submit', e => {
+  e.preventDefault(); const id = e.target.id;
+  if (id === 'wordform') keepWord();
+  if (id === 'fix') { const m = pair().met.slice().reverse()[ui.sel], w = tidy($('#fixed').value); m.w = w; ui.fix = false; save(); draw(0) }
+  if (id === 'add') {
+    const n = tidy($('#newname').value).slice(0, 18); if (!n) return $('#newname').focus(); const has = people().find(o => same(o, n));
+    if (ui.view === 'party') { if (!has) { const l = [...shared(), n]; put(NAMES, l); host('setNames', l); if (!people().some(o => same(o, n))) S.extra.push(n) } S.off = S.off.filter(o => !same(o, n)); mix(); draw(0) }
+    else { if (!has) { S.extra.push(n); save() } ui.adding = false; choose(has || n) }
+  }
+});
+const fitWord = e => { e.style.fontSize = Math.min(40, Math.max(18, (e.clientWidth - 16) / Math.max(.1, wide(e.value || e.placeholder) * 1.03))) + 'px' };
+app.addEventListener('input', e => { if (e.target.id === 'word') { ui.typed = e.target.value; fitWord(e.target) } });
+// on the picture the nearest word answers, so small words are as easy to hit as big ones
+app.addEventListener('pointerup', e => {
+  const pic = e.target.closest?.('#pic'); if (!pic || !ui.lens?.items.length || ui.down == null || Math.hypot(e.clientX - ui.down[0], e.clientY - ui.down[1]) > 12) return;
+  const r = pic.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, d = it => Math.hypot(Math.max(0, Math.abs(x - it.x) - it.w / 2), Math.max(0, Math.abs(y - it.y) - it.s * .5) * 1.4);
+  pick(ui.lens.items.reduce((a, b) => d(b) < d(a) ? b : a).i); audio(); sound.tap();
+});
+app.addEventListener('pointerdown', e => { ui.down = [e.clientX, e.clientY] });
+app.addEventListener('keydown', e => { if (e.target.id !== 'pic') return; const s = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (s) { e.preventDefault(); pick(Math.min(ui.lens.items.length - 1, Math.max(0, ui.sel + s))) } });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#full')) draw(0); else if (ui.view !== 'home') go('home') });
+addEventListener('resize', () => { if (document.activeElement?.matches?.('input')) return; ui.view === 'picture' ? draw(0) : counting || settle(0) });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { if (stopCount()) draw(0); return }
+  if (ui.view === 'home') draw(0); awake();                       // a new evening may have begun
+});
+
+/* ---------- start ---------- */
+// What was kept may be damaged: keep what makes sense, drop the rest.
+function mended(s) {
+  const txt = x => typeof x === 'string' && x.length > 0, num = x => Number.isFinite(x), day = x => txt(x) && /^\d{4}-\d\d-\d\d$/.test(x), arr = x => Array.isArray(x) ? x : [];
+  const game = g => g && ['day', 'free'].includes(g.kind) && day(g.d) && txt(g.x) && txt(g.y) && num(g.n) && ['think', 'said', 'met', 'kept'].includes(g.stage) ? g : null;
+  s.pairs = arr(s.pairs).filter(p => p && txt(p.id) && txt(p.a) && txt(p.b)).map(p => ({ id: p.id, a: p.a, b: p.b, open: game(p.open), met: arr(p.met).filter(m => m && day(m.d) && num(m.n) && num(m.t) && txt(m.x) && txt(m.y)).map(m => ({ ...m, w: tidy(m.w) })) }));
+  s.nid = Math.max(+s.nid || 0, ...s.pairs.map(p => +p.id.slice(1) || 0)); if (!s.pairs.some(p => p.id === s.pair)) s.pair = s.pairs[0]?.id || null;
+  s.used = arr(s.used).filter(txt); s.extra = names(s.extra); s.off = arr(s.off).filter(txt); s.sound = s.sound !== false; const p = s.pairs.find(p => p.id === s.pair); s.game = p ? game(s.game) : null;
+  if (s.game && ['met', 'kept'].includes(s.game.stage) && !p.met.some(m => m.t === s.game.t)) s.game = null;
+  if (s.game && s.game.kind === 'day' && ['think', 'said'].includes(s.game.stage)) p.open = s.game;
+  const g = s.party, k = g && arr(g.pairs).length, row = a => Array.isArray(a) && a.length === k && a.every(num);
+  if (!g || !txt(g.id) || !arr(g.pairs).every(x => Array.isArray(x) && x.every(txt)) || !['pairs', 'partners', 'words', 'hands', 'round', 'over'].includes(g.stage) || (!['pairs', 'partners'].includes(g.stage) && !(row(g.pts) && row(g.sum) && row(g.met) && Array.isArray(g.up) && txt(g.x) && txt(g.y) && num(g.n) && num(g.round)))) s.party = null;
+  if (s.party) s.party.before = arr(s.party.before).filter(Array.isArray);
+  return s;
+}
+function load(kept) {
+  const old = kept && kept.v ? kept : get(KEY); if (old && old.v === 1) S = mended({ ...S, ...old });
+  const g = S.game, p = S.party, recent = t => Date.now() - t < 3 * HOUR;      // back to where they were; an evening that is long over is not picked up again
+  if (g && g.stage !== 'kept' && recent(g.at)) ui.view = 'play'; else { S.game = null; ui.view = S.view === 'party' && p && !['pairs', 'over'].includes(p.stage) && recent(S.seen) ? 'party' : pair() ? 'home' : 'who' }
+  if (!pair() && GN) { const l = shared(); if (l.length === 2) { S.pairs.push({ id: 'c' + ++S.nid, a: l[0], b: l[1], met: [], open: null }); S.pair = 'c' + S.nid; ui.view = 'home' } }
+  ui.drawn = ''; try { draw(0) } catch { S.game = S.party = null; ui.view = 'home'; draw(0) }      // a kept game that cannot be shown must not lock anybody out
+}
+grain();
+const known = !!get(KEY); load();
+{
+  const again = () => { if (!counting && !document.activeElement?.matches?.('input')) ui.view === 'picture' ? draw(0) : settle(0) };
+  // the lettering may come late, or never: nothing waits for it, and when it is there everything is measured again
+  try {
+    const l = $('#letters'), wear = () => { l.media = 'all'; requestAnimationFrame(() => document.fonts.load('40px "Young Serif"').then(again, again)) };
+    if (l.sheet) wear(); else l.addEventListener('load', wear); document.fonts.addEventListener('loadingdone', again);
+  } catch { }
+  const dress = () => { grain(); drawInks() }; new MutationObserver(dress).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', dress) } catch { }
+  // When the page is updated it can hand over an open game. Nobody waits for that: it only counts where this phone remembers nothing itself.
+  const hot = window.claude?.hot; try { hot?.snapshot?.(() => S); if (!GN && !known) hot?.ready ? hot.ready(kept => { if (kept?.v && !S.pairs.length) load(kept) }) : hot?.data?.v && load(hot.data) } catch { }
+}
+</script>
+</body>
+</html>

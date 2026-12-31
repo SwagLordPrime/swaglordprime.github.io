@@ -1,0 +1,37 @@
+/* Indie Box: blueprint paper, and the case drawn from its own 3D model (art.py). It lies there shut. When you stop here the lid goes up, then the screen comes on and the game runs; when you go, it shuts.
+   Frame 0 is open with the screen on, 1 open with the screen off, then further and further shut, down to 10 */
+#console .pic { --line: #1b4d8c; --bold: #2a66ab; overflow: hidden; background: #10396f;
+  background-image: linear-gradient(90deg, var(--bold) var(--dot), transparent 0), linear-gradient(var(--bold) var(--dot), transparent 0), linear-gradient(90deg, var(--line) var(--dot), transparent 0), linear-gradient(var(--line) var(--dot), transparent 0);
+  background-size: calc(40 * var(--dot)) calc(40 * var(--dot)), calc(40 * var(--dot)) calc(40 * var(--dot)), calc(8 * var(--dot)) calc(8 * var(--dot)), calc(8 * var(--dot)) calc(8 * var(--dot)); background-position: calc(var(--m) - 1 * var(--dot)) calc(3 * var(--dot)); }
+#console h2 { position: absolute; z-index: 1; left: var(--m); top: calc(6 * var(--dot)); width: calc(111 * var(--dot)); height: calc(18 * var(--dot)); background: url(images/console-title.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+#console .case { position: absolute; left: calc(var(--m) - 5 * var(--dot)); bottom: calc(5 * var(--dot)); width: calc(122 * var(--dot)); height: calc(111 * var(--dot)); }
+#console .case > i { position: absolute; inset: 0; background: url(images/console-lid.webp) 0 0 / 100% 1100% no-repeat; image-rendering: pixelated; }
+#console .case > i::after { content: ""; position: absolute; left: calc(36 * var(--dot)); top: calc(5 * var(--dot)); width: calc(77 * var(--dot)); height: calc(52 * var(--dot)); background: url(images/console-play.webp) 0 0 / 100% 600% no-repeat; } /* what is on the glass: six moments of a game (play.py says where) */
+
+/* what is what: words on the paper, each with a line to its place */
+#console .notes { color: #cfe4ff; font: 400 var(--small)/calc(7 * var(--dot)) var(--pixel); white-space: nowrap; } #console .notes li { position: absolute; }
+#console .notes li::after { content: ""; position: absolute; background: #cfe4ff; width: var(--dot); height: var(--dot); }
+#console .notes li:nth-child(1) { left: calc(1 * var(--dot)); top: calc(11 * var(--dot)); } #console .notes li:nth-child(1)::after { left: 0; top: calc(16 * var(--dot)); width: calc(37 * var(--dot)); }
+#console .notes li:nth-child(2) { left: calc(1 * var(--dot)); top: calc(98 * var(--dot)); } #console .notes li:nth-child(2)::after { left: calc(17 * var(--dot)); top: calc(-9 * var(--dot)); height: calc(9 * var(--dot)); }
+#console .notes li:nth-child(3) { left: calc(29 * var(--dot)); top: calc(106 * var(--dot)); } #console .notes li:nth-child(3)::after { left: calc(33 * var(--dot)); top: calc(-6 * var(--dot)); height: calc(6 * var(--dot)); }
+#console .facts { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js #console .case > i { background-position-y: 100%; transition: background-position-y 0.5s steps(9); } html.js #console .live .case > i { background-position-y: 10%; transition-duration: 0.9s; }
+  html.js #console .case > i::after, html.js #console .notes { visibility: hidden; } html.js #console .live .case > i::after { visibility: visible; transition: visibility 0s 1.15s; animation: console-play 1.2s steps(6, jump-none) 1.6s infinite; } @keyframes console-play { to { background-position-y: 100%; } } html.js #console .live .notes { visibility: visible; transition: visibility 0s 1.5s; }
+}
+
+/* a long phone: the name gets two lines */
+@media (max-aspect-ratio: 1/2) { #console h2 { height: calc(54 * var(--dot)); background-image: url(images/console-title-high.png); } #console .case { bottom: calc(12 * var(--dot)); } }
+@media (min-aspect-ratio: 9/10) {
+  #console h2 { top: calc(9 * var(--dot)); width: calc(131 * var(--dot)); height: calc(82 * var(--dot)); background-image: url(images/console-title-wide.png); }
+  #console .case { left: auto; right: var(--e); bottom: calc(4 * var(--dot)); bottom: max(4 * var(--dot), round(down, (100% - 139 * var(--dot)) / 2, var(--dot))); width: calc(153 * var(--dot)); height: calc(139 * var(--dot)); } #console .case > i { background-image: url(images/console-lid-wide.webp); } #console .case > i::after { left: calc(46 * var(--dot)); top: calc(6 * var(--dot)); width: calc(96 * var(--dot)); height: calc(65 * var(--dot)); background-image: url(images/console-play-wide.webp); }
+  #console .notes li:nth-child(1) { left: calc(3 * var(--dot)); top: calc(17 * var(--dot)); } #console .notes li:nth-child(1)::after { width: calc(41 * var(--dot)); }
+  #console .notes li:nth-child(2) { left: calc(3 * var(--dot)); top: calc(122 * var(--dot)); } #console .notes li:nth-child(2)::after { left: calc(20 * var(--dot)); }
+  #console .notes li:nth-child(3) { left: calc(42 * var(--dot)); top: calc(131 * var(--dot)); } #console .notes li:nth-child(3)::after { left: calc(33 * var(--dot)); }
+  /* the corner where a drawing says what it is a drawing of */
+  #console .facts { position: absolute; left: var(--m); bottom: calc(9 * var(--dot)); display: grid; width: calc(82 * var(--dot)); background: #10396f; border: var(--dot) solid #cfe4ff; color: #fff6df; font: 400 var(--small)/calc(9 * var(--dot)) var(--pixel); } #console .facts div { display: grid; grid-template-columns: calc(36 * var(--dot)) 1fr; } #console .facts div + div { border-top: var(--dot) solid #cfe4ff; } #console .facts :is(dt, dd) { margin: 0; padding: 0 calc(3 * var(--dot)); } #console .facts dt { color: #cfe4ff; } #console .facts dd { border-left: var(--dot) solid #cfe4ff; }
+}
+
+#console .sheet figure { background: #f1ece4; } #console .sheet figure img { display: block; }
+@media (min-aspect-ratio: 9/10) { #console .sheet figure img { height: clamp(100 * var(--dot), 100dvh - 40 * var(--dot), 150 * var(--dot)); object-fit: contain; } }

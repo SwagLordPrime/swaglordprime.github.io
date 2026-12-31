@@ -1,0 +1,29 @@
+/* Party games: three guests and one phone. The room is one drawing in four moments, one under the other (art.py). It stands on the strip, and the name hangs over it on a string from edge to edge */
+#party .pic { background: #2a1440; overflow: hidden; }
+#party .room { --a: 0; position: absolute; left: calc(var(--m) - 48 * var(--dot)); bottom: 0; width: calc(208 * var(--dot)); height: calc(190 * var(--dot)); background: url(images/party-room.webp) 0 0 / 100% 400% no-repeat; image-rendering: pixelated; }
+#party h2 { --s: 1; position: absolute; z-index: 1; left: calc(var(--m) - 9 * var(--dot)); top: 0; width: calc(130 * var(--dot)); height: calc(24 * var(--dot)); background: url(images/party-title.png) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+/* it falls in front of everybody */
+#party .pic::after { content: ""; position: absolute; inset: calc(-96 * var(--dot)) 0 0; background: url(images/party-confetti.png) 0 0 / calc(104 * var(--dot)) calc(96 * var(--dot)); image-rendering: pixelated; pointer-events: none; }
+/* the string goes on to both edges */
+#party h2::before, #party h2::after { --l: linear-gradient(#fff6df 0 0); content: ""; position: absolute; top: calc(1 * var(--dot)); height: 100%; right: 100%; width: calc(90 * var(--dot)); background: var(--l) 0 0 / 100% var(--dot) no-repeat; } #party h2::after { right: auto; left: 100%; }
+
+/* he laughs, and rests. Then the small one sees the paw, and laughs no longer */
+@media (prefers-reduced-motion: no-preference) {
+  #party .on .room { animation: party-laugh 8s step-end infinite; }
+  #party .on .pic::after { animation: party-fall 9.6s steps(96) infinite; } @keyframes party-fall { to { transform: translateY(calc(96 * var(--dot))); } }
+  @keyframes party-laugh { 0%, 5%, 10%, 15%, 20%, 25%, 40%, 45%, 50% { background-position-y: 0; } 2.5%, 7.5%, 12.5%, 17.5%, 22.5%, 42.5%, 47.5% { background-position-y: 33.3333%; } 57.5%, 62.5%, 67.5%, 72.5%, 77.5% { background-position-y: 66.6667%; } 60%, 65%, 70%, 75% { background-position-y: 100%; } }
+}
+
+/* a long phone: the name gets two strings */
+@media (max-aspect-ratio: 1/2) { #party h2 { height: calc(70 * var(--dot)); background-image: url(images/party-title-high.png); } #party h2::before, #party h2::after { background: var(--l) 0 0 / 100% var(--dot) no-repeat, var(--l) 0 calc(36 * var(--dot)) / 100% var(--dot) no-repeat; } }
+@media (min-aspect-ratio: 9/10) {
+  #party .room { left: calc(var(--m) - 98 * var(--dot)); width: calc(480 * var(--dot)); height: calc(176 * var(--dot)); background-image: url(images/party-room-wide.webp); }
+  #party h2 { left: calc(var(--m) - 18 * var(--dot)); width: calc(320 * var(--dot)); height: calc(39 * var(--dot)); background-image: url(images/party-title-wide.png); }
+}
+
+/* the six: two and two on a phone, all in one row on a wide screen */
+#party .games { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(8 * var(--dot)) calc(5 * var(--dot)); } #party .games li { display: grid; align-content: start; gap: calc(1.5 * var(--dot)); padding: 0; } #party .games li::before { content: none; }
+#party .shot { display: block; overflow: hidden; border: var(--dot) solid var(--rim); } #party .shot img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 14; object-fit: cover; object-position: 50% 0; }
+#party .games h4 { margin: calc(1 * var(--dot)) 0 0; } #party .games p { margin: 0; } #party .games .n { color: #cdb9e6; font: 400 var(--label)/1.2 var(--pixel); }
+@media (min-aspect-ratio: 9/10) { #party .games { grid-template-columns: repeat(6, minmax(0, 1fr)); } #party .shot img { aspect-ratio: 480 / 1039; }
+  #party .games li { grid-row: span 4; grid-template-rows: subgrid; } #party .games { row-gap: calc(1.5 * var(--dot)); } #party .games h4 { font-size: calc(var(--small) * 3 / 4); line-height: calc(7 * var(--dot)); } #party .games p { font-size: max(15px, calc(4.4 * var(--dot))); line-height: max(20px, calc(6 * var(--dot))); } #party .games .n { font: 560 max(15px, calc(4.4 * var(--dot)))/max(20px, calc(6 * var(--dot))) Archivo, Arial, sans-serif; } }
