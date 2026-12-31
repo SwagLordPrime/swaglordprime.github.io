@@ -26,7 +26,7 @@ def pixels(d, name, soft=0.42, rim=0.5):
         q = M == m
         if not q.any(): continue
         cs = np.array([hexa(x) for x in cols.split()], np.uint8); base, k, t = TUNE[m]; v = np.clip(base + k * li[..., 0] + t * li[..., 2], 0, 0.999) * len(cs); i = np.clip(np.floor(v + bay * soft), 0, len(cs) - 1).astype(int); out[q] = cs[i[q]]
-        if m in RIM: r = q & (li[..., 1] > rim) & (i < len(cs) - 2); out[r] = hexa(RIM[m])
+        if m in RIM: r = q & (li[..., 1] > rim) & (i < len(cs) - 2); e = np.pad(r, 1).astype(int); r &= sum(e[1 + y:h + 1 + y, 1 + x:w + 1 + x] for y in (-1, 0, 1) for x in (-1, 0, 1)) > 2; out[r] = hexa(RIM[m])   # a line of light, no loose dots
     # ink: outside the shape, and between two parts on the one that lies behind
     pad = lambda x, v: np.pad(x, 1, constant_values=v); F, DD, PP = pad(full, False), pad(D, 999.), pad(best, 0); ink = np.zeros((h, w), bool); ctr = (slice(1, -1), slice(1, -1))
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):

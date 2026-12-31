@@ -179,7 +179,7 @@ for x in range(2, 44):
     y = 14 + (x - 2) // 2 if x < 23 else 24 - (x - 23) // 2; n = [6, 4, 7, 5][(x // 3) % 4]; s.dots([(x, y)], '#4fb84a' if x < 23 else '#2f8a34', 1, n)
 s.dots([(6, 27), (13, 25), (9, 34), (17, 36), (5, 31), (18, 31)], '#b57e4e', 3, 2); s.dots([(12, 31), (15, 40)], '#6d4225', 3, 2); s.dots([(28, 36), (36, 28), (33, 33), (40, 27)], '#4e2c17', 3, 2)
 s.dots([(20, 6), (30, 11), (14, 12), (24, 16), (34, 12), (9, 11)], '#b4f59a', 3, 1); s.dots([(26, 7), (17, 16)], '#3fa83a', 3, 1)
-s = S('hat', 70, 54); a = np.asarray(Image.open(os.path.join(HUB, '..', 'images', 'grimoire-mage.png')).convert('RGBA'))[24:78, 28:98]; s.a[:] = a    # the mage's hat and his face; his eyes are drawn by the site's own script, so they are drawn here again
+s = S('hat', 70, 54); a = np.asarray(Image.open(os.path.join(HUB, '..', 'src', 'ch', 'grimoire', 'man.png')).convert('RGBA'))[26:80, 28:98]; s.a[:] = a    # the mage's hat and his face; his eyes are drawn by the site's own script, so they are drawn here again
 for x, y, w, f in ((25, 34, 3, 1), (39, 34, 3, -1)):
     for k in range(4): s.dots([(x + (k if f > 0 else 5 - k), y + k // 2 - (0 if f > 0 else 0))], '#eafff0' if k > 1 else '#5df2a4', 3, 2)
 

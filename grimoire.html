@@ -26,7 +26,7 @@
 <body>
 <a class="skip" href="#main">Skip to the full story</a>
 <header>
-  <div class="pic"><div class="in"><h1>GRIMOIRE</h1><div class="mage" role="img" aria-label="A mage in a tall green hat, in a hall of old books. Two eyes glow where his face should be, a spell book floats before him and a green flame stands over each of his hands"><i class="hall"></i><i class="ring"></i><i class="man"></i><i class="eyes"></i><i class="fire"></i><i class="fire"></i></div></div></div>
+  <div class="pic"><div class="in"><h1>GRIMOIRE</h1><div class="mage" role="img" aria-label="A mage in a tall green hat, in a hall of old books. Two eyes glow where his face should be, a spell book floats before him and a green flame stands over each of his hands"><i class="hall"></i><i class="ring"></i><span class="him"><i class="man"></i><i class="eyes"></i><i class="fire"></i><i class="fire"></i></span></div></div></div>
   <div class="strip"><div class="in"><p>An investing app that holds me to my own rules. No AI can place a trade.</p></div></div>
   <p class="say">Ideas were never the hard part.</p>
 </header>
@@ -174,7 +174,7 @@ SELECT * FROM picks;</code>
 
 </main>
 <footer>
-  <div class="pic"><div class="in"><div class="mage" aria-hidden="true"><i class="hall"></i><i class="man"></i><i class="eyes"></i></div></div></div>
+  <div class="pic"><div class="in"><div class="mage" aria-hidden="true"><i class="hall"></i><span class="him"><i class="man"></i><i class="eyes"></i></span></div></div></div>
   <div class="strip"><div class="in"><p>Need an AI tool built, or&nbsp;kept&nbsp;running? I work remotely.</p><div class="keys"><a class="key main" href="index.html#contact">Work with me</a><a class="key" href="index.html#live-translator">Next channel</a></div></div></div>
   <p class="end"><a href="https://github.com/SwagLordPrime">SwagLordPrime</a>. Built with Claude Code, served by GitHub Pages. Published November&nbsp;30,&nbsp;2026, updated December&nbsp;30,&nbsp;2026.</p>
 </footer>
@@ -189,6 +189,18 @@ SELECT * FROM picks;</code>
   const see = () => faces.forEach((f, i) => { const r = f.getBoundingClientRect(), d = px('--dot'), x = at && !still() ? (at.x - r.left - r.width / 2) / d : 0, y = at && !still() ? (at.y - r.top - r.height / 2) / d : 0, far = i ? 1 : 2; f.style.setProperty('--ex', step(x, 16) * (far - 1) + step(x, 70)); f.style.setProperty('--ey', step(y, 24)); f.style.setProperty('--lid', lid); });
   addEventListener('pointermove', (e) => { at = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null; see(); }, { passive: true });
   const blink = () => { if (!still() && !document.hidden) [[1, 0], [2, 70], [1, 190], [0, 260]].forEach(([n, t]) => setTimeout(() => { lid = n; see(); }, t)); setTimeout(blink, 3500 + Math.random() * 3500); }; setTimeout(blink, 2600); see();
+  // the circle behind him turns, his fire flickers on the wall and sparks go up, as on the channel (src/ch/grimoire/set.js)
+  const mage = document.querySelector('.mage'), ring = mage.querySelector('.ring'), T = Math.PI * 2, HUE = ['04251a', '0a5a3b', '12b06a', '5df2a4', 'eafff0'].map((h) => (0xff000000 | parseInt(h.slice(4), 16) << 16 | parseInt(h.slice(2, 4), 16) << 8 | parseInt(h.slice(0, 2), 16)) >>> 0);
+  const SIGNS = 've444ev 0ehlhe0 cic4646 6coooc6 lerel00 ehvrv00 4el4440 444le40 ehllhe0 46cahle 44eve44 eh24404'.split(' ').map((s) => [...s].map((c) => parseInt(c, 32))), BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const sheet = (w, h, at) => { const c = document.createElement('canvas'), g = c.getContext('2d'), d = g.createImageData(c.width = w, c.height = h); at.append(c); return { c, w, px: new Uint32Array(d.data.buffer), show: () => g.putImageData(d, 0, 0) }; }, box = (name, before) => { const i = document.createElement('i'); i.className = name; mage.insertBefore(i, before); return i; };
+  const lamps = [0, 1].map(() => { const s = sheet(97, 97, box('lamp', ring)); s.px.forEach((_, i) => { const x = i % 97, y = i / 97 | 0, m = Math.floor(Math.max(0, 1 - Math.hypot(x - 48, y - 48) / 48) ** 1.5 * 5 + (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16); if (m > 0) s.px[i] = (HUE[2] & 0xffffff | m * 15 << 24) >>> 0; }); s.show(); return s.c.parentNode; });
+  const wheel = sheet(131, 131, ring), air = sheet(264, 200, box('air', null)), band = []; wheel.px.forEach((_, i) => { const u = i % 131 - 65, v = (i / 131 | 0) - 65, r = Math.round(Math.hypot(u, v)) - 52; if (r >= 0 && r < 13) band.push([i, Math.round((Math.atan2(v, u) / T + 1.25) * 336) % 336, r]); });
+  const turn = (n) => { const { px } = wheel, hot = (n >> 4) % 14; px.fill(0); for (let i = 0; i < 7; i++) { const [a, b] = [i, i + 3].map((k) => (k / 7 + 0.02) * T - n * 0.004), x = 65 + Math.sin(a) * 52, y = 65 - Math.cos(a) * 52, X = 65 + Math.sin(b) * 52, Y = 65 - Math.cos(b) * 52; for (let k = 0; k <= 104; k++) px[Math.round(y + (Y - y) * k / 104) * 131 + Math.round(x + (X - x) * k / 104)] = HUE[1]; }
+    for (const [i, a, r] of band) { const w = (a + n + 44) % 336, c = w / 24 | 0, u = w % 24, on = r > 0 && r < 10 && SIGNS[c % 12][8 - r] >> (13 - u) & 1 && u > 8 && u < 14; px[i] = r === 11 || (r === 12 && w % 4 > 1) ? 0 : r === 12 ? HUE[1] : r === 0 || r === 10 ? HUE[2] : on ? HUE[c === hot ? 3 : 2] : (u === 0 && r > 3 && r < 7) || ((u === 1 || u === 23) && r === 5) ? HUE[1] : HUE[0]; } wheel.show(); };
+  let n = 0, seen = true, bits = []; const R = Math.random, tick = () => { if (!seen || document.hidden || still()) return; n++; if (n % 2) turn(n >> 1); if (n % 3 === 0) lamps.forEach((l) => { l.style.opacity = 0.55 + Math.round(R() * 3) * 0.15; });
+    while (bits.length < 26) { const s = R() < 0.4 ? 0 : R() < 0.5 ? -1 : 1; bits.push(s ? { x: 132 + s * 84 + (R() - 0.5) * 14, y: 112, u: (R() - 0.5) * 1.1, v: -1 - R() * 1.6, t: 0, l: 14 + R() * 22 } : { x: R() * 264, y: 200, u: 0, v: -0.25 - R() * 0.5, t: 0, l: 400, w: R() * 6 }); }
+    air.px.fill(0); for (const b of bits) { b.t++; b.x += b.u + (b.w ? Math.sin(n * 0.05 + b.w) * 0.2 : 0); b.y += b.v; const x = Math.round(b.x), y = Math.round(b.y), k = b.t / b.l; if (x < 0 || y < 0 || x > 262 || y > 199) { if (y < 0) b.t = 999; continue; } air.px[y * 264 + x] = HUE[b.w ? (b.w > 4 ? 3 : 2) : k < 0.4 ? 4 : k < 0.75 ? 3 : 2]; if (!b.w && k < 0.25) air.px[y * 264 + x + 1] = HUE[4]; } bits = bits.filter((b) => b.t < b.l); air.show(); };
+  turn(0); ring.classList.add('live'); new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(mage.parentNode); setInterval(tick, 60);
   // a key ends on the grid and its word starts on a pixel, as in src/engine.js
   const seat = () => { const U = px('--dot'), P = px('--half'), keys = $$('.key').filter((k) => k.offsetParent); for (const k of keys) k.classList.add('bare'); const w = keys.map((k) => k.getBoundingClientRect().width);
     for (const k of keys) { k.classList.remove('bare'); k.style.minWidth = ''; k.style.setProperty('--l', `${5 * U}px`); k.style.setProperty('--r', `${5 * U}px`); } const now = keys.map((k) => k.getBoundingClientRect().width);

@@ -1,8 +1,9 @@
-"""GRIMOIRE's name and his stamps. The mage himself is made in five steps, all of them in this folder:
-   node photo.cjs PHOTOS         mage.glsl describes him as solid shapes; this photographs every part and pose of him (shots.json)
-   python3 sheet.py PHOTOS ../../../images/grimoire-mage.png      pix.py turns the photographs into pixels, all of them on one sheet. It prints the table AT for set.js
+"""GRIMOIRE's name and his stamps. The mage himself is made in six steps, all of them in this folder:
+   python3 poses.py                                               how his joints are bent, which way the wind blows: writes shots.json, 93 photographs to take
+   node photo.cjs PHOTOS         mage.glsl describes him as solid shapes; this photographs every part and pose of him
+   python3 sheet.py PHOTOS ../../../images/grimoire-mage.png      pix.py turns the photographs into pixels, all of them on one sheet. The tables ROBE to ARMS for set.js go to PHOTOS/table.txt
    python3 hall.py ../../../images/grimoire-hall.png              the hall of books behind him. It prints where the candles stand
-   python3 near.py PHOTOS ../../../images                         closer up, for the case study's page
+   python3 near.py PHOTOS ../../../images                         closer up, eight moments of him, for the case study's page; and man.png, for the pictures on other channels
    node still.mjs                                                 one still of all of it, drawn by set.js itself: for browsers without scripts, and for the share picture
    python3 art.py                                                 this file: images/grimoire-name.png, grimoire-name-wide.png, grimoire-stamp.png
 Needs Pillow and numpy, and fontTools with brotli for the letters. One pixel in every picture is one --dot on the page."""

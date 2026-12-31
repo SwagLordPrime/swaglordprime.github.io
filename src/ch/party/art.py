@@ -23,7 +23,7 @@ def layer(draw, more=0): # what one of the drawing functions leaves on an empty 
 MIDDLE = (186, 57)   # of the mage's face
 EYES = '22...... 23322... .234432. ..23332. ...222..'.split(); GLOW = [hx(c) for c in ('#04251a', '#0a5a3b', '#12b06a', '#5df2a4', '#eafff0')]   # as in ../grimoire/set.js
 def mage(P): # he looks over the small one's shoulder, at the phone
-    x, y = MIDDLE; P.put(Image.open(os.path.join(IMAGES, 'grimoire-mage.png')).convert('RGBA').crop((130, 0, 259, 167)), x - 64, y - 55)
+    x, y = MIDDLE; P.put(Image.open(os.path.join(IMAGES, '..', 'src', 'ch', 'grimoire', 'man.png')).convert('RGBA'), x - 64, y - 57)
     for solid in (0, 1):
         for s in (-1, 1):
             for j, r in enumerate(EYES):
